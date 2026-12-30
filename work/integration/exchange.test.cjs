@@ -37,7 +37,8 @@ test('0.3.0 recipe, advancement, reward and world data are byte-identical',()=>{
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
       assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
-  assert.equal(build.items.size,5);
+  const history=require('./asset-history.cjs');
+  history.checkItems(build,history.release(3));
 });
 test('every new contribution can be disabled without leaving exchange data, guide or JEI entries',()=>{
   for(const id of ['career_orders','milestone_choices','workshop_assembly','woven_transport','rose_tip','sturdy_lining']){

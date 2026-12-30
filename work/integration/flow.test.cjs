@@ -10,7 +10,7 @@ const old=require('./asset-history.cjs').release(7);
 const additions=built.modules.map(m=>m.id).filter(id=>!old.modules.some(m=>m.id===id));
 const variant=(off)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(off.map(k=>[k,false]))}});
 test('0.7 data and images unchanged, shortcuts require no new item or workstation',()=>{
-  assert.deepEqual(old.items,built.items);
+  require('./asset-history.cjs').checkItems(built,old);
   assert.equal(old.modules.length,44);
   for(const file of require('../../outputs/联动试用版-v0.7.0/文件清单.json').files) {
     assert(built.files.has(file.path),file.path);

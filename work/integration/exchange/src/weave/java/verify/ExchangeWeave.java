@@ -283,6 +283,12 @@ public final class ExchangeWeave extends P2Weave {
 
         // Mapped 47.4.10 runtime: damage and enchant tags trigger a slot update.
         String living="net.minecraft.world.entity.LivingEntity";
+        // Finish carries a copy, including when the last package was eaten.
+        provider.sequence(living,"completeUsingItem","ItemStack.copy","ItemStack.finishUsingItem","ForgeEventFactory.onItemUseFinish");
+        provider.sequence(living,"eat","addEatEffect","ItemStack.shrink");
+        provider.sequence(living,"addEatEffect","ItemStack.getFoodProperties","FoodProperties.getEffects","addEffect");
+        provider.sequence("net.minecraftforge.event.ForgeEventFactory","onItemUseFinish","LivingEntityUseItemEvent$Finish.<init>","post");
+        System.out.println("CHECKED native meal, consumption, effect and finish order");
         provider.sequence(living,"equipmentHasChanged","ItemStack.matches");
         provider.sequence(living,"collectEquipmentChanges","getItemBySlot","equipmentHasChanged","LivingEquipmentChangeEvent.<init>","post");
         provider.sequence("net.minecraft.server.players.PlayerList","reloadResources","OnDatapackSyncEvent.<init>","post");

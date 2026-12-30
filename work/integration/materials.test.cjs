@@ -23,7 +23,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
   }
   const old=require('./asset-history.cjs').release(3,Object.fromEntries(optional.map(id=>[id,false])));
   const previous=require('./asset-history.cjs').release(3);
-  assert.deepEqual(built.items,old.items);
+  require('./asset-history.cjs').checkItems(built,old);
   assert.equal(old.jeiInfo.size,14);
   assert.equal(old.book.pages.length,35);
   assert.equal(Object.keys(report.recipes).length,10);

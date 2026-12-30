@@ -11,6 +11,7 @@ function assemble(config = defaults) {
     if (!enabled) continue;
     const mod = JSON.parse(fs.readFileSync(path.join(__dirname,'modules',id+'.json'),'utf8'));
     if (mod.id !== id) throw Error(`Module name mismatch: ${id}`);
+    if(id==='field_rations')require('./field-rations.cjs').expand(mod);
     modules.push(mod);
   }
   for (const mod of modules) for (const dep of mod.dependsOn) {
@@ -114,7 +115,7 @@ function assemble(config = defaults) {
   const header = `// Expedition integration ${config.version}. Generated from work/integration/modules.\n`;
   if (items.size) write('kubejs/startup_scripts/expedition_items.js', header+
     "StartupEvents.registry('item', event => {\n"+
-    [...items.values()].map(i=>`  event.create(${JSON.stringify(i.id)}).displayName(${JSON.stringify(i.name)}).texture(${JSON.stringify(i.texture)});`).join('\n')+'\n});\n',
+    [...items.values()].map(i=>`  event.create(${JSON.stringify(i.id)}).displayName(${JSON.stringify(i.name)}).texture(${JSON.stringify(i.texture)})${require('./field-rations.cjs').startup(i)};`).join('\n')+'\n});\n',
     [...new Set([...items.values()].map(i=>i.module))]);
   if (tooltips.size) write('kubejs/client_scripts/expedition_tooltips.js',header+
     'ItemEvents.tooltip(event => {\n'+[...tooltips].map(([id,v])=>`  event.add(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n});\n',
@@ -128,6 +129,10 @@ function assemble(config = defaults) {
   const guideModule = modules.find(m => m.guide);
   let book = null;
   if (guideModule) {
+    if(modules.some(m=>m.id==='field_rations')){
+      guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')
+        ?page.replace('带上食物与光源，记好基地坐标。','带上光源，记好坐标。/mozu food 查行粮和备料。'):page);
+    }
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};
     const guideVersion = config.guideVersion || config.version;

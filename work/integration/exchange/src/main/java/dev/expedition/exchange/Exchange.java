@@ -55,6 +55,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(ArmorBench.class);
         MinecraftForge.EVENT_BUS.register(SuitEffects.class);
         MinecraftForge.EVENT_BUS.register(FieldSurvey.class);
+        MinecraftForge.EVENT_BUS.register(CampMeal.class);
         MinecraftForge.EVENT_BUS.register(RepairWatch.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
         MinecraftForge.EVENT_BUS.register(LimboTrial.class);
@@ -126,6 +127,7 @@ public final class Exchange {
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(gear)
+            .then(RationShelf.commands())
             .then(LimboTrial.commands())
             .then(ShelfGuide.commands())
             .then(ForgeDesk.commands())
@@ -220,6 +222,8 @@ public final class Exchange {
         if(specialties>0)summary+=" · 部件专长 "+ready+"/"+specialties;
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
+        var rations=state.rations()?RationShelf.check(player):null;
+        if(rations!=null)summary+=rations.summary();
         if(state.loadout())summary+=" · 换装对照已启用";
         boolean recipeReady=!state.fitting() || !PartFit.enabled() || PartRecipe.ready(player);
         if(state.fitting())summary+=!PartFit.enabled()?" · 部件试装缺少换装或专长模块":recipeReady?
@@ -230,12 +234,13 @@ public final class Exchange {
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
+        boolean ok=(rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
                 rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
         if(graded.expected()>0)LogUtils.getLogger().info("Expedition Exchange graded maintenance={}/{}",graded.valid(),graded.expected());
+        if(rations!=null)LogUtils.getLogger().info("Expedition Exchange field food={}/4 recipes={}/8",rations.foods(),rations.routes());
         if(surveys>0)LogUtils.getLogger().info("Expedition Exchange field kits={}/{}",matched,surveys);
         if(specialties>0)LogUtils.getLogger().info("Expedition Exchange specialties={}/{}",ready,specialties);
         if(pieces>0 || !consistent)LogUtils.getLogger().info("Expedition Exchange suits={}/{} attributesMatch={}",armor,pieces,consistent);
@@ -297,6 +302,7 @@ public final class Exchange {
         if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
+        if(loaded.rations())links.append(action("行粮","food"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
         if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));
         if(net.minecraftforge.fml.ModList.get().isLoaded("create"))links.append(action("精密装配","precision")).append(action("整机","machines")).append(action("厂房","plants"));

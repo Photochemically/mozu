@@ -24,7 +24,8 @@ test('all 0.4 data, images, choice identities and existing merchant prices survi
     if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
       assert.equal(createHash('sha256').update(built.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   }
-  assert.equal(built.items.size,5);
+  const history=require('./asset-history.cjs');
+  history.checkItems(built,history.release(4));
 });
 test('seven new switches remove their complete contributions and enforce blank registration',()=>{
   for(const id of ['workshop_demand','workshop_recovery','sheet_finishing','sigil_workshop','electrum_binding','enduring_lining','sigil_coating']){

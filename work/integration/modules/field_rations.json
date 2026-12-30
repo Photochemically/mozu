@@ -1,0 +1,97 @@
+{
+  "id": "field_rations",
+  "title": "远征行粮与营火整备",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "born_in_chaos_v1",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "rations": [
+    {
+      "mode": "mine",
+      "name": "夜行甜卷",
+      "food": "create:sweet_roll",
+      "hand": "minecraft:golden_carrot",
+      "basin": "born_in_chaos_v1:ethereal_spirit",
+      "effect": "minecraft:night_vision",
+      "seconds": 90
+    },
+    {
+      "mode": "dive",
+      "name": "潜潮莓果",
+      "food": "create:chocolate_glazed_berries",
+      "hand": "minecraft:pufferfish",
+      "basin": "born_in_chaos_v1:sea_terror_eye",
+      "effect": "minecraft:water_breathing",
+      "seconds": 60
+    },
+    {
+      "mode": "ruin",
+      "name": "余烬蜜果",
+      "food": "create:honeyed_apple",
+      "hand": "minecraft:magma_cream",
+      "basin": "born_in_chaos_v1:fire_dust",
+      "effect": "minecraft:fire_resistance",
+      "seconds": 40
+    },
+    {
+      "mode": "path",
+      "name": "轻羽巧克力",
+      "food": "create:bar_of_chocolate",
+      "hand": "minecraft:phantom_membrane",
+      "basin": "born_in_chaos_v1:phantom_powder",
+      "effect": "minecraft:slow_falling",
+      "seconds": 30
+    }
+  ],
+  "tooltips": {
+    "kubejs:expedition_ration_mine": [
+      "夜视 90 秒 · 满饱食也能吃",
+      "靠近营火或穿戴「矿脉」组合可达 135 秒。/mozu food"
+    ],
+    "kubejs:expedition_ration_dive": [
+      "水下呼吸 60 秒 · 满饱食也能吃",
+      "靠近营火或穿戴「打捞」组合可达 90 秒。/mozu food"
+    ],
+    "kubejs:expedition_ration_ruin": [
+      "抗火 40 秒 · 满饱食也能吃",
+      "靠近营火或穿戴「遗迹」组合可达 60 秒。/mozu food"
+    ],
+    "kubejs:expedition_ration_path": [
+      "缓降 30 秒 · 满饱食也能吃",
+      "靠近营火或穿戴「归途」组合可达 45 秒。/mozu food"
+    ]
+  },
+  "jeiInfo": {
+    "kubejs:expedition_ration_mine": [
+      "矿井里，先听一会儿。等眼睛适应了黑暗，就知道那阵脚步声从哪里来。",
+      "用甜甜卷、金胡萝卜和工业大麻纤维各一份，在随身合成栏做一包。上排放前两样，左下放纤维。",
+      "加热搅拌两份甜甜卷、一份灵体和一份工业大麻纤维，出两包。",
+      "吃完获得 90 秒夜视。站在燃烧的营火旁或配齐「矿脉」观测组合，延长到 135 秒。",
+      "两种加成只取一次。重复吃只刷新时长。用 /mozu food 查备料和食材用液。"
+    ],
+    "kubejs:expedition_ration_dive": [
+      "水面上最后一点灯光熄灭前，记好上浮的路。",
+      "用巧克力包层浆果、河豚和工业大麻纤维各一份，在随身合成栏做一包。上排放前两样，左下放纤维。",
+      "加热搅拌两份巧克力包层浆果、一份贪食鱼之眼和一份工业大麻纤维，出两包。",
+      "吃完获得 60 秒水下呼吸。站在燃烧的营火旁或配齐「打捞」观测组合，延长到 90 秒。",
+      "两种加成只取一次。重复吃只刷新时长。用 /mozu food 查备料和食材用液。"
+    ],
+    "kubejs:expedition_ration_ruin": [
+      "裹在糖衣里的火星很快会冷下去。过火场之前再吃。",
+      "用蜜渍苹果、岩浆膏和工业大麻纤维各一份，在随身合成栏做一包。上排放前两样，左下放纤维。",
+      "加热搅拌两份蜜渍苹果、一份萤火之尘和一份工业大麻纤维，出两包。",
+      "吃完获得 40 秒抗火。站在燃烧的营火旁或配齐「遗迹」观测组合，延长到 60 秒。",
+      "两种加成只取一次。重复吃只刷新时长。用 /mozu food 查备料和食材用液。"
+    ],
+    "kubejs:expedition_ration_path": [
+      "落地之前，记得朝有路的那一侧飘。缓降救不了掉进虚空的人。",
+      "用巧克力棒、幻翼膜和工业大麻纤维各一份，在随身合成栏做一包。上排放前两样，左下放纤维。",
+      "加热搅拌两份巧克力棒、一份幻影粉末和一份工业大麻纤维，出两包。",
+      "吃完获得 30 秒缓降。站在燃烧的营火旁或配齐「归途」观测组合，延长到 45 秒。",
+      "两种加成只取一次。重复吃只刷新时长。用 /mozu food 查备料和食材用液。"
+    ]
+  }
+}

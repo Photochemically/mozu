@@ -11,7 +11,7 @@ const off=(...names)=>assemble({...config,modules:{...config.modules,...Object.f
 test('0.8 data and reviewed icons match, disabling the four additions preserves earlier gameplay',()=>{
   const old=require('./asset-history.cjs').release(8);
   assert.equal(old.modules.length,48);
-  assert.deepEqual(old.items,built.items);
+  require('./asset-history.cjs').checkItems(built,old);
   const files=require('../../outputs/联动试用版-v0.8.0/文件清单.json').files;
   for(const file of files)if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
     for(const x of [old,built])

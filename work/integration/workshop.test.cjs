@@ -27,7 +27,7 @@ test('0.5 data and assets are intact and six switches remove only their own cont
   }
   const disable=names=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(id=>[id,false]))}});
   const before=require('./asset-history.cjs').release(5);
-  assert.deepEqual(built.items,before.items);
+  require('./asset-history.cjs').checkItems(built,before);
   assert.deepEqual([before.modules.length,before.files.size,before.book.pages.length,before.jeiInfo.size],[33,139,62,45]);
   assert.equal([...before.jeiInfo.values()].filter(v=>v.module!=='workshop_demand').length,42);
   for(const id of ids){

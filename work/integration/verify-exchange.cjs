@@ -375,10 +375,22 @@ function inspect(config=cfg) {
   contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
   for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
       'GearDecision','GearDecision$Reserve','GearDecision$Facts','GearPlanMenu','GearPlanScan','GearPlanReport',
+      'CampMeal','RationShelf','RationRecipes','RationRecipes$Create','FieldRation',
       'GearReceipt','GearReceiptView','GearOutcome','GearOutcome$Budget','GearOutcome$Piece','GearOutcome$Takes','GearOutcome$Experience']){
     const pool=jar.read(prefix+cls+'.class').toString('latin1');
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
+  }
+  contains('Exchange',['CampMeal','RationShelf','rations','field food=']);
+  contains('CampMeal',['LivingEntityUseItemEvent$Finish','getItem','getFoodProperties','m_7131_','m_51319_','m_21124_','m_7292_','extension','FakePlayer']);
+  contains('RationShelf',['food','RationRecipes','plan','maximum','action']);
+  contains('RationRecipes$Create',['MixingRecipe','getRequiredHeat','HEATED','getFluidIngredients','getRollableResults','getChance','FillingRecipe','CompactingRecipe','getRequiredAmount','getMatchingFluidStacks','matchesFluid']);
+  const rations=payload('expedition_exchange/rations').rations;
+  assert.deepEqual(rations.map(r=>r.mode),['mine','dive','ruin','path']);
+  for(const r of rations){
+    contains('FieldRation',[r.food.slice(7),r.hand.slice(10),r.basin.split(':')[1],r.effect.slice(10)]);
+    assert.deepEqual(payload('recipes/ration_'+r.mode).result,{item:r.item,count:1});
+    assert.deepEqual(payload('recipes/ration_'+r.mode+'_mix').results,[{item:r.item,count:2}]);
   }
   contains('Exchange',['FieldSurvey','gear field','FieldWear']);
   contains('FieldSurvey',['LivingEntityUseItemEvent$Tick','m_41779_','getDuration','m_7131_','PlayerChangedDimensionEvent','PlayerLoggedOutEvent',
@@ -426,7 +438,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
-    surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
+    rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

@@ -23,7 +23,7 @@ class DemandTest {
         assertTrue(disabled.invalid().isEmpty());
         assertEquals(15,disabled.catalog().orders().size());
         var unreadable=Catalog.load(docs::get,key->true,(name,error)->errors.add(name));
-        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys","roster","loadout","fitting","decisions","receipts"),unreadable.invalid());
+        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys","roster","loadout","fitting","decisions","receipts","rations"),unreadable.invalid());
         assertEquals(disabled.catalog(),unreadable.catalog());
         docs.put("demand",input());
         docs.put("careers",JsonNull.INSTANCE);
@@ -41,7 +41,9 @@ class DemandTest {
         var fixed=Catalog.load(docs::get,docs::containsKey,(name,error)->errors.add(name));
         assertEquals(all(),fixed.catalog());
         assertTrue(fixed.invalid().isEmpty());
-        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys","roster","loadout","fitting","decisions","receipts","careers","demand","choices"),errors);
+        var expectedErrors=new ArrayList<>(unreadable.invalid());
+        expectedErrors.addAll(List.of("careers","demand","choices"));
+        assertEquals(expectedErrors,errors);
     }
 
     @Test void standaloneAndDisabledDataAreIndependent() throws Exception {

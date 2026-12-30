@@ -11,6 +11,22 @@ exports.release=(minor,overrides={})=>{
   return require('./build.cjs').assemble({...require('./config.json'),modules:flags});
 };
 
+// The 0.51 food module is the sole addition to the five historical registrations.
+// Keep comparing every earlier definition, including its module and texture, in the live pack.
+exports.checkItems=(live,prior)=>{
+  const assert=require('node:assert/strict');
+  const remaining=new Map(live.items);
+  if(live.modules.some(m=>m.id==='field_rations')){
+    for(const mode of ['mine','dive','ruin','path']){
+      const key='expedition_ration_'+mode;
+      assert.equal(remaining.get(key)?.module,'field_rations',key);
+      remaining.delete(key);
+    }
+  }
+  assert.equal(prior.items.size,5);
+  assert.deepEqual(remaining,prior.items);
+};
+
 // Only the four known pre-0.23 icons may transition to the reviewed replacements.
 const prior=require('../../outputs/联动试用版-v0.22.0/文件清单.json').files;
 const changed={

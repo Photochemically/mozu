@@ -17,7 +17,7 @@ test('no replacement of 0.6 resources, professions or material identities and no
       assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const old=require('./asset-history.cjs').release(6);
-  assert.deepEqual(old.items,built.items);
+  require('./asset-history.cjs').checkItems(built,old);
   assert.equal(old.modules.length,39);
   for(const id of ids){
     const module=built.modules.find(m=>m.id===id),a=disable([id]);
