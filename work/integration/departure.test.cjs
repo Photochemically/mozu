@@ -84,6 +84,20 @@ test('actual shaped light bills, not reversible costs or torch-equivalent estima
     assert(rules.includes('"'+id+'"'),id);
   }
 });
+test('Forge replaces the literal torch stick with a wooden rod tag but we only budget accepted sticks',()=>{
+  const cache=process.env.GRADLE_USER_HOME||path.resolve(__dirname,'../l13/gradle-cache');
+  const version='1.20.1-47.4.10_mapped_official_1.20.1';
+  const forge=archive(path.join(cache,'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge',
+    version,'forge-'+version+'.jar'));
+  const torch=JSON.parse(forge.read('data/minecraft/recipes/torch.json'));
+  assert.deepEqual(torch.key[torch.pattern[1]],{tag:'forge:rods/wooden'});
+  assert.deepEqual(torch.key[torch.pattern[0]].map(i=>i.item).sort(),['minecraft:charcoal','minecraft:coal']);
+  assert.deepEqual(torch.result,{count:4,item:'minecraft:torch'});
+  const code=src('DepartureLights');
+  assert(code.includes("c=='S' && woodenRod(cell.toJson())"));
+  assert(code.includes('!cell.test(stick)'));
+  assert(code.includes('raw.getOrDefault(MC+"stick",0)'));
+});
 test('departure report has no tick handler, player storage, output roll or inventory writes',()=>{
   for(const type of ['Departure','DepartureDesk','DepartureBag','DepartureLights']){
     const code=src(type);

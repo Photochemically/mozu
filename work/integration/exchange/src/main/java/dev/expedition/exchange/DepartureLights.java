@@ -43,6 +43,12 @@ final class DepartureLights {
             default -> throw new IllegalArgumentException();
         };
     }
+    // Forge 47 uses forge:rods/wooden instead of the vanilla stick in this slot.
+    // An expanded tag never increases the counted stock: we only budget literal sticks.
+    static boolean woodenRod(com.google.gson.JsonElement spec){
+        return spec!=null && spec.isJsonObject() && spec.getAsJsonObject().size()==1
+            && new com.google.gson.JsonPrimitive("forge:rods/wooden").equals(spec.getAsJsonObject().get("tag"));
+    }
     static Set<Lamp> routes(ServerPlayer p){
         var routes=EnumSet.noneOf(Lamp.class);
         for(var lamp:Lamp.values()){
@@ -70,6 +76,9 @@ final class DepartureLights {
                     var stack=sample(MC+fuel);
                     if(stack.isEmpty() || stack.hasCraftingRemainingItem() || !cell.test(stack))return false;
                 }
+            }else if(c=='S' && woodenRod(cell.toJson())){
+                var stick=sample(ingredient(c));
+                if(!cell.isSimple() || stick.isEmpty() || stick.hasCraftingRemainingItem() || !cell.test(stick))return false;
             }else if(!RationRecipes.exact(cell,ingredient(c)))return false;
         }
         return true;

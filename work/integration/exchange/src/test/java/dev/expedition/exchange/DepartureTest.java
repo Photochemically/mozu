@@ -11,6 +11,12 @@ import static dev.expedition.exchange.FieldKits.Mode;
 import static dev.expedition.exchange.FieldSupplies.Gauge;
 
 class DepartureTest {
+    @Test void forgeStickAlternativeIsNarrow(){
+        assertTrue(DepartureLights.woodenRod(JsonParser.parseString("{\"tag\":\"forge:rods/wooden\"}")));
+        for(String other:List.of("null","[]","{}","{\"tag\":\"forge:rods\"}","{\"item\":\"forge:rods/wooden\"}",
+            "{\"tag\":\"forge:rods/wooden\",\"type\":\"custom:special\"}","{\"tag\":[\"forge:rods/wooden\"]}"))
+            assertFalse(DepartureLights.woodenRod(JsonParser.parseString(other)),other);
+    }
     static JsonObject file()throws Exception{
         var file=Path.of(System.getProperty("modulesDir"),"field_departure.json");
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject()
