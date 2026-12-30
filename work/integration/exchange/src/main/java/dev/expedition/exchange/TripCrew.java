@@ -17,7 +17,7 @@ import static dev.expedition.exchange.Exchange.*;
 import static dev.expedition.exchange.FieldKits.Mode;
 
 /** Private, expiring rendezvous. No unsolicited invitations, remote requests or public inventory reports. */
-final class TripCrew {
+public final class TripCrew {
     private TripCrew(){}
     private static final SupplyTeams teams=new SupplyTeams();
     private static final String JOIN="trip join ";

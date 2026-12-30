@@ -1,0 +1,186 @@
+package dev.expedition.exchange;
+
+import java.util.*;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import static net.minecraft.commands.Commands.*;
+import static dev.expedition.exchange.Exchange.*;
+import static dev.expedition.exchange.FieldKits.Mode;
+import static dev.expedition.exchange.JourneyBook.*;
+
+final class JourneyDesk {
+    private JourneyDesk(){}
+    private static final int PAGE=6;
+    private static final String INVALID="行程记录无法读取，已保留原记录。请核对存档和组件版本。";
+    static LiteralArgumentBuilder<CommandSourceStack> start(Mode m,boolean extended){
+        return literal("start").executes(c->begin(c.getSource().getPlayerOrException(),m,extended));
+    }
+    static void register(LiteralArgumentBuilder<CommandSourceStack> root){
+        root.then(literal("status").executes(c->view(c.getSource().getPlayerOrException(),false,1)));
+        root.then(literal("log").executes(c->view(c.getSource().getPlayerOrException(),true,1))
+            .then(argument("page",IntegerArgumentType.integer(1,17))
+                .executes(c->view(c.getSource().getPlayerOrException(),true,IntegerArgumentType.getInteger(c,"page")))));
+        root.then(literal("return").executes(c->view(c.getSource().getPlayerOrException(),false,1))
+            .then(argument("tripId",StringArgumentType.word())
+                .executes(c->finish(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"tripId")))));
+        root.then(literal("reuse").executes(c->reuse(c.getSource().getPlayerOrException())));
+        root.then(literal("unarm").executes(c->SupplyRefill.cancel(c.getSource().getPlayerOrException())));
+    }
+    static void links(ServerPlayer p,Mode m,boolean extended){
+        if(!JourneyLog.enabled())return;
+        var actions=Component.empty();
+        if(m!=null){
+            var key=TripCrew.key(m,extended);
+            actions.append(action("记下行程",key+" start")).append(action("下次开箱补齐",key+" refill"));
+        }
+        var data=ledger(p);
+        if(data!=null && data.contains(LIVE))actions.append(action("途中余量","trip status")).append(action("回程清点","trip return"));
+        if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
+        if(SupplyRefill.pending(p))actions.append(action("取消补货","trip unarm"));
+        if(!actions.getSiblings().isEmpty())p.sendSystemMessage(actions);
+    }
+    static boolean clearHands(ServerPlayer p){
+        return p.containerMenu==p.inventoryMenu && p.inventoryMenu.getCarried().isEmpty()
+            && p.inventoryMenu.getCraftSlots().isEmpty() && !p.isUsingItem();
+    }
+    private static int begin(ServerPlayer p,Mode m,boolean extended){
+        if(!JourneyLog.eligible(p))return fail(p,"当前不能记录行程");
+        if(!clearHands(p))return fail(p,"请先收好合成栏与手中物品，关闭菜单后再出发");
+        var data=ledger(p);
+        try{
+            if(get(data,p.getUUID(),false)!=null){
+                p.sendSystemMessage(Component.literal("已有进行中的行程。").append(action("查看并收队","trip status")));
+                return 0;
+            }
+            get(data,p.getUUID(),true);
+        }catch(RuntimeException invalid){return fail(p,INVALID);}
+        var entry=JourneyBook.start(p.getUUID(),m,extended,JourneyLog.snapshot(p,m));
+        data.put(LIVE,entry.write());
+        JourneyLog.attach(p,data);
+        SupplyRefill.disarm(p);
+        p.sendSystemMessage(Component.literal("已记下 "+title(entry)+" · "+stock(entry.start().carried()))
+            .withStyle(ChatFormatting.GOLD).append(action("途中余量","trip status")));
+        p.sendSystemMessage(Component.literal("返回后先清点再卸货。换维度与重登保留记录。").append(action("回程清点","trip return")));
+        return 1;
+    }
+    private static int finish(ServerPlayer p,String key){
+        if(!JourneyLog.eligible(p))return fail(p,"当前不能清点行程");
+        if(!clearHands(p))return fail(p,"收好合成栏与手中物品后再清点");
+        var data=ledger(p);
+        try{
+            var live=get(data,p.getUUID(),false);
+            if(live==null || !live.key().toString().equals(key))return fail(p,"这条行程已过期，请重新查单");
+            if(!close(data,p.getUUID(),live.key(),JourneyLog.snapshot(p,live.mode())))return fail(p,"行程已变化");
+            SupplyRefill.disarm(p);
+        }catch(RuntimeException invalid){return fail(p,INVALID);}
+        return view(p,true,1);
+    }
+    private static String title(JourneyBook j){return DepartureDesk.title(j.mode())+(j.extended()?"长途":"短途");}
+    static String stock(Stock s){return "照明 "+s.lights()+" · 行粮或药水 "+s.meals()+" · 粉 "+s.powders();}
+    private static String air(Snapshot s){
+        return s.air()<0?"未核实":s.capacity()==0?"无已装备气罐":s.air()+"/"+s.capacity();
+    }
+    private static int view(ServerPlayer p,boolean closed,int page){
+        if(!JourneyLog.eligible(p))return fail(p,"当前不能查看行程");
+        JourneyBook j;
+        try{j=get(ledger(p),p.getUUID(),closed);}
+        catch(RuntimeException invalid){return fail(p,INVALID);}
+        if(j==null)return fail(p,closed?"还没有回程记录":"尚未开始行程。先到 /mozu trip 选择目的地并记下行程。");
+        if(!closed)j=j.finish(JourneyLog.snapshot(p,j.mode()));
+        var key=TripCrew.key(j.mode(),j.extended());
+        var before=j.start();
+        var after=j.end();
+        var need=JourneyLog.target(j.mode(),j.extended()).missing(after.carried());
+        p.sendSystemMessage(Component.literal(title(j)+(closed?" · 回程记录":" · 途中余量")).withStyle(ChatFormatting.GOLD)
+            .append(action("当前清单",key)));
+        if(page==1){
+            p.sendSystemMessage(Component.literal("出发 "+stock(before.carried())+"\n"+(closed?"回程 ":"当前 ")+stock(after.carried())));
+            p.sendSystemMessage(Component.literal("本路线用掉行粮 "+j.mealsUsed()+"、药水 "+j.potionsUsed()+"、粉 "+j.powdersUsed()
+                +" · 各类灯具使用统计 "+(j.lightDelta()<0?"已重置":j.lightDelta()+" 次")));
+            if(!j.refilled().isEmpty())p.sendSystemMessage(Component.literal("途中自动补入 "
+                +j.refilled().values().stream().mapToInt(Integer::intValue).sum()+" 件，已从下方净变化中扣除。"));
+            if(j.mode()==Mode.DIVE)p.sendSystemMessage(Component.literal("穿戴储气 "+air(before)+" → "+air(after)+" · 换罐也会改变读数"));
+            if(before.deaths()!=after.deaths() || before.skipped()+after.skipped()>0)
+                p.sendSystemMessage(Component.literal("途中有死亡统计变化或未计入的物品，净变化可能包含遗失。").withStyle(ChatFormatting.YELLOW));
+            p.sendSystemMessage(Component.literal((closed?"回程时按当前标准":"按当前标准")+(need.empty()?"三类消耗品已齐":"仍缺 "+stock(need)))
+                .append(action("下次开箱补齐",key+" refill")));
+        }
+        if(closed && page==1 && loaded.finds() && hasMaterials(j))
+            p.sendSystemMessage(Component.literal("带回的材料还可制粉。").append(action("查再加工","trip reuse")));
+        if(!closed){
+            p.sendSystemMessage(Component.literal("回程后、卸货前确认。").append(action("确认收队","trip return "+j.key())));
+        }
+        cargo(p,j,closed,page);
+        return 1;
+    }
+    private static boolean hasMaterials(JourneyBook j){
+        for(var f:FieldFind.values())for(var s:f.sources)
+            if(j.available(s.id(),LIMIT,0)>0)return true;
+        return false;
+    }
+    private static int reuse(ServerPlayer p){
+        if(!JourneyLog.eligible(p) || !loaded.finds())return fail(p,"行程或显迹粉未启用");
+        JourneyBook j;
+        try{j=get(ledger(p),p.getUUID(),true);}
+        catch(RuntimeException invalid){return fail(p,INVALID);}
+        if(j==null)return fail(p,"请先完成一次回程清点");
+        if(!hasMaterials(j))return fail(p,"上次没有净增可制粉的材料");
+        var bag=new DepartureBag(p,false);
+        p.sendSystemMessage(Component.literal("按上次净增量和当前普通原料取较少值。各路线分别估算，机器二选一。")
+            .withStyle(ChatFormatting.GOLD));
+        for(var f:FieldFind.values()){
+            if(f.sources.stream().noneMatch(s->j.available(s.id(),LIMIT,0)>0))continue;
+            var target=loaded.departure().target(f.mode,j.extended());
+            int reserve=f.mode==Mode.DIVE && bag.light.packed(true)<target.lights()
+                ?bag.light.plan(true,target.lights(),DepartureLights.routes(p)).reserved():0;
+            var sources=new ArrayList<FieldFind.Supply>();
+            for(var s:f.sources){
+                int n=j.available(s.id(),bag.raw(s.id()),s.id().equals("minecraft:prismarine_shard")?reserve:0);
+                if(n>0)sources.add(FindShelf.supply(p,f,s,n));
+            }
+            var grind=Departure.grind(sources,0);
+            int shortage=Math.max(0,target.powders()-bag.powders(f)-grind.possible());
+            var text=Component.literal(f.mode.title+(j.extended()?"长途":"短途")+" · 可制 "+grind.possible()+" 份"
+                +(shortage>0?" · 制后仍缺 "+shortage:" · 制后够用"));
+            if(reserve>0)text.append(" · 照明预留碎片 "+reserve);
+            if(grind.missingRoute())text.append(" · 部分配方未核实");
+            p.sendSystemMessage(text.append(action("原料与设备","finds "+f.mode.key()))
+                .append(action("出发清单",TripCrew.key(f.mode,j.extended()))));
+        }
+        return 1;
+    }
+    private static void cargo(ServerPlayer p,JourneyBook j,boolean closed,int page){
+        var changes=j.changes();
+        if(changes.isEmpty()){
+            p.sendSystemMessage(Component.literal("扣除自动补货后，随身物品按种类和数量比较无变化。"));
+            return;
+        }
+        int pages=(changes.size()+PAGE-1)/PAGE;
+        page=Math.min(page,pages);
+        var heading=Component.literal("物品净变化 · 含交换、存取与制作，忽略品质和耐久").withStyle(ChatFormatting.GRAY);
+        if(closed){
+            if(page>1)heading.append(action("上页","trip log "+(page-1)));
+            if(page<pages)heading.append(action("下页","trip log "+(page+1)));
+        }else if(pages>1)heading.append(" · 先列前六种，收队后见全部");
+        p.sendSystemMessage(heading);
+        var line=Component.empty();
+        for(int i=(page-1)*PAGE;i<Math.min(page*PAGE,changes.size());i++){
+            var change=changes.get(i);
+            var item=BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(change.id()));
+            var name=item.isPresent()?Component.translatable(item.get().getDescriptionId()):Component.literal(change.id());
+            line.append(name.withStyle(change.delta()>0?ChatFormatting.GREEN:ChatFormatting.GRAY))
+                .append((change.delta()>0?" +":" ")+change.delta()+"  ");
+            if(change.delta()>0 && loaded.finds())for(var f:FieldFind.values())
+                if(f.sources.stream().anyMatch(s->s.id().equals(change.id())))
+                    line.append(action(f.mode.title+"制粉","finds "+f.mode.key()));
+        }
+        p.sendSystemMessage(line);
+    }
+}

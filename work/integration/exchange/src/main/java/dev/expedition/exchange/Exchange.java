@@ -56,6 +56,8 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(SuitEffects.class);
         MinecraftForge.EVENT_BUS.register(FieldSurvey.class);
         MinecraftForge.EVENT_BUS.register(TripCrew.class);
+        MinecraftForge.EVENT_BUS.register(JourneyLog.class);
+        MinecraftForge.EVENT_BUS.register(SupplyRefill.class);
         MinecraftForge.EVENT_BUS.register(CampMeal.class);
         MinecraftForge.EVENT_BUS.register(RepairWatch.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
@@ -74,6 +76,7 @@ public final class Exchange {
                 RepairWatch.stop();
                 FieldSurvey.stop();
                 TripCrew.reset();
+                SupplyRefill.reset();
                 LimboTrial.configure(files.get(ResourceLocation.parse("expedition:limbo")));
                 var parsed=catalog();
                 LogUtils.getLogger().info("Expedition Exchange loaded {} orders, {} requests, {} reward nodes and {} service targets",
@@ -92,6 +95,7 @@ public final class Exchange {
         LimboTrial.stop();
         FieldSurvey.stop();
         TripCrew.reset();
+        SupplyRefill.reset();
         RepairWatch.stop();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }
@@ -228,6 +232,7 @@ public final class Exchange {
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
         if(state.departure().enabled())summary+=" · 出发清单 "+state.departure().profiles().size()+"/4";
+        if(JourneyLog.enabled())summary+=" · 行程与开箱补货 "+state.refillSeconds()+" 秒";
         var machines=state.logistics().enabled()?FieldMachines.check(player):null;
         if(machines!=null)summary+=machines.summary();
         var finds=state.finds()?FindShelf.check(player):null;

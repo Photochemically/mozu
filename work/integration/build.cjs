@@ -13,6 +13,10 @@ function assemble(config = defaults) {
     if (mod.id !== id) throw Error(`Module name mismatch: ${id}`);
     if(id==='field_rations')require('./field-rations.cjs').expand(mod);
     if(id==='field_finds')require('./field-finds.cjs').expand(mod);
+    if(id==='field_journey' && !config.modules.field_departure){
+      delete mod.jeiInfo;
+      delete mod.tooltips;
+    }
     modules.push(mod);
   }
   for (const mod of modules) for (const dep of mod.dependsOn) {
@@ -140,6 +144,9 @@ function assemble(config = defaults) {
     }
     if(modules.some(m=>m.id==='field_departure') && modules.some(m=>m.id==='field_logistics')){
       guideModule.guidePages=guideModule.guidePages.map(page=>page.replace('/mozu trip 按目的地查缺什么。','/mozu trip 查缺口、排产或组队。'));
+    }
+    if(modules.some(m=>m.id==='field_journey') && modules.some(m=>m.id==='field_departure')){
+      guideModule.guidePages=guideModule.guidePages.map(page=>page.replace(/\/mozu trip [^。]+。/,'/mozu trip 备料、记行程和补货。'));
     }
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};

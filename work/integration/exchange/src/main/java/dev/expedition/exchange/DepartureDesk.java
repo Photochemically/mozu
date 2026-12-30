@@ -21,11 +21,14 @@ final class DepartureDesk {
         var root=literal("trip").executes(c->show(c.getSource().getPlayerOrException(),null,false));
         for(var m:Mode.values()){
             root.then(literal(m.key()).executes(c->show(c.getSource().getPlayerOrException(),m,false))
+                .then(JourneyDesk.start(m,false)).then(SupplyRefill.route(m,false))
                 .then(SupplyDesk.route(m,false)).then(TripCrew.route(m,false))
                 .then(literal("long").executes(c->show(c.getSource().getPlayerOrException(),m,true))
+                    .then(JourneyDesk.start(m,true)).then(SupplyRefill.route(m,true))
                     .then(SupplyDesk.route(m,true)).then(TripCrew.route(m,true))));
         }
         TripCrew.register(root);
+        JourneyDesk.register(root);
         return root;
     }
     static String title(Mode m){
@@ -82,6 +85,7 @@ final class DepartureDesk {
             p.sendSystemMessage(Component.literal("按背包与副手估算。加工只查普通材料与配方，设备和热源另备。")
                 .withStyle(ChatFormatting.GRAY));
         }
+        JourneyDesk.links(p,selected,extended);
         if(bag.skipped>0)p.sendSystemMessage(Component.literal("未计异常或数据过大的物品堆 ×"+bag.skipped)
             .withStyle(ChatFormatting.YELLOW));
         return 1;

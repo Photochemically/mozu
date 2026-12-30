@@ -63,7 +63,7 @@ const knownItems = new Set(indexes.flatMap(p=>{const m=p.match(/^assets\/([^/]+)
 for(const[p,v]of sourceData.filter(([p])=>/\/lang\/en_us\.json$/.test(p))) for(const key of Object.keys(v)) {
   const m=key.match(/^(?:item|block)\.([^.]+)\.(.+)$/);if(m)knownItems.add(m[1]+':'+m[2]);
 }
-for(const id of ['bread','sweet_berries','apple','coal','charcoal','torch','compass','sea_lantern','pointed_dripstone','glow_lichen','prismarine_shard','brick','cracked_stone_bricks','cracked_deepslate_tiles','golden_carrot','pufferfish','phantom_membrane','iron_helmet','smithing_table','crafting_table','armor_stand','anvil','spyglass','copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','gold_nugget','dragon_breath','amethyst_shard','obsidian','shulker_shell','netherite_scrap','end_rod','blaze_powder','blaze_rod','ender_pearl','ghast_tear','netherite_ingot','crying_obsidian','emerald','bone','rotten_flesh'])knownItems.add('minecraft:'+id);
+for(const id of ['ender_chest','barrel','bread','sweet_berries','apple','coal','charcoal','torch','compass','sea_lantern','pointed_dripstone','glow_lichen','prismarine_shard','brick','cracked_stone_bricks','cracked_deepslate_tiles','golden_carrot','pufferfish','phantom_membrane','iron_helmet','smithing_table','crafting_table','armor_stand','anvil','spyglass','copper_ingot','magma_cream','iron_ingot','gunpowder','string','paper','flint','book','written_book','stick','dried_kelp','iron_nugget','gold_nugget','dragon_breath','amethyst_shard','obsidian','shulker_shell','netherite_scrap','end_rod','blaze_powder','blaze_rod','ender_pearl','ghast_tear','netherite_ingot','crying_obsidian','emerald','bone','rotten_flesh'])knownItems.add('minecraft:'+id);
 const shelfRules=require('./shelf-workshop.cjs');
 const nativeShelves=new Map(sourceData.filter(([p])=>p.startsWith('data/apotheosis/recipes/')));
 test('附魔工坊保留神化原方、灌注和每条配方七格原料，另两格限无附加数据的工件',()=>{
@@ -95,6 +95,15 @@ test('新增配方和材料的物品引用在本地模组资源中有依据；�
   // The cache contains mod JARs, not Forge's base copper tags. Unchanged v0.1
   // recipes are covered by the migration hash check; inspect new recipes here.
   for (const mod of built.modules.filter(m=>['resource_processing','astral_fiber','apotheosis_support','steelwoven_fiber'].includes(m.id))) tags(mod.recipes);
+});
+test('行程与一次补货仅增加规则、说明和查询入口',()=>{
+  const path='kubejs/data/expedition/expedition_exchange/journey.json';
+  assert.equal(built.files.has(path),!!config.modules.field_journey);
+  if(!config.modules.field_journey)return;
+  const module=built.modules.find(m=>m.id==='field_journey');
+  assert(!module.recipes && !module.items && !module.guidePages);
+  assert.deepEqual(Object.keys(module.resources),[path]);
+  assert.deepEqual(JSON.parse(built.files.get(path).content),{schema:1,journey:[{refillSeconds:90}]});
 });
 test('远征生产配方与临时队伍边界',()=>{
   const field='kubejs/data/expedition/expedition_exchange/logistics.json';
@@ -343,8 +352,8 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={field_logistics:4,field_departure:4,field_finds:4,field_rations:4,gear_receipts:1,gear_decisions:1,part_fitting:1,loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
-  for(const [id,count] of Object.entries(notes))if(config.modules[id])
+  const notes={field_journey:2,field_logistics:4,field_departure:4,field_finds:4,field_rations:4,gear_receipts:1,gear_decisions:1,part_fitting:1,loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  for(const [id,count] of Object.entries(notes))if(config.modules[id] && (id!=='field_journey' || config.modules.field_departure))
     assert.equal(Object.keys(built.modules.find(m=>m.id===id).jeiInfo).length,count,id);
   // Inspect source keys before JSON.parse can silently collapse duplicate item IDs.
   const ids = built.modules.filter(m=>m.jeiInfo).flatMap(m=>{

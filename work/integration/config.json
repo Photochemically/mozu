@@ -1,5 +1,5 @@
 {
-  "version": "0.54.0",
+  "version": "0.55.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -85,6 +85,7 @@
     "field_rations": true,
     "field_finds": true,
     "field_departure": true,
-    "field_logistics": true
+    "field_logistics": true,
+    "field_journey": true
   }
 }

@@ -1,0 +1,39 @@
+{
+  "id": "field_journey",
+  "title": "远征行程、回程清点与开箱补货",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/journey.json": {
+      "schema": 1,
+      "journey": [
+        {
+          "refillSeconds": 90
+        }
+      ]
+    }
+  },
+  "tooltips": {
+    "minecraft:barrel": [
+      "命名为「远征补给」可作为补给桶，先在 /mozu trip 开启一次补货。"
+    ],
+    "minecraft:ender_chest": [
+      "远征清单中开启一次补货，再亲自打开末影箱。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:barrel": [
+      "铁砧命名「远征补给」，可接入生产线存放成品。",
+      "在 /mozu trip 选目的地并开启补货，再打开补给桶。",
+      "只取已启用的普通照明、对应行粮和显迹粉。队员各自开箱，按实际存量分配。"
+    ],
+    "minecraft:ender_chest": [
+      "出发时在 /mozu trip 选目的地，点击记下行程。",
+      "途中用 /mozu trip status，回程用 /mozu trip return 清点随身变化。",
+      "清点后用 /mozu trip log 查上次收获，启用显迹粉后可用 /mozu trip reuse 查再加工。",
+      "补货须主动开启，打开本人的末影箱才会从中取货。"
+    ]
+  }
+}

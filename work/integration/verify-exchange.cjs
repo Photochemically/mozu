@@ -381,7 +381,19 @@ function inspect(config=cfg) {
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
-  contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=']);
+  contains('Exchange',['TripCrew','FieldMachines','logistics','field bottlers=','SupplyRefill','JourneyLog']);
+  contains('Catalog',['journey','refillSeconds']);
+  contains('DepartureDesk',['JourneyDesk','SupplyRefill']);
+  contains('JourneyDesk',['JourneyBook','JourneyLog','SupplyRefill','FindShelf','trip return ','trip reuse','trip log ']);
+  contains('JourneyBook',['ExpeditionJourney1','ExpeditionReturn1','Owner','Refilled','MealsUsed','PowdersUsed','PotionsUsed','Start']);
+  contains('JourneyBook$Snapshot',['Cargo','Air','Capacity','LightUses','Deaths','Skipped']);
+  contains('JourneyLog',['LivingEntityUseItemEvent$Finish','CampMeal','FakePlayer','DepartureBag','DepartureLights','JourneyBook']);
+  contains('FieldSurvey',['JourneyLog','powder']);
+  contains('SupplyRefill',['RefillRequests','RefillPlan','JourneyBook','PlayerContainerEvent$Open','RightClickBlock','BarrelBlockEntity',
+    'EnderChestBlockEntity','PlayerEnderChestContainer','ChestMenu','LootTable','PlayerLoggedOutEvent','PlayerChangedDimensionEvent','LivingDeathEvent']);
+  contains('SupplyRefill$Access',['ForgeCaps','CampMeal','FieldFind','DepartureLights','RefillPlan$Cell']);
+  contains('RefillPlan',['withdrawals','REVERTED','REVIEW','APPLIED','STALE']);
+  assert.deepEqual(payload('expedition_exchange/journey'),{schema:1,journey:[{refillSeconds:90}]});
   contains('Catalog',['FieldLogistics','logistics']);
   contains('TripCrew',['SupplyTeams','SupplyDesk','PlayerChangedDimensionEvent','PlayerLoggedOutEvent','PlayerRespawnEvent','LivingDeathEvent','FakePlayer','confirm']);
   contains('SupplyDesk',['DepartureBag','ProvisionOrder','FieldMachines','FindShelf','RationRecipes','line']);

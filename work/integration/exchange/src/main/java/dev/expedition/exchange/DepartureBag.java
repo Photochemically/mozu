@@ -50,16 +50,22 @@ final class DepartureBag {
         catch(RuntimeException|LinkageError unavailable){return new FieldKits.Worn();}
     }
     private void potion(ItemStack s){
+        var mode=drink(s);
+        if(mode!=null)bottles.merge(mode,1,Integer::sum);
+    }
+    static Mode drink(ItemStack s){
+        if(!s.is(Items.POTION) || !RepairWatch.safe(s))return null;
         var tag=s.getTag();
-        if(tag==null || !tag.contains("Potion",8) || tag.contains("CustomPotionEffects"))return;
+        if(tag==null || !tag.contains("Potion",8) || tag.contains("CustomPotionEffects"))return null;
         var effects=PotionUtils.getMobEffects(s);
-        if(effects.size()!=1)return;
+        if(effects.size()!=1)return null;
         var effect=effects.get(0);
         var key=BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect());
         for(var r:FieldRation.values()){
             if(key!=null && isBottle(r,tag.getString("Potion"),key.toString(),effect.getDuration()))
-                bottles.merge(r.mode,1,Integer::sum);
+                return r.mode;
         }
+        return null;
     }
     static boolean isBottle(FieldRation r,String id,String effect,int ticks){
         return effect.equals(r.effect) && ticks>=20*r.seconds

@@ -121,6 +121,7 @@ public final class FieldSurvey {
         if(spend){
             stack.shrink(1);
             p.getInventory().setChanged();
+            JourneyLog.powder(p,powder);
         }
         p.getCooldowns().addCooldown(item,20);
         var lead=result.hits().get(0);
