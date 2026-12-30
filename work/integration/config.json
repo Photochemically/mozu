@@ -1,5 +1,5 @@
 {
-  "version": "0.51.0",
+  "version": "0.52.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -82,6 +82,7 @@
     "part_fitting": true,
     "gear_decisions": true,
     "gear_receipts": true,
-    "field_rations": true
+    "field_rations": true,
+    "field_finds": true
   }
 }

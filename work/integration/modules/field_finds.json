@@ -1,0 +1,177 @@
+{
+  "id": "field_finds",
+  "title": "远征采集与显迹粉",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "born_in_chaos_v1",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "finds": [
+    {
+      "mode": "mine",
+      "name": "金纹石粉",
+      "sources": [
+        {
+          "input": "minecraft:pointed_dripstone",
+          "count": 1
+        },
+        {
+          "input": "minecraft:glow_lichen",
+          "count": 1
+        },
+        {
+          "input": "born_in_chaos_v1:spiny_shell",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "mode": "dive",
+      "name": "沉潮粉",
+      "sources": [
+        {
+          "input": "minecraft:prismarine_shard",
+          "count": 1
+        },
+        {
+          "input": "born_in_chaos_v1:rotten_fish",
+          "count": 2
+        },
+        {
+          "input": "born_in_chaos_v1:sea_terror_stomach",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "mode": "ruin",
+      "name": "残垣粉",
+      "sources": [
+        {
+          "input": "minecraft:brick",
+          "count": 1
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "count": 1
+        },
+        {
+          "input": "minecraft:cracked_deepslate_tiles",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "mode": "path",
+      "name": "引路灰",
+      "sources": [
+        {
+          "input": "born_in_chaos_v1:monster_flesh",
+          "count": 1
+        },
+        {
+          "input": "born_in_chaos_v1:shattered_skull",
+          "count": 2
+        },
+        {
+          "input": "born_in_chaos_v1:bloody_gadfly_eye",
+          "count": 3
+        }
+      ]
+    }
+  ],
+  "tooltips": {
+    "minecraft:pointed_dripstone": [
+      "石磨或粉碎机 · 每件可制金纹石粉 ×1  /mozu finds mine"
+    ],
+    "minecraft:glow_lichen": [
+      "石磨或粉碎机 · 每件可制金纹石粉 ×1  /mozu finds mine"
+    ],
+    "born_in_chaos_v1:spiny_shell": [
+      "石磨或粉碎机 · 每件可制金纹石粉 ×2  /mozu finds mine"
+    ],
+    "minecraft:prismarine_shard": [
+      "石磨或粉碎机 · 每件可制沉潮粉 ×1  /mozu finds dive"
+    ],
+    "born_in_chaos_v1:rotten_fish": [
+      "石磨或粉碎机 · 每件可制沉潮粉 ×2  /mozu finds dive"
+    ],
+    "born_in_chaos_v1:sea_terror_stomach": [
+      "石磨或粉碎机 · 每件可制沉潮粉 ×3  /mozu finds dive"
+    ],
+    "minecraft:brick": [
+      "石磨或粉碎机 · 每件可制残垣粉 ×1  /mozu finds ruin"
+    ],
+    "minecraft:cracked_stone_bricks": [
+      "石磨或粉碎机 · 每件可制残垣粉 ×1  /mozu finds ruin"
+    ],
+    "minecraft:cracked_deepslate_tiles": [
+      "石磨或粉碎机 · 每件可制残垣粉 ×1  /mozu finds ruin"
+    ],
+    "born_in_chaos_v1:monster_flesh": [
+      "石磨或粉碎机 · 每件可制引路灰 ×1  /mozu finds path"
+    ],
+    "born_in_chaos_v1:shattered_skull": [
+      "石磨或粉碎机 · 每件可制引路灰 ×2  /mozu finds path"
+    ],
+    "born_in_chaos_v1:bloody_gadfly_eye": [
+      "石磨或粉碎机 · 每件可制引路灰 ×3  /mozu finds path"
+    ],
+    "kubejs:expedition_powder_mine": [
+      "裸露的矿石和紫水晶簇",
+      "副手拿粉，蹲下用主手举望远镜。命中才耗 1 份。/mozu finds"
+    ],
+    "kubejs:expedition_powder_dive": [
+      "潜水时可见的箱桶、工程木箱和可疑沙石",
+      "副手拿粉，蹲下用主手举望远镜。命中才耗 1 份。/mozu finds"
+    ],
+    "kubejs:expedition_powder_ruin": [
+      "可疑的沙子和沙砾、刷怪笼与机关",
+      "副手拿粉，蹲下用主手举望远镜。命中才耗 1 份。/mozu finds"
+    ],
+    "kubejs:expedition_powder_path": [
+      "维度门、梯子、脚手架和轨道",
+      "副手拿粉，蹲下用主手举望远镜。命中才耗 1 份。/mozu finds"
+    ]
+  },
+  "jeiInfo": {
+    "kubejs:expedition_powder_mine": [
+      "裸露的矿石和紫水晶簇。",
+      "钟乳石锥、发光地衣或棘壳，任选其一。",
+      "洞中采钟乳石锥，用剪刀收集发光地衣，或取棘壳蟹的棘壳。",
+      "用石磨或粉碎机加工。两条路线产量相同。",
+      "副手拿粉，蹲下用主手举望远镜。只辨认露出的目标。",
+      "普通 18 格内至多 3 处，配齐对应观测装备可达 32 格、5 处。",
+      "一次只消耗 1 份，落空保留。/mozu finds mine"
+    ],
+    "kubejs:expedition_powder_dive": [
+      "潜水时可见的箱桶、工程木箱和可疑沙石。",
+      "海晶碎片、腐鱼或贪食鱼之胃，任选其一。",
+      "守卫者、尸鱼与贪食鱼可提供原料。",
+      "用石磨或粉碎机加工。两条路线产量相同。",
+      "副手拿粉，蹲下用主手举望远镜。只辨认露出的目标。",
+      "普通 18 格内至多 3 处，配齐对应观测装备可达 32 格、5 处。",
+      "一次只消耗 1 份，落空保留。/mozu finds dive"
+    ],
+    "kubejs:expedition_powder_ruin": [
+      "可疑的沙子和沙砾、刷怪笼与机关。",
+      "红砖、裂纹石砖或裂纹深板岩瓦，任选其一。",
+      "古迹废墟与沙漠水井能刷出红砖，旧墙拆下的裂纹砖也可用。",
+      "用石磨或粉碎机加工。两条路线产量相同。",
+      "副手拿粉，蹲下用主手举望远镜。只辨认露出的目标。",
+      "普通 18 格内至多 3 处，配齐对应观测装备可达 32 格、5 处。",
+      "一次只消耗 1 份，落空保留。/mozu finds ruin"
+    ],
+    "kubejs:expedition_powder_path": [
+      "维度门、梯子、脚手架和轨道。",
+      "怪物肉、碎裂头骨或血牛虻之眼，任选其一。",
+      "可从恐惧猎犬、唤骨者与血牛虻中收集原料。",
+      "用石磨或粉碎机加工。两条路线产量相同。",
+      "副手拿粉，蹲下用主手举望远镜。只辨认露出的目标。",
+      "普通 18 格内至多 3 处，配齐对应观测装备可达 32 格、5 处。",
+      "一次只消耗 1 份，落空保留。/mozu finds path"
+    ]
+  }
+}

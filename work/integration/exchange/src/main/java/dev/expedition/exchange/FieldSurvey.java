@@ -33,14 +33,27 @@ public final class FieldSurvey {
     private static FieldMarks.Mark current(ServerPlayer p){return marks.current(p.getUUID(),dimension(p),now(p));}
     static void stop(){marks.reset();}
 
-    private static Surface surface(ServerLevel level,BlockPos pos,Set<Mode> modes,boolean submerged){
+    // Per-use only. A mutable DDA cursor must never be retained in the cache.
+    private static FieldLens.Lookup view(ServerLevel level,Set<Mode> modes,boolean submerged,FieldFind powder){
+        var cells=new HashMap<BlockPos,Surface>();
+        return pos->{
+            var found=cells.get(pos);
+            if(found!=null)return found;
+            var sample=surface(level,pos,modes,submerged,powder);
+            cells.put(pos.immutable(),sample);
+            return sample;
+        };
+    }
+    private static Surface surface(ServerLevel level,BlockPos pos,Set<Mode> modes,boolean submerged,FieldFind powder){
         if(level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))return Surface.UNKNOWN;
         var chunk=level.getChunkSource().getChunkNow(pos.getX()>>4,pos.getZ()>>4);
         if(chunk==null)return Surface.UNKNOWN;
         var state=chunk.getBlockState(pos);
         if(state.isAir()||state.is(Blocks.WATER)||state.is(Blocks.BUBBLE_COLUMN))return Surface.AIR;
-        return Surface.block(modes,BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(),
-                state.is(Tags.Blocks.ORES),submerged);
+        var id=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+        boolean ore=state.is(Tags.Blocks.ORES);
+        if(powder==null)return Surface.block(modes,id,ore,submerged);
+        return powder.sees(id,ore,submerged)?new Surface(FieldLens.Stop.WALL,powder.mode,id):Surface.WALL;
     }
     static boolean compass(ItemStack stack){
         if(!stack.is(Items.COMPASS))return false;
@@ -54,7 +67,16 @@ public final class FieldSurvey {
     public static void use(LivingEntityUseItemEvent.Tick event){
         if(!(event.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer || p.isSpectator() || !p.isAlive()
                 || !event.getItem().is(Items.SPYGLASS) || event.getItem().getUseDuration()-event.getDuration()!=FieldLens.DELAY
-                || !FieldWear.available())return;
+                || !p.isUsingItem())return;
+        if(Exchange.loaded.finds() && p.isShiftKeyDown() && p.getUsedItemHand()==InteractionHand.MAIN_HAND){
+            var stack=p.getOffhandItem();
+            var powder=stack.isEmpty()?null:FieldFind.of(SilentParts.key(stack));
+            if(powder!=null){
+                survey(p,stack,powder);
+                return;
+            }
+        }
+        if(!FieldWear.available())return;
         var modes=Exchange.loaded.field().equipped(FieldWear.read(p));
         if(modes.isEmpty())return;
         if(p.isShiftKeyDown() && p.getUsedItemHand()==InteractionHand.MAIN_HAND && compass(p.getOffhandItem())){
@@ -69,15 +91,7 @@ public final class FieldSurvey {
         }
         var eye=p.getEyePosition();
         var level=p.serverLevel();
-        // Adjacent rays revisit most nearby cells. Never retain the traversal's mutable cursor.
-        var cells=new HashMap<BlockPos,Surface>();
-        var scan=FieldLens.scan(eye,p.getLookAngle(),pos->{
-            var found=cells.get(pos);
-            if(found!=null)return found;
-            var sample=surface(level,pos,modes,wet);
-            cells.put(pos.immutable(),sample);
-            return sample;
-        });
+        var scan=FieldLens.scan(eye,p.getLookAngle(),view(level,modes,wet,null));
         var hit=scan.hit();
         if(hit==null){
             hint(p,scan.incomplete()?"视野未完整加载 · 靠近后再观察":"32 格内没有可辨认的目标 · 对准露出的表面再举镜");
@@ -87,7 +101,45 @@ public final class FieldSurvey {
         int rgb=hit.mode().tint;
         p.displayClientMessage(Component.literal(hit.mode().title+" · ").append(block.getName())
             .append(" · "+Math.round(hit.distance())+" 格").withStyle(s->s.withColor(rgb)),true);
-        var cue=FieldLens.cue(eye,hit);
+        cue(p,hit);
+    }
+
+    private static void survey(ServerPlayer p,ItemStack stack,FieldFind powder){
+        var item=stack.getItem();
+        if(p.getCooldowns().isOnCooldown(item)){hint(p,"稍等片刻再举镜");return;}
+        boolean wet=p.isUnderWater();
+        if(powder==FieldFind.DIVE && !wet){hint(p,"沉潮粉 · 潜入水中再举镜，未消耗");return;}
+        boolean kit=CampMeal.equipped(p).contains(powder.mode);
+        var result=FieldLens.sweep(p.getEyePosition(),p.getLookAngle(),view(p.serverLevel(),Set.of(),wet,powder),kit);
+        if(result.hits().isEmpty()){
+            hint(p,(result.incomplete()?"视野未完整加载":FieldLens.range(kit)+" 格内未辨认到目标")+" · 未消耗");
+            return;
+        }
+        // Charge once after a positive observation. Never modify a swapped stack.
+        if(p.getOffhandItem()!=stack || stack.isEmpty() || !stack.is(item))return;
+        boolean spend=result.spend(p.getAbilities().instabuild);
+        if(spend){
+            stack.shrink(1);
+            p.getInventory().setChanged();
+        }
+        p.getCooldowns().addCooldown(item,20);
+        var lead=result.hits().get(0);
+        int rgb=powder.mode.tint;
+        var msg=Component.literal(powder.mode.title+" · "+result.hits().size()+" 处 · ")
+            .append(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(lead.id())).getName())
+            .append(" "+FieldLens.bearing(p.getEyePosition(),p.getLookAngle(),p.getYRot(),lead)+Math.round(lead.distance()));
+        for(int i=1;i<result.hits().size();i++){
+            var hit=result.hits().get(i);
+            msg.append(" "+FieldLens.bearing(p.getEyePosition(),p.getLookAngle(),p.getYRot(),hit)+Math.round(hit.distance()));
+        }
+        msg.append(" 格").append(spend?" · 副手余 "+stack.getCount():" · 未消耗");
+        p.displayClientMessage(msg.withStyle(s->s.withColor(rgb)),true);
+        for(var hit:result.hits())cue(p,hit);
+    }
+    private static void cue(ServerPlayer p,FieldLens.Hit hit){
+        int rgb=hit.mode().tint;
+        var level=p.serverLevel();
+        var cue=FieldLens.cue(p.getEyePosition(),hit);
         var color=new Vector3f((rgb>>16&255)/255f,(rgb>>8&255)/255f,(rgb&255)/255f);
         level.sendParticles(p,new DustParticleOptions(color,.8f),false,cue.x,cue.y,cue.z,4,.06,.06,.06,0);
     }
@@ -126,6 +178,7 @@ public final class FieldSurvey {
         p.sendSystemMessage(Component.literal("佩戴一组装备，举起望远镜片刻。只看 32 格内露出的目标。"));
         p.sendSystemMessage(Component.literal(pack.tools()).withStyle(ChatFormatting.AQUA));
         FieldSupplies.show(p,field);
+        if(Exchange.loaded.finds())p.sendSystemMessage(Exchange.action("显迹粉与采集","finds"));
         if(Exchange.loaded.rations())p.sendSystemMessage(Exchange.action("行粮与营火加成","food"));
         if(Exchange.loaded.loadout())p.sendSystemMessage(Exchange.action("换装对照","gear swap"));
         if(Exchange.loaded.roster())p.sendSystemMessage(Exchange.action("核对整套耐久与维修缺口","service set"));

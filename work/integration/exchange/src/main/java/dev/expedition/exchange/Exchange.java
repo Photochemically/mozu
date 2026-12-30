@@ -128,6 +128,7 @@ public final class Exchange {
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(gear)
             .then(RationShelf.commands())
+            .then(FindShelf.commands())
             .then(LimboTrial.commands())
             .then(ShelfGuide.commands())
             .then(ForgeDesk.commands())
@@ -222,6 +223,8 @@ public final class Exchange {
         if(specialties>0)summary+=" · 部件专长 "+ready+"/"+specialties;
         int surveys=state.field().modes().size(),matched=FieldWear.supported(state.field());
         if(surveys>0)summary+=" · 观测 "+matched+"/"+surveys;
+        var finds=state.finds()?FindShelf.check(player):null;
+        if(finds!=null)summary+=finds.summary();
         var rations=state.rations()?RationShelf.check(player):null;
         if(rations!=null)summary+=rations.summary();
         if(state.loadout())summary+=" · 换装对照已启用";
@@ -234,12 +237,13 @@ public final class Exchange {
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=(rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
+        boolean ok=(finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (rows+valid+requests+expected+paths+pieces+specialties+surveys+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",
                 rows,active.orders().size(),requests,active.demand().size(),valid,active.nodes().size(),present,criteria.size(),supported,expected);
         if(graded.expected()>0)LogUtils.getLogger().info("Expedition Exchange graded maintenance={}/{}",graded.valid(),graded.expected());
+        if(finds!=null)LogUtils.getLogger().info("Expedition Exchange field powders={}/4 mills={}/12 crushers={}/12",finds.items(),finds.mills(),finds.crushers());
         if(rations!=null)LogUtils.getLogger().info("Expedition Exchange field food={}/4 recipes={}/8",rations.foods(),rations.routes());
         if(surveys>0)LogUtils.getLogger().info("Expedition Exchange field kits={}/{}",matched,surveys);
         if(specialties>0)LogUtils.getLogger().info("Expedition Exchange specialties={}/{}",ready,specialties);
@@ -302,6 +306,7 @@ public final class Exchange {
         if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
+        if(loaded.finds())links.append(action("显迹粉","finds"));
         if(loaded.rations())links.append(action("行粮","food"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
         if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));

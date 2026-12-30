@@ -11,15 +11,16 @@ exports.release=(minor,overrides={})=>{
   return require('./build.cjs').assemble({...require('./config.json'),modules:flags});
 };
 
-// The 0.51 food module is the sole addition to the five historical registrations.
+// The food and survey modules extend the five historical registrations.
 // Keep comparing every earlier definition, including its module and texture, in the live pack.
 exports.checkItems=(live,prior)=>{
   const assert=require('node:assert/strict');
   const remaining=new Map(live.items);
-  if(live.modules.some(m=>m.id==='field_rations')){
+  for(const [owner,prefix] of [['field_rations','ration'],['field_finds','powder']]){
+    if(!live.modules.some(m=>m.id===owner))continue;
     for(const mode of ['mine','dive','ruin','path']){
-      const key='expedition_ration_'+mode;
-      assert.equal(remaining.get(key)?.module,'field_rations',key);
+      const key='expedition_'+prefix+'_'+mode;
+      assert.equal(remaining.get(key)?.module,owner,key);
       remaining.delete(key);
     }
   }

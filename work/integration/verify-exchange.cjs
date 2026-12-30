@@ -381,6 +381,19 @@ function inspect(config=cfg) {
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);
   }
+  contains('Exchange',['FindShelf','finds','field powders=']);
+  contains('Catalog',['FieldFind','finds']);
+  contains('FieldSurvey',['FieldFind','sweep','spend','bearing','FakePlayer']);
+  contains('FindShelf$Mill',['MILLING','MillingRecipe','getProcessingDuration','getRollableResults','getChance']);
+  contains('FindShelf$Crusher',['CrusherRecipe','findRecipe','secondaryOutputs','getTotalProcessEnergy']);
+  const finds=payload('expedition_exchange/finds').finds;
+  assert.equal(finds.length,12);
+  for(const f of finds){
+    const suffix=f.input.split(':')[1],key='recipes/powder_'+f.mode+'_'+suffix;
+    contains('FieldFind',[suffix,'_mill','_crush']);
+    assert.deepEqual(payload(key+'_mill').results,[{item:f.item,count:f.count}]);
+    assert.deepEqual(payload(key+'_crush').result,{item:f.item,count:f.count});
+  }
   contains('Exchange',['CampMeal','RationShelf','rations','field food=']);
   contains('CampMeal',['LivingEntityUseItemEvent$Finish','getItem','getFoodProperties','m_7131_','m_51319_','m_21124_','m_7292_','extension','FakePlayer']);
   contains('RationShelf',['food','RationRecipes','plan','maximum','action']);
@@ -438,7 +451,7 @@ function inspect(config=cfg) {
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
-    rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
+    finds:finds.length,rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }
 

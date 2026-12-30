@@ -12,6 +12,7 @@ function assemble(config = defaults) {
     const mod = JSON.parse(fs.readFileSync(path.join(__dirname,'modules',id+'.json'),'utf8'));
     if (mod.id !== id) throw Error(`Module name mismatch: ${id}`);
     if(id==='field_rations')require('./field-rations.cjs').expand(mod);
+    if(id==='field_finds')require('./field-finds.cjs').expand(mod);
     modules.push(mod);
   }
   for (const mod of modules) for (const dep of mod.dependsOn) {
@@ -115,7 +116,7 @@ function assemble(config = defaults) {
   const header = `// Expedition integration ${config.version}. Generated from work/integration/modules.\n`;
   if (items.size) write('kubejs/startup_scripts/expedition_items.js', header+
     "StartupEvents.registry('item', event => {\n"+
-    [...items.values()].map(i=>`  event.create(${JSON.stringify(i.id)}).displayName(${JSON.stringify(i.name)}).texture(${JSON.stringify(i.texture)})${require('./field-rations.cjs').startup(i)};`).join('\n')+'\n});\n',
+    [...items.values()].map(i=>`  event.create(${JSON.stringify(i.id)}).displayName(${JSON.stringify(i.name)}).texture(${JSON.stringify(i.texture)})${require('./field-rations.cjs').startup(i)}${require('./field-finds.cjs').startup(i)};`).join('\n')+'\n});\n',
     [...new Set([...items.values()].map(i=>i.module))]);
   if (tooltips.size) write('kubejs/client_scripts/expedition_tooltips.js',header+
     'ItemEvents.tooltip(event => {\n'+[...tooltips].map(([id,v])=>`  event.add(${JSON.stringify(id)}, ${JSON.stringify(v.lines)});`).join('\n')+'\n});\n',

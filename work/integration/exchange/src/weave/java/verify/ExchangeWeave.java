@@ -255,7 +255,7 @@ public final class ExchangeWeave extends P2Weave {
                 "dev/shadowsoffire/apotheosis/","dev/shadowsoffire/placebo/","net/silentchaos512/gear/",
                 "top/theillusivec4/curios/","com/aizistral/enigmaticlegacy/");
         var used=new java.util.HashSet<String>();
-        for(String helper:java.util.List.of("LoadoutDesk","LoadoutFrame","LoadoutScan","LoadoutReview","LoadoutCost","LoadoutCost$Bill","RepairDesk","RepairShelf","RepairRoster","RepairWatch","FieldWear$Curios","FieldSurvey","FieldPack","FieldSupplies$Pressure","SilentParts$Native","GearRepair$Native","GearFeedback","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","GridLinks","PlantStock","PumpHooks","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
+        for(String helper:java.util.List.of("LoadoutDesk","LoadoutFrame","LoadoutScan","LoadoutReview","LoadoutCost","LoadoutCost$Bill","RepairDesk","RepairShelf","RepairRoster","RepairWatch","FieldWear$Curios","FieldSurvey","FieldFind","FieldLens","FindShelf","FindShelf$Mill","FindShelf$Crusher","FieldPack","FieldSupplies$Pressure","SilentParts$Native","GearRepair$Native","GearFeedback","GearFeedback$Apoth","SalvageEstimate","YieldPreview$Wheel","YieldPreview$Arc","ArcBalance","ServiceAnvil$Apoth","ProductionCost","ArcResale","MetalRoutes","KineticRoute","IndustrialRoutes","ArcLine","ArcReservation","FeedPlan","FluidLines","ArcWear","LinePorts","LinePorts$Lease","LineItems","LineTank","LineTransfer","DieselGuard","PlantMeter","PlantMeter$Point","PlantMeter$Window","GridLinks","PlantStock","PumpHooks","FlowHooks","ArcReceipt","ArcOrders","PlantLive","ScrapFeed$Stamp")){
             var cls=provider.getClassNode("dev.expedition.exchange."+helper);
             for(var m:cls.methods){
                 new Analyzer<BasicValue>(new BasicVerifier()).analyze(cls.name,m);
@@ -283,6 +283,17 @@ public final class ExchangeWeave extends P2Weave {
 
         // Mapped 47.4.10 runtime: damage and enchant tags trigger a slot update.
         String living="net.minecraft.world.entity.LivingEntity";
+        // Check the production APIs actually used by the hand-held survey and both cost lookups.
+        provider.sequence("net.minecraft.world.item.SpyglassItem","use","ItemUtils.startUsingInstantly");
+        provider.sequence(living,"updateUsingItem","ForgeEventFactory.onItemUseTick","ItemStack.onUseTick");
+        provider.sequence("net.minecraftforge.event.ForgeEventFactory","onItemUseTick","LivingEntityUseItemEvent$Tick.<init>","post","getDuration");
+        String mill="com.simibubi.create.content.kinetics.millstone.MillstoneBlockEntity";
+        provider.sequence(mill,"tick","AllRecipeTypes.find","MillingRecipe.getProcessingDuration");
+        provider.sequence(mill,"process","ItemStack.m_41774_","MillingRecipe.rollResults");
+        provider.sequence("blusunrize.immersiveengineering.common.crafting.serializers.CrusherRecipeSerializer",
+                "readFromJson","readOutput","Ingredient.m_43917_","CrusherRecipe.<init>");
+        provider.sequence("blusunrize.immersiveengineering.api.crafting.CrusherRecipe","findRecipe","Ingredient.test");
+        System.out.println("CHECKED spyglass tick, millstone input, crusher recipe and lookup");
         // Finish carries a copy, including when the last package was eaten.
         provider.sequence(living,"completeUsingItem","ItemStack.copy","ItemStack.finishUsingItem","ForgeEventFactory.onItemUseFinish");
         provider.sequence(living,"eat","addEatEffect","ItemStack.shrink");

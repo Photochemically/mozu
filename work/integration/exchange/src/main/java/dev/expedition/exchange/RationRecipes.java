@@ -56,7 +56,7 @@ final class RationRecipes {
         }catch(RuntimeException|LinkageError incompatible){return 0;}
     }
 
-    private static boolean exact(Ingredient cell,String id){
+    static boolean exact(Ingredient cell,String id){
         var json=cell.toJson();
         if(!cell.isSimple() || !json.isJsonObject() || json.getAsJsonObject().size()!=1 || cell.getItems().length!=1
             || !json.getAsJsonObject().has("item") || !id.equals(json.getAsJsonObject().get("item").getAsString()))return false;

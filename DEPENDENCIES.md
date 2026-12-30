@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.52.0 远征采集与显迹粉](work/integration/EXCHANGE.md#finds-0520)使用同版联动包和 `expedition-exchange-0.52.0.jar`，沿用 0.51.0 的原件。新增四种 KubeJS 注册物，沿用原版方块材质。可独立关闭观测装备、行粮或 JEI 信息。离线检查 `field-finds.test.cjs` 从 `MOZU_MODS_DIR` 读取指纹锁定的模组，并读取 `GRADLE_USER_HOME/caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar` 中的原版物品、掉落与标签。两端同步更新后完整重启，已有新物品的世界不可直接撤包。
+
 [0.51.0 远征行粮与营火](work/integration/EXCHANGE.md#food-0510)配套 `expedition-exchange-0.51.0.jar` 和同版联动包，沿用已有依赖。行粮模块增加四个 KubeJS 物品，使用 Create 6.0.8、沉浸工程 10.2.0-183、Born in Chaos 1.7.5 与原版方块贴图。远征观测和 JEI 说明可分别停用。离线用 `field-rations.test.cjs` 核对 KubeJS 食物接口、原生加工和掉落条目，需要已有的模组目录与 1.20.1 原版客户端缓存。两端更新须完整重启，不能只重载数据包。
 
 [0.50.0 维修与整件替换结果核对](work/integration/EXCHANGE.md#result-0500)配套 `expedition-exchange-0.50.0.jar`。沿用 0.49.0 依赖，增加可选 `gear_receipts`，需要 `gear_decisions`、`loadout_review`、`set_service`。离线验证包括 `gear-receipts.test.cjs`、交易组件测试、`verifyLimbo` 内的 Forge 铁砧参数、经验读取和快速取件检查（开发名 `quickMoveStack` 与运行名 `m_7648_` 各自织入，核对入口与全部返回点）、`verify-exchange.cjs`。运行 Node 测试时指定源文件模式 `node --test --test-concurrency=2 "**/*.test.cjs"`，避免把 Gradle 的网页报告当测试。临时目录须可创建目录链接才能验证汉化交付保护。
