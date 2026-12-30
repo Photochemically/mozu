@@ -160,6 +160,11 @@ final class LoadoutDesk {
         for(var pick:picks)cmd+=" "+pick.number();
         var links=action("重选",ROOT);
         if(picks.size()==1 && picks.get(0).target().isArmor())links.append(action("再试一件",cmd+" with 1"));
+        if(picks.size()==1 && GearPlanMenu.enabled()){
+            var pick=picks.get(0);
+            if(GearPlanScan.sameKind(pick.target(),scan.before.at(pick.target()),scan.before.source(pick.index())))
+                links.append(action("三案对照",GearPlanMenu.slotCommand(pick.target())+" "+pick.number()+(mix?" mix":"")));
+        }
         if(Exchange.loaded.roster())links.append(action(mix?"只用普通料":"比较替代",cmd+(mix?"":" mix")+(details?" details":"")));
         links.append(action(details?"简表":"明细",cmd+(mix?" mix":"")+(details?"":" details")));
         p.sendSystemMessage(links);

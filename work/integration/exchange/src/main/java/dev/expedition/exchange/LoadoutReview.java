@@ -79,13 +79,13 @@ final class LoadoutReview {
             var job=row.job();
             if(partial && faradaySlots.contains(job.place()) && job.left()<job.max()-job.max()/2){
                 checked++;
-                int shortfall=job.max()-job.max()/2-row.after();
+                int shortfall=job.max()-job.max()/2-row.advised();
                 if(shortfall>0)missing.add(job.place()+"差 "+shortfall+" 点耐久");
             }
             if(state.tool()!=null && job.place().equals(RepairWatch.place(net.minecraft.world.entity.EquipmentSlot.MAINHAND))){
                 var here=state.job();
                 if(here.remaining()!=job.left() || here.max()!=job.max())continue;
-                var later=new Weaves.Job(here.y(),here.wet(),here.away(),row.after(),job.max());
+                var later=new Weaves.Job(here.y(),here.wet(),here.away(),row.advised(),job.max());
                 int now=state.work(table),next=table.chance(state.tool(),later);
                 if(now!=next)result.add("主手修后省耗 "+now+"% → "+next+"%（低耐久条件改变）");
             }

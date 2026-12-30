@@ -331,7 +331,15 @@ function inspect(config=cfg) {
   contains('PlantMeter',['stock','compare','PumpGauge']);
   assert.deepEqual(payload('expedition_exchange/loadout'),{schema:1,page:6,slots:2});
   assert.deepEqual(payload('expedition_exchange/fitting'),{schema:1,parts:2,recipe:'silentgear:swap_gear_part'});
-  contains('Exchange',['LoadoutDesk','gear swap','PartFit','FitReceipt','PartRecipe']);
+  assert.deepEqual(payload('expedition_exchange/decisions'),{schema:1,page:6,parts:2,spares:1});
+  contains('Exchange',['LoadoutDesk','gear swap','PartFit','FitReceipt','PartRecipe','GearPlanMenu','gear plan']);
+  contains('GearPlanMenu',['commands','GearPlanScan','GearPlanReport','part','spare','plus','mark','details','mix']);
+  contains('GearPlanScan',['canEquip','suitable','PartRecipe','FitReceipt','refit','lowFaraday','LoadoutReview','LoadoutCost$Bill','PartGuide']);
+  contains('GearDecision',['serviced','Reserve','lighter','upgrades','hints']);
+  contains('RepairRoster$Row',['advised','waitForFullStack']);
+  contains('GearPlanReport',['GearFeedback','remember','materials','gear fit check']);
+  contains('PartFit',['GearPlanMenu','fitLink']);
+  contains('LoadoutDesk',['GearPlanMenu','slotCommand']);
   contains('PartFit',['PartRecipe','PartFitPlan','FitReceipt','LoadoutDesk','fitted','canEquip','bound','compare']);
   contains('PartGuide',['PartFitPlan','gear fit 37']);
   contains('PartRecipe',['silentgear:swap_gear_part','GearPartSwapRecipe','TransientCraftingContainer','PartContinuity','SilentParts','grid',
@@ -354,7 +362,8 @@ function inspect(config=cfg) {
   contains('RepairShelf',['GradedMarket','GradedCare','ServiceAnvil','ForgeGuide','GearRepair','m_6832_']);
   contains('RepairRoster',['ordinary','vanilla','mixed','bounded','solve','WorkshopCare']);
   contains('GearRepair$Native',['roster','looseRoutes','canRepair','getGrade','getRepairMaterials']);
-  for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order']){
+  for(const cls of ['RepairWatch','RepairShelf','RepairDesk','RepairRoster','RepairRoster$Path','LoadoutDesk','LoadoutReview','LoadoutReview$Effects','LoadoutCost','LoadoutCost$Bill','LoadoutScan','LoadoutFrame','PartFit','PartRecipe','PartFitPlan','FitReceipt','FitReceipt$Sample','FitReceipt$Order',
+      'GearDecision','GearDecision$Reserve','GearDecision$Facts','GearPlanMenu','GearPlanScan','GearPlanReport']){
     const pool=jar.read(prefix+cls+'.class').toString('latin1');
     for(const method of ['setMaterialCost','giveExperienceLevels','setStackInSlot','m_41774_','m_41721_','m_6749_'])
       assert(!pool.includes(method),cls+' should never debit the inventory: '+method);

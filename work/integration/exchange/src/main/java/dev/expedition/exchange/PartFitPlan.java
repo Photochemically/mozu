@@ -22,7 +22,15 @@ record PartFitPlan(List<Input> inputs,Layout expected) {
         return true;
     }
     static PartFitPlan build(int hand,Layout base,List<Input> picks){
-        if(hand<0 || hand>=9 || picks.isEmpty() || picks.size()>2)throw new IllegalArgumentException("Bad fitting size");
+        if(hand<0 || hand>=9)throw new IllegalArgumentException("Bad hand");
+        return validate(hand,base,picks);
+    }
+    static PartFitPlan worn(Layout base,List<Input> picks){
+        if(base.tool())throw new IllegalArgumentException("Expected worn armour");
+        return validate(-1,base,picks);
+    }
+    private static PartFitPlan validate(int hand,Layout base,List<Input> picks){
+        if(picks.isEmpty() || picks.size()>2)throw new IllegalArgumentException("Bad fitting size");
         var seen=EnumSet.noneOf(Slot.class);
         var indices=new HashSet<Integer>();
         indices.add(hand);

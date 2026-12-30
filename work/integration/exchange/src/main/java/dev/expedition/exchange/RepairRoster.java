@@ -67,6 +67,12 @@ final class RepairRoster {
     record Row(Job job,Route route,int covered,List<Draw> draws) {
         boolean ready(){return covered==job.damage;}
         int after(){return job.left()+covered;}
+        // Physical coverage is a solver metric. Advice postpones an incomplete
+        // native stack, so no other display should promise that repair yet.
+        int advised(){return draws.stream().anyMatch(Draw::waitForFullStack)?job.left():after();}
+        String splitNote(){
+            return advised()==after()?"":"（若拆批可到 "+after()+"，后续费用另算）";
+        }
         int progress(){return (int)((long)covered*10000/job.damage);}
     }
     record Need(int units,int allocated){

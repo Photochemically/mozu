@@ -109,6 +109,7 @@ public final class Exchange {
         var gear=literal("gear").executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),"show"));
         gear.then(LoadoutDesk.commands());
         gear.then(PartFit.commands());
+        gear.then(GearPlanMenu.commands());
         gear.then(literal("parts").executes(c->PartGuide.show(c.getSource().getPlayerOrException(),false))
             .then(literal("bag").executes(c->PartGuide.bag(c.getSource().getPlayerOrException())))
             .then(literal("list").executes(c->PartGuide.show(c.getSource().getPlayerOrException(),true))));
@@ -221,6 +222,8 @@ public final class Exchange {
         boolean recipeReady=!state.fitting() || !PartFit.enabled() || PartRecipe.ready(player);
         if(state.fitting())summary+=!PartFit.enabled()?" · 部件试装缺少换装或专长模块":recipeReady?
             " · 寂静换件配方已登记":" · 寂静换件配方缺失或被替换";
+        if(state.decisions())summary+=GearPlanMenu.enabled()?
+            (PartFit.enabled()?" · 装备三案对照":" · 维修与整件替换对照"):" · 装备方案缺少整套维修或换装模块";
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
@@ -288,6 +291,7 @@ public final class Exchange {
         links.append(action("加工预估","yield")).append(action("装备","gear"));
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(loaded.loadout())links.append(action("换装对照","gear swap"));
+        if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));

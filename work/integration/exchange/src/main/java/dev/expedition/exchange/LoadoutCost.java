@@ -11,7 +11,7 @@ import static dev.expedition.exchange.RepairRoster.*;
 /** Re-run both whole-set ledgers. Removing one item can change the route of another. */
 final class LoadoutCost {
     private LoadoutCost(){}
-    private record Bill(Plan plan,RepairShelf shelf){
+    record Bill(Plan plan,RepairShelf shelf){
         static Bill read(ServerPlayer player,LoadoutFrame<ItemStack> view,boolean mix){
             var shelf=new RepairShelf(player,mix,view);
             return new Bill(compare(shelf.jobs,shelf.counts).chosen(),shelf);
@@ -31,7 +31,7 @@ final class LoadoutCost {
     }
     private static void routes(ServerPlayer p,String when,Plan plan){
         for(var row:plan.rows()){
-            var line=Component.literal(when+" · "+row.job().place()+" "+row.job().left()+" → "+row.after()+"/"+row.job().max());
+            var line=Component.literal(when+" · "+row.job().place()+" "+row.job().left()+" → "+row.advised()+"/"+row.job().max()+row.splitNote());
             if(row.draws().isEmpty())line.append(" · 无可核算的可用方案");
             for(var draw:row.draws()){
                 var step=draw.step();
@@ -42,7 +42,7 @@ final class LoadoutCost {
             p.sendSystemMessage(line.withStyle(ChatFormatting.GRAY));
         }
     }
-    private static List<String> outcome(LoadoutScan scan,LoadoutFrame<ItemStack> frame,LoadoutReview.Effects effects,Plan plan){
+    static Set<String> lowFaraday(LoadoutScan scan,LoadoutFrame<ItemStack> frame,LoadoutReview.Effects effects){
         var affected=new HashSet<String>();
         if(effects.suit().mixed() && effects.suit().pair(true)==ArmorSets.Family.FARADAY){
             for(var slot:RepairWatch.SLOTS)if(slot.isArmor()){
@@ -53,7 +53,10 @@ final class LoadoutCost {
                     affected.add(RepairWatch.place(slot));
             }
         }
-        return LoadoutReview.maintenance(effects,scan.rules,affected,plan);
+        return affected;
+    }
+    private static List<String> outcome(LoadoutScan scan,LoadoutFrame<ItemStack> frame,LoadoutReview.Effects effects,Plan plan){
+        return LoadoutReview.maintenance(effects,scan.rules,lowFaraday(scan,frame,effects),plan);
     }
     // Store only totals and material requirements for the optional receipt. Never retain the inventory or a live repair shelf.
     record Summary(String stock,String price,boolean partial,Map<Supply,Need> supplies){
@@ -76,7 +79,7 @@ final class LoadoutCost {
         if(predicted!=null)materials(p,LoadoutReview.materials(predicted.supplies(),actual.supplies()));
         for(var note:bill.shelf().notes)p.sendSystemMessage(Component.literal(note).withStyle(ChatFormatting.GOLD));
     }
-    private static void materials(ServerPlayer p,List<LoadoutReview.StockChange> changes){
+    static void materials(ServerPlayer p,List<LoadoutReview.StockChange> changes){
         for(var diff:changes){
             var material=Component.empty().append(RepairDesk.name(diff.key()));
             if(diff.key().kit())material.append(diff.before().units()==0?" · 改为使用":" · 不再占用");

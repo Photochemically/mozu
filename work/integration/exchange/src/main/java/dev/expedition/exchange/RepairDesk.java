@@ -50,7 +50,7 @@ final class RepairDesk {
             p.sendSystemMessage(line.append(job.choices().isEmpty()?" · 无可核算方案":" · 本轮可用余料不足"));
             return;
         }
-        line.append(" → "+row.after()+(row.ready()?" 满":row.route().restored()<job.damage()?" · 单次，余下待核":" · 备料不足"));
+        line.append(" → "+row.advised()+row.splitNote()+(row.ready()?" 满":row.route().restored()<job.damage()?" · 单次，余下待核":" · 备料不足"));
         for(var step:row.route().steps())line.append(" · "+step.method().label+" ").append(name(step.material()))
             .append(step.material().kit()?"":" ×"+step.units());
         p.sendSystemMessage(line);
@@ -81,6 +81,7 @@ final class RepairDesk {
         var comparison=compare(shelf.jobs,shelf.counts);
         var plan=comparison.chosen();
         String command=mix?"service set mix":"service set";
+        if(GearPlanMenu.enabled())p.sendSystemMessage(action("维修、换件与整件替换",GearPlanMenu.ROOT));
         p.sendSystemMessage(Component.literal((mix?"比较替代":"普通备料")+" · 受损 "+plan.rows().size()
                 +" 件，材料可修满 "+plan.ready()+" 件")
             .append(action(mix?"只用普通料":"比较替代",mix?"service set":"service set mix"))

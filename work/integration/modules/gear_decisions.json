@@ -1,0 +1,32 @@
+{
+  "id": "gear_decisions",
+  "title": "维修、换件与整件替换对照",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/decisions.json": {
+      "schema": 1,
+      "page": 6,
+      "parts": 2,
+      "spares": 1
+    }
+  },
+  "recipes": {},
+  "tooltips": {
+    "minecraft:smithing_table": [
+      "/mozu gear plan 看现有物资能否修满整套，再决定修理、换件或换整件。"
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:smithing_table": [
+      "启用换装对照和整套维修后，输入 /mozu gear plan 选原件。无需使用锻造台。",
+      "每个方案都从当前库存出发。先看耐久和整套缺料，再看效果变化和上砧费用。",
+      "自动示例优先展示剩余耐久比例高的同类备品。可手选其他位置。已有备品不计购置费。",
+      "启用部件试装后，还能用寂静装备的原换件配方核对一到两个部件。工作台余件另列。",
+      "普通料优先。点比较替代可考虑分级料、备用法石和维修包。缺料时留意尚未核算的费用。",
+      "记下换件方案，实际在工作台换件后用 /mozu gear fit check 核对。不会自动扣料或换装。"
+    ]
+  }
+}

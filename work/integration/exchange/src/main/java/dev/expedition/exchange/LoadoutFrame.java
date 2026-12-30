@@ -32,20 +32,28 @@ record LoadoutFrame<T>(List<T> bag,int selected,Map<EquipmentSlot,T> worn) {
     // Assembly consumes one unit per input before the finished piece is worn.
     // Returned parts remain in the crafting grid, not in the repair stock.
     LoadoutFrame<T> fitted(T product,EquipmentSlot target,Map<Integer,T> leftovers){
+        if(target==null || leftovers.containsKey(selected))throw new IllegalArgumentException("Invalid hand input");
+        var start=target.isArmor()?preview(List.of(new Pick(selected,target))):this;
+        return start.refit(product,target,leftovers);
+    }
+    // If the piece was already worn, the hand may hold an input. A held tool
+    // may never be one of its own inputs. Never put the consumed gear back.
+    LoadoutFrame<T> refit(T product,EquipmentSlot target,Map<Integer,T> leftovers){
         if(target==null || target==EquipmentSlot.OFFHAND || leftovers.isEmpty() || leftovers.size()>2)
             throw new IllegalArgumentException("Unexpected fitting");
         var next=new ArrayList<>(bag);
         var gear=new EnumMap<EquipmentSlot,T>(EquipmentSlot.class);
         gear.putAll(worn);
+        if(target.isArmor())gear.put(target,product);
+        else next.set(selected,product);
         for(var entry:leftovers.entrySet()){
             int i=entry.getKey();
-            if(i==selected || i<0 || i>OFFHAND)throw new IllegalArgumentException("Invalid part source");
+            if(i<0 || i>OFFHAND || i==selected && target==EquipmentSlot.MAINHAND)
+                throw new IllegalArgumentException("Invalid part source");
             if(i==OFFHAND)gear.put(EquipmentSlot.OFFHAND,entry.getValue());
             else next.set(i,entry.getValue());
         }
-        next.set(selected,product);
-        var built=new LoadoutFrame<>(next,selected,gear);
-        return target.isArmor()?built.preview(List.of(new Pick(selected,target))):built;
+        return new LoadoutFrame<>(next,selected,gear);
     }
     static boolean compatible(Pick a,Pick b){
         return a.index!=b.index && a.target.isArmor() && b.target.isArmor() && a.target!=b.target;

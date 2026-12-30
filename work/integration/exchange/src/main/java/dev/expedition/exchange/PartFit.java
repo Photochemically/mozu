@@ -61,14 +61,17 @@ final class PartFit {
             })).then(first);
     }
     static Map<Integer,Weaves.Part> stock(LoadoutFrame<ItemStack> frame){
+        return stock(frame,false);
+    }
+    static Map<Integer,Weaves.Part> stock(LoadoutFrame<ItemStack> frame,boolean includeHand){
         var available=new TreeMap<Integer,Weaves.Part>();
-        for(int i=0;i<LAST;i++)if(i!=frame.selected()){
+        for(int i=0;i<LAST;i++)if(includeHand || i!=frame.selected()){
             var part=SilentParts.loose(frame.source(i));
             if(part!=null)available.put(i,part);
         }
         return available;
     }
-    private static String position(Input input){
+    static String position(Input input){
         // Only the physical inventory position is used here, not an equipment destination.
         return (input.index()==LoadoutFrame.OFFHAND?"副手":new Pick(input.index(),EquipmentSlot.MAINHAND).position())
             +" #"+input.number()+" · "+input.part().label();
@@ -173,6 +176,7 @@ final class PartFit {
             if(selected.size()==1 && spare==null)links.append(action("再加部件",baseCmd+" with 1"));
             links.append(action(spare==null?"搭配防具":"只装部件",spare==null?baseCmd+" wear page 1":baseCmd));
             String mode=mix?" mix":"";
+            if(GearPlanMenu.enabled() && spare==null)links.append(action("三案对照",GearPlanMenu.fitLink(to,selected)+mode));
             if(Exchange.loaded.roster())links.append(action(mix?"只用普通料":"比较替代",cmd+(mix?"":" mix")+(details?" details":"")));
             links.append(action(details?"简表":"明细",cmd+mode+(details?"":" details")));
             if(mark){

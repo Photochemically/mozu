@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.49.0 维修、换件与整件替换](work/integration/EXCHANGE.md#plan-0490)配套 `expedition-exchange-0.49.0.jar`。沿用 0.48.0 原件，无新增下载。入口需 `gear_decisions`、`loadout_review`、`set_service`。换件另需原试装条件。运行 `gear-decisions.test.cjs`、交易组件回归与 `verifyLimbo`，再用 `verify-exchange.cjs` 核对重映射成品。
+
 [0.48.0 工作台换件与整套试装](work/integration/EXCHANGE.md#fit-0480)配套 `expedition-exchange-0.48.0.jar`。沿用 Silent Gear 1.20.1-3.6.7 原件及现有依赖，无新增下载。联用 `part_fitting`、`gear_specialties`、`loadout_review`，整套维修与远征观测可选。校验原配方标识、实现、余件与工作台事件顺序。组件指纹见[离线记录](PROGRESS.md#fit-0480)。
 
 [0.47.0 换装对照](work/integration/EXCHANGE.md#swap-0470)沿用原有模组与离线编译依赖，无新增外部下载。使用同版联动包与 `expedition-exchange-0.47.0.jar`。模块 `loadout_review` 独立，按已加载的远征、专长和整套维修配置提供对照。组件指纹与验证范围见[本轮记录](PROGRESS.md#swap-0470)。

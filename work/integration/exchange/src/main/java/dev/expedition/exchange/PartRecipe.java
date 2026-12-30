@@ -34,9 +34,12 @@ final class PartRecipe {
     }
 
     static Result run(LoadoutScan scan,PartFitPlan plan){
+        return run(scan,scan.before.at(net.minecraft.world.entity.EquipmentSlot.MAINHAND),plan);
+    }
+    static Result run(LoadoutScan scan,ItemStack base,PartFitPlan plan){
         var level=scan.player.serverLevel();
         var frame=scan.before;
-        var base=frame.bag().get(frame.selected());
+        if(base.getCount()!=1 || !RepairWatch.safe(base))return null;
         var inputs=new ArrayList<ItemStack>();
         inputs.add(base);
         var leftover=new HashMap<Integer,ItemStack>();

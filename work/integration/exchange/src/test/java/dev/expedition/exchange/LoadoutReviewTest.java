@@ -203,7 +203,13 @@ class LoadoutReviewTest {
         var slots=Set.of("头部","胸部");
         var insufficient=RepairRoster.solve(jobs,Map.of(mat,3));
         assertTrue(maintenance(current,TABLE,slots,insufficient).get(0).contains("胸部差 20 点耐久"));
-        var enough=RepairRoster.solve(jobs,Map.of(mat,4));
+        var split=RepairRoster.solve(jobs,Map.of(mat,4));
+        assertEquals(56,split.rows().get(1).after());
+        assertEquals(31,split.rows().get(1).advised());
+        assertTrue(split.rows().get(1).splitNote().contains("拆批可到 56"));
+        assertTrue(maintenance(current,TABLE,slots,split).get(0).contains("胸部差 20 点耐久"));
+        var enough=RepairRoster.solve(jobs,Map.of(mat,6));
+        assertEquals("",enough.rows().get(1).splitNote());
         assertTrue(maintenance(current,TABLE,slots,enough).get(0).contains("可恢复两对联动"));
         var noEnchant=state(new ArmorSets.Result(suit.counts(),Set.of()),Map.of());
         assertTrue(maintenance(noEnchant,TABLE,slots,enough).get(0).contains("仍需"));
@@ -219,7 +225,15 @@ class LoadoutReviewTest {
             new RepairRoster.Route(RepairRoster.vanilla(mat,100,75,0,64)))));
         assertTrue(maintenance(state,TABLE,Set.of(),RepairRoster.solve(jobs,Map.of())).isEmpty());
         var one=RepairRoster.solve(jobs,Map.of(mat,1));
-        assertTrue(maintenance(state,TABLE,Set.of(),one).get(0).contains("15% → 5%"));
+        assertEquals(50,one.rows().get(0).after());
+        assertEquals(25,one.rows().get(0).advised());
+        assertTrue(maintenance(state,TABLE,Set.of(),one).isEmpty());
+        var full=RepairRoster.solve(jobs,Map.of(mat,3));
+        assertTrue(maintenance(state,TABLE,Set.of(),full).get(0).contains("15% → 5%"));
+        var industrial=new RepairRoster.Job("主手",100,75,List.of(new RepairRoster.Route(
+            RepairRoster.ordinary(new Maintenance.Rule(mat.id(),25,25,2,2),100,75,0))));
+        var partial=RepairRoster.solve(List.of(industrial),Map.of(mat,1));
+        assertTrue(maintenance(state,TABLE,Set.of(),partial).get(0).contains("15% → 5%"));
     }
     @Test void wearShowsCountsAlongsidePercentAndExactThresholds(){
         assertTrue(wear(new RepairWatch.Wear("x",100,80)).contains("偏低 20/100（20%）"));
