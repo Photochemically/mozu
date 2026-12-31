@@ -23,7 +23,7 @@ class DemandTest {
         assertTrue(disabled.invalid().isEmpty());
         assertEquals(15,disabled.catalog().orders().size());
         var unreadable=Catalog.load(docs::get,key->true,(name,error)->errors.add(name));
-        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook","depot"),unreadable.invalid());
+        assertEquals(List.of("demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook","depot","stations"),unreadable.invalid());
         assertEquals(0,unreadable.refillSeconds());
         assertTrue(unreadable.bestiary().pages().isEmpty());
         assertTrue(unreadable.discovery().pages().isEmpty());
@@ -31,6 +31,7 @@ class DemandTest {
         assertEquals(0,unreadable.notePage());
         assertEquals(0,unreadable.outlookPage());
         assertFalse(unreadable.depot().enabled());
+        assertFalse(unreadable.stations().enabled());
         assertEquals(0,unreadable.goalPage());
         assertEquals(CrewRules.OFF,unreadable.coordination());
         assertFalse(unreadable.logistics().enabled());

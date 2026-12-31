@@ -49,7 +49,7 @@ final class RoomPlan {
         return reserved;
     }
     record Cell(String example,Ingredient accepts){}
-    private static boolean read(ServerPlayer player,Piece part,List<Cell> cells){
+    static boolean read(ServerPlayer player,Piece part,List<Cell> cells){
         var recipe=player.getServer().getRecipeManager().byKey(ResourceLocation.parse(part.product())).orElse(null);
         if(recipe==null || recipe.getClass()!=ShapedRecipe.class)return false;
         var shape=(ShapedRecipe)recipe;

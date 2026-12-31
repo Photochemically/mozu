@@ -20,8 +20,9 @@ final class DepotTickets {
         Target target();
         long expires();
     }
-    record Inspection(Target target,long expires) implements Request {
+    record Inspection(Target target,long expires,StationTrip trip) implements Request {
         Inspection {
+            Objects.requireNonNull(trip);
             if(Arrays.stream(Lane.values()).noneMatch(l->l.accepts(target.name())))throw new IllegalArgumentException();
         }
     }
@@ -42,8 +43,11 @@ final class DepotTickets {
         pending.put(id,new Entry(new Ticket(lane,target,lots,now+seconds*1000L),null));
     }
     void inspect(UUID id,Target target,long now,int seconds){
+        inspect(id,target,now,seconds,StationTrip.AUTO);
+    }
+    void inspect(UUID id,Target target,long now,int seconds,StationTrip trip){
         if(seconds<1 || seconds>30)throw new IllegalArgumentException();
-        pending.put(id,new Entry(new Inspection(target,now+seconds*1000L),null));
+        pending.put(id,new Entry(new Inspection(target,now+seconds*1000L,trip),null));
     }
     boolean pending(UUID id,long now){
         var e=pending.get(id);

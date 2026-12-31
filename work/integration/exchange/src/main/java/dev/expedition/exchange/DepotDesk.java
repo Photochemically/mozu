@@ -23,7 +23,11 @@ final class DepotDesk {
     }
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("depot").executes(c->show(c.getSource().getPlayerOrException(),null,"view"));
-        root.then(literal("check").executes(c->show(c.getSource().getPlayerOrException(),null,"check")));
+        var check=literal("check").executes(c->show(c.getSource().getPlayerOrException(),null,"check"));
+        for(var mode:FieldKits.Mode.values())
+            check.then(literal(mode.key()).executes(c->inspect(c.getSource().getPlayerOrException(),mode,false))
+                .then(literal("long").executes(c->inspect(c.getSource().getPlayerOrException(),mode,true))));
+        root.then(check);
         root.then(literal("cancel").executes(c->{
             var p=c.getSource().getPlayerOrException();
             DepotTransfer.cancel(p);
@@ -37,6 +41,14 @@ final class DepotDesk {
             root.then(page);
         }
         return root;
+    }
+    private static int inspect(ServerPlayer p,FieldKits.Mode mode,boolean extended){
+        if(!StationSurvey.enabled() || !TripCrew.enabled())return fail(p,"本站需求或远征生产未启用。");
+        try{return DepotTransfer.inspect(p,new StationTrip(mode,extended));}
+        catch(RuntimeException|LinkageError invalid){
+            DepotTransfer.cancel(p);
+            return fail(p,"无法确认目标木桶，盘点已取消。");
+        }
     }
     private static Component suggest(String name,String cmd){
         return Component.literal(" ["+name+"]").withStyle(s->s.withColor(ChatFormatting.AQUA)
@@ -55,7 +67,7 @@ final class DepotDesk {
             var lane=row.lane();
             var line=Component.literal(lane.label+" · 在桶 "+row.units()+" 件");
             if(!row.misplaced().isEmpty()){
-                line.append(" · 应送「"+lane.address+"」，从左上起第 "+row.misplaced()+" 格").withStyle(ChatFormatting.YELLOW);
+                line.append(" · 默认去「"+lane.address+"」，从左上起第 "+row.misplaced()+" 格").withStyle(ChatFormatting.YELLOW);
             }else if(row.offered()>0){
                 line.append(" · 本批能放 "+row.fits()+" / "+row.offered());
                 if(row.fits()<row.offered())line.withStyle(ChatFormatting.YELLOW);
@@ -68,10 +80,12 @@ final class DepotDesk {
         if(!enabled())return fail(p,"当前未开启基地配送。");
         try{
             if(lane==null){
-                if(op.equals("check"))return DepotTransfer.inspect(p);
+                if(op.equals("check"))return DepotTransfer.inspect(p,StationTrip.AUTO);
                 var list=Component.literal("基地分拣 · 选一线看余量与地址");
                 for(var l:Lane.values())list.append(action(l.label,"depot "+l.key));
                 p.sendSystemMessage(list.append(action("盘点面前木桶","depot check")));
+                if(StationSurvey.enabled() && TripCrew.enabled())
+                    p.sendSystemMessage(StationDesk.choices(false).append("  ").append(StationDesk.choices(true)));
                 p.sendSystemMessage(Component.literal("用新列表过滤器分原料，用新包裹过滤器分地址。装到黄铜漏斗，打包机旁另写地址。"));
                 p.sendSystemMessage(Component.literal("只从出货桶抽取。仓库留存请另放，过滤器本身不限量。"));
                 if(DepotTransfer.pending(p))p.sendSystemMessage(action("取消申请","depot cancel"));

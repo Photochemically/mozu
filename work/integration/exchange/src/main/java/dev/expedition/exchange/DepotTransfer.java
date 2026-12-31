@@ -52,7 +52,7 @@ public final class DepotTransfer {
     private static boolean canInspect(ServerPlayer p){
         return DepotDesk.eligible(p) && !SupplyRefill.pending(p);
     }
-    static int inspect(ServerPlayer p){
+    static int inspect(ServerPlayer p,StationTrip selected){
         cancel(p);
         if(!canInspect(p) || !JourneyDesk.clearHands(p))
             return fail(p,"请先取消补货并关好菜单，在生存或冒险模式下盘点。");
@@ -60,7 +60,9 @@ public final class DepotTransfer {
         if(barrel==null || Arrays.stream(Lane.values()).noneMatch(l->l.accepts(barrel.name())))
             return fail(p,"请对准「基地分拣」或四个站点之一的命名木桶。");
         int seconds=loaded.depot().seconds();
-        tickets.inspect(p.getUUID(),barrel,now(),seconds);
+        if(selected.mode()!=null && !StationPlan.Job.TRIP.covers(barrel.name()))
+            return fail(p,"指定行程时请看向「基地分拣」或「远征补给」。");
+        tickets.inspect(p.getUUID(),barrel,now(),seconds,selected);
         p.sendSystemMessage(Component.literal("只读盘点「"+barrel.name()+"」 · "+seconds+" 秒内打开此桶，关箱后看聊天记录。")
             .append(action("取消","depot cancel")));
         return 1;
@@ -102,11 +104,13 @@ public final class DepotTransfer {
                 || !target.owns(menu.getContainer()) || !SupplyRefill.valid(p,menu,pos,target.name())){
                 fail(p,"容器、行程或菜单有变，未发货。");return;
             }
-            if(request instanceof DepotTickets.Inspection){
+            if(request instanceof DepotTickets.Inspection inspection){
                 var reader=new Access(p,menu,DepotInventory.all(loaded));
                 var cells=new ArrayList<Cell>();
                 for(int i=0;i<SLOTS*2;i++)cells.add(reader.read(i));
-                DepotDesk.report(p,target.name(),DepotInventory.inspect(loaded,target.name(),loaded.depot().capacity(),cells));
+                var audit=DepotInventory.inspect(loaded,target.name(),loaded.depot().capacity(),cells);
+                DepotDesk.report(p,target.name(),audit);
+                StationDesk.show(p,menu,target.name(),inspection.trip(),audit,cells);
                 return;
             }
             if(!(request instanceof DepotTickets.Ticket t) || !allowed(p)){
@@ -143,7 +147,10 @@ public final class DepotTransfer {
         Cell classify(ItemStack stack){
             if(stack.isEmpty())return Cell.EMPTY;
             String id=SilentParts.key(stack);
-            if(!ids.contains(id) || stack.getTag()!=null || stack.getCount()>stack.getMaxStackSize() ||
+            return ids.contains(id)?plain(stack,id):Cell.BLOCKED;
+        }
+        Cell plain(ItemStack stack,String id){
+            if(stack.getTag()!=null || stack.getCount()>stack.getMaxStackSize() ||
                 stack.getMaxStackSize()>64 || stack.save(new CompoundTag()).contains("ForgeCaps"))return Cell.BLOCKED;
             var sample=samples.computeIfAbsent(id,ForgeGuide::sample);
             if(sample.isEmpty() || !ItemStack.isSameItemSameTags(sample,stack))return Cell.BLOCKED;

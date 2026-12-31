@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.69.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.70.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[四站现货与生产需求](work/integration/EXCHANGE.md#stations-0700)接在原有开桶核验之后。StationSurvey 只读取当前 27 个桶格、本人随身补给和附近牲畜。StationPlan 按牧场、厨房、远征、工坊逐项扣减同一份现货，StationTrip 复用行程、照明、行粮和磨粉计算。StationDesk 标明缺口、加工、原料替代与跨站留用，另算主背包能手动补入的量。预测产出、包裹和其他仓库不入账。复用原盘点凭据，没有新存档字段、常驻任务或机器写入。
 
 [基地仓储与四站配送](work/integration/EXCHANGE.md#depot-0690)复用远征补货的菜单核验与槽位回滚。DepotRules 把六条互斥的清单映射到四站，DepotFilters 配置机械动力原生过滤器，DepotInventory 只读盘点。DepotPlan 先按品种留量再轮流配货。DepotTickets 按人和原桶实例绑定一次盘点或发货，DepotTransfer 只在本人当刻成功开桶后办理。无后台仓库索引、跨区块写入或新存档字段。实际运输沿用机械动力和沉浸工程。三组开关独立，depot-audit.cjs 检查新工艺，economy.cjs 同时核对回收入口。
 

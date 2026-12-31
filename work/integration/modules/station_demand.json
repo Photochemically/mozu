@@ -1,0 +1,40 @@
+{
+  "id": "station_demand",
+  "title": "按站点盘点与排产",
+  "requires": [
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/stations.json": {
+      "schema": 1,
+      "stations": [
+        {
+          "radius": 8,
+          "baskets": 1
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "create:clipboard": [
+      "看向命名木桶，使用 /mozu depot check 并打开原桶。关箱后看各站留料、能加工的批次和补货清单。",
+      "公共桶按牧场、厨房、远征、工坊顺序分料。站点桶只算本站。未到货的包裹和待发清单不算现货。",
+      "远征可用 /mozu depot check dive long 等指令选定行程。没有指定时优先看本人正在进行的远征。"
+    ],
+    "minecraft:hay_block": [
+      "在牧场桶旁盘点，按附近成年牲畜整对留料。小麦不够时先看能拆多少干草块。",
+      "瓜片可取西瓜种子，南瓜也能取种。公共桶里的南瓜还要做派，先看两处缺口。"
+    ],
+    "create:depot": [
+      "厨房按农产订单备餐，工坊先用已有家具，缺料再查手作配方。远征按身上缺的成品排产。",
+      "暂缓外送是本次备料建议。要保留的物品请放到独立储物箱，机器仍按原设定抽取。"
+    ]
+  },
+  "tooltips": {
+    "create:clipboard": [
+      "/mozu depot check · 关箱后查看本站缺口和留料。"
+    ]
+  }
+}

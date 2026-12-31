@@ -37,6 +37,10 @@ function assemble(config = defaults) {
       delete mod.jeiInfo;
       delete mod.tooltips;
     }
+    if(id==='station_demand' && !config.modules.base_depot){
+      delete mod.jeiInfo;
+      delete mod.tooltips;
+    }
     if(id==='field_journey' && !config.modules.field_departure){
       delete mod.jeiInfo;
       delete mod.tooltips;

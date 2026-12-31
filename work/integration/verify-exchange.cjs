@@ -232,6 +232,19 @@ function inspect(config=cfg) {
   contains('TradeDesk',['PastureDesk','RoomPlan']);
   contains('Exchange',['DepotDesk','DepotTransfer']);
   contains('Catalog',['depot','DepotRules']);
+  contains('StationPlan',['PasturePlan','FarmOrders','KitchenPrep','BenchPlan','RoomPlan','topUp']);
+  contains('StationSurvey',['StationPlan','PastureDesk','StationTrip','SupplyDesk','DepartureBag','JourneyBook','CampMeal']);
+  contains('StationTrip',['ProvisionOrder','DepartureLights','afterFluid','missingMeals','StationPlan']);
+  // Forge 1.20.1 reobfuscates HoverEvent.Action.SHOW_TEXT in the shipped jar.
+  contains('StationDesk',['StationSurvey','StationPlan','topUp','HoverEvent$Action','f_130831_','m_131144_']);
+  contains('DepotDesk',['StationTrip','StationDesk']);
+  contains('DepotTransfer',['StationDesk','StationTrip']);
+  contains('Catalog',['StationRules','stations']);
+  if(config.modules.station_demand)assert.deepEqual(payload('expedition_exchange/stations'),{schema:1,stations:[{radius:8,baskets:1}]});
+  for(const cls of ['StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip']){
+    const bytes=jar.read(prefix+cls+'.class').toString('latin1');
+    assert(!/TickEvent|insertItem|extractItem|getCapability|setBlockAndUpdate|removeBlock|addFreshEntity/.test(bytes));
+  }
   contains('DepotInventory',['DepotPlan','Conflicting route','DepotRules']);
   contains('DepotInventory$Row',['misplaced','offered','fits']);
   contains('DepotTickets$Target',['WeakReference','matches','owns']);

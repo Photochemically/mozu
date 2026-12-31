@@ -16,6 +16,19 @@ final class PastureDesk {
     private static final Map<Class<?>,Herd> TYPES=Map.of(Cow.class,Herd.COW,Sheep.class,Herd.SHEEP,
         Pig.class,Herd.PIG,Rabbit.class,Herd.RABBIT,Chicken.class,Herd.CHICKEN);
 
+    static Map<Herd,Group> nearby(ServerPlayer player,int radius){
+        if(radius<1 || radius>8)throw new IllegalArgumentException();
+        var groups=new EnumMap<Herd,Group>(Herd.class);
+        for(var a:player.level().getEntitiesOfClass(Animal.class,player.getBoundingBox().inflate(radius),
+                a->TYPES.containsKey(a.getClass()) && a.isAlive() && !a.isInvisibleTo(player)
+                    && player.distanceToSqr(a)<=radius*radius)){
+            var h=TYPES.get(a.getClass());
+            groups.put(h,groups.getOrDefault(h,Group.EMPTY).add(a.getAge(),a.canFallInLove(),
+                a instanceof Sheep s && s.readyForShearing()));
+        }
+        return groups;
+    }
+
     static ToIntFunction<String> pantry(ServerPlayer player){
         Map<String,Integer> stock=new HashMap<>();
         ToIntFunction<String> count=id->stock.computeIfAbsent(id,
@@ -24,13 +37,7 @@ final class PastureDesk {
             if(!player.isHolding(Items.SHEARS))player.sendSystemMessage(Component.literal("手持拴绳可给附近牲畜留料，手持剪刀可查新屋用料。").withStyle(ChatFormatting.GRAY));
             return count;
         }
-        var groups=new EnumMap<Herd,Group>(Herd.class);
-        for(var a:player.level().getEntitiesOfClass(Animal.class,player.getBoundingBox().inflate(8),
-                a->TYPES.containsKey(a.getClass()) && a.isAlive() && !a.isInvisibleTo(player) && player.distanceToSqr(a)<=64)){
-            var h=TYPES.get(a.getClass());
-            groups.put(h,groups.getOrDefault(h,Group.EMPTY).add(a.getAge(),a.canFallInLove(),
-                a instanceof Sheep s && s.readyForShearing()));
-        }
+        var groups=nearby(player,8);
         var plan=allocate(groups,count);
         if(plan.groups().isEmpty()){
             player.sendSystemMessage(Component.literal("八格内没看到成年牛、羊、鸡、猪或兔。").withStyle(ChatFormatting.GRAY));
