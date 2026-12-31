@@ -1,0 +1,269 @@
+{
+  "id": "depot_conveyors",
+  "title": "工程分流与仓储接驳",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "immersiveengineering:sorter": [
+      "工程物品分配器按面设置过滤。先用单件分别测试投向，再把出货端接到各站。",
+      "混装物资只接已设置过滤的出口。物品分配器和机械动力的包裹地址分别配置。"
+    ],
+    "immersiveengineering:reinforced_crate": [
+      "新建强化储物箱用十二块防腐木、两块铁板和两根铁杆，走动力合成器。旧箱升级仍走工程原配方。",
+      "交货用命名原版木桶。工程木箱可放在后段收货，发货操作不会打开或直接写入木箱。"
+    ],
+    "immersiveengineering:conveyor_dropper": [
+      "普通传送带加铁活板门，搅拌成卸货传送带。先让收件容器留出位置，再开前段。",
+      "分流与垂直传送带互相区分。三段普通带配一个铁锭搅拌成三段分流带，配两个铁锭辊压成三段垂直带。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:sorter": [
+      "分面先试投。出货箱和保留箱分开接。"
+    ]
+  },
+  "recipes": {
+    "depot_sorter": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "tag": "forge:treated_wood"
+        },
+        {
+          "tag": "forge:treated_wood"
+        },
+        {
+          "tag": "forge:treated_wood"
+        },
+        {
+          "tag": "forge:treated_wood"
+        },
+        {
+          "tag": "forge:dusts/redstone"
+        },
+        {
+          "item": "immersiveengineering:component_iron"
+        },
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:sorter",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "depot_conveyor_extract": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "tag": "forge:treated_wood"
+        },
+        {
+          "item": "immersiveengineering:strip_curtain"
+        },
+        {
+          "item": "immersiveengineering:component_iron"
+        },
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:conveyor_extract",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "depot_conveyor_dropper": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "item": "minecraft:iron_trapdoor"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:conveyor_dropper",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "depot_conveyor_redstone": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "item": "minecraft:redstone_torch"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:conveyor_redstone",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "depot_conveyor_splitter": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:conveyor_splitter",
+          "count": 3
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "depot_conveyor_vertical": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "item": "immersiveengineering:conveyor_basic"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:conveyor_vertical",
+          "count": 3
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "depot_reinforced_crate": {
+      "type": "create:mechanical_crafting",
+      "acceptMirrored": false,
+      "pattern": [
+        "WPWQ",
+        "WWWW",
+        "WWWW",
+        "QWPW"
+      ],
+      "key": {
+        "W": {
+          "tag": "forge:treated_wood"
+        },
+        "P": {
+          "tag": "forge:plates/iron"
+        },
+        "Q": {
+          "tag": "forge:rods/iron"
+        }
+      },
+      "result": {
+        "item": "immersiveengineering:reinforced_crate",
+        "count": 1
+      },
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    }
+  }
+}

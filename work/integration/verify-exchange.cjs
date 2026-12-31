@@ -230,6 +230,22 @@ function inspect(config=cfg) {
     ...farm.orders.map(o=>o.result.item),...farm.demand.map(o=>o.goods.item.split(':')[1])]);
   contains('TradeDesk',['orders farm','FarmOrders','KitchenPrep']);
   contains('TradeDesk',['PastureDesk','RoomPlan']);
+  contains('Exchange',['DepotDesk','DepotTransfer']);
+  contains('Catalog',['depot','DepotRules']);
+  contains('DepotInventory',['DepotPlan','Conflicting route','DepotRules']);
+  contains('DepotInventory$Row',['misplaced','offered','fits']);
+  contains('DepotTickets$Target',['WeakReference','matches','owns']);
+  contains('DepotDesk',['depot','check','filter','send','cancel','DepotFilters','DepotTransfer','SUGGEST_COMMAND']);
+  contains('DepotFilters',['FilterItemStack','Blacklist','RespectNBT','Items','Address','ForgeCaps','PackageItem','ItemStackHandler']);
+  contains('DepotRules$Lane',['wheat_seeds','honeycomb','flax_string','_wool','DepartureLights','FieldRation','FieldFind']);
+  contains('DepotTransfer',['DepotPlan','DepotTickets$Inspection','DepotInventory','DepotTickets','BarrelBlockEntity','LootTable','JourneyLog','SupplyRefill','RightClickBlock','ChestMenu']);
+  contains('DepotTransfer$Goods',['ForgeCaps','RefillPlan$Cell']);
+  contains('SupplyRefill',['DepotTransfer']);
+  for(const cls of ['DepotDesk','DepotTransfer','DepotTransfer$Access','DepotFilters']){
+    const bytes=jar.read(prefix+cls+'.class').toString('latin1');
+    assert(!/TickEvent|insertItem|extractItem|getCapability|setBlockAndUpdate|removeBlock|addFreshEntity/.test(bytes));
+  }
+  if(config.modules.base_depot)assert.deepEqual(payload('expedition_exchange/depot'),{schema:1,depot:[{seconds:30,capacity:64}]});
   contains('RoomPlan',['BenchPlan','project','pledged','minecraft:honeycomb','_bed','_carpet','item_frame','candle']);
   contains('PastureDesk',['PasturePlan','minecraft:bucket','allocate']);
   contains('PasturePlan$Herd',['wheat_seeds','beetroot_seeds','dandelion','potato']);

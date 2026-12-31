@@ -1,5 +1,5 @@
 {
-  "version": "0.68.0",
+  "version": "0.69.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -115,6 +115,9 @@
     "wool_furnishings": true,
     "hide_workshop": true,
     "apiary_kitchen": true,
-    "homestead_joinery": true
+    "homestead_joinery": true,
+    "base_depot": true,
+    "depot_lines": true,
+    "depot_conveyors": true
   }
 }

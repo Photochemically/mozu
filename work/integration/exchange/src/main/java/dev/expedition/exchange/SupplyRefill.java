@@ -35,10 +35,10 @@ public final class SupplyRefill {
     private static final RefillRequests requests=new RefillRequests();
     private static final String BARREL="远征补给";
     private static final int SOURCE=27;
-    static void reset(){requests.reset();}
+    static void reset(){requests.reset();DepotTransfer.reset();}
     private static long now(){return System.nanoTime()/1_000_000L;}
     static boolean pending(ServerPlayer p){return requests.pending(p.getUUID(),now());}
-    static void disarm(ServerPlayer p){requests.clear(p.getUUID());}
+    static void disarm(ServerPlayer p){requests.clear(p.getUUID());DepotTransfer.cancel(p);}
     private static void remove(PlayerEvent e){if(e.getEntity() instanceof ServerPlayer p)disarm(p);}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){remove(e);}
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){remove(e);}
@@ -61,6 +61,7 @@ public final class SupplyRefill {
     private static int arm(ServerPlayer p,Mode mode,boolean extended){
         if(!JourneyLog.eligible(p) || p.getAbilities().instabuild || !JourneyDesk.clearHands(p))
             return fail(p,"请在生存或冒险模式下关闭菜单、收好物品再开启补货");
+        DepotTransfer.cancel(p);
         int seconds=loaded.refillSeconds();
         requests.arm(p.getUUID(),mode,extended,now(),seconds);
         p.sendSystemMessage(Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")
@@ -130,6 +131,10 @@ public final class SupplyRefill {
         requests.click(p.getUUID(),now(),new RefillRequests.Click(dimension(p),pos.asLong(),p.server.getTickCount()));
     }
     private static boolean valid(ServerPlayer p,ChestMenu menu,BlockPos pos){
+        return valid(p,menu,pos,null);
+    }
+    // A named delivery can never fall through to a personal ender chest.
+    static boolean valid(ServerPlayer p,ChestMenu menu,BlockPos pos,String delivery){
         if(p.containerMenu!=menu || menu.getClass()!=ChestMenu.class || !menu.getCarried().isEmpty()
             || menu.slots.size()!=SOURCE+36 || !p.level().hasChunkAt(pos)
             || !pos.closerToCenterThan(p.position(),6) || !menu.stillValid(p))return false;
@@ -137,8 +142,12 @@ public final class SupplyRefill {
         var inv=menu.getContainer();
         if(be==null || be.isRemoved() || inv.getContainerSize()!=SOURCE)return false;
         if(be instanceof BarrelBlockEntity barrel){
-            if(inv!=barrel || !named(barrel) || !barrel.canOpen(p) || barrel.saveWithoutMetadata().contains("LootTable"))return false;
-        }else if(be.getClass()!=EnderChestBlockEntity.class || inv!=p.getEnderChestInventory()
+            if(inv!=barrel || barrel.getClass()!=BarrelBlockEntity.class || !barrel.canOpen(p)
+                    || barrel.saveWithoutMetadata().contains("LootTable"))return false;
+            if(delivery==null){
+                if(!named(barrel))return false;
+            }else if(!barrel.hasCustomName() || !delivery.equals(barrel.getCustomName().getString()))return false;
+        }else if(delivery!=null || be.getClass()!=EnderChestBlockEntity.class || inv!=p.getEnderChestInventory()
             || inv.getClass()!=PlayerEnderChestContainer.class
             || !p.getEnderChestInventory().isActiveChest((EnderChestBlockEntity)be))return false;
         for(int i=0;i<menu.slots.size();i++){

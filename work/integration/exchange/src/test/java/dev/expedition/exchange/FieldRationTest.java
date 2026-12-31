@@ -11,7 +11,7 @@ import static dev.expedition.exchange.FieldRation.Route.MIX;
 import static dev.expedition.exchange.FieldKits.Mode;
 
 class FieldRationTest {
-    private static JsonObject data()throws Exception{
+    static JsonObject data()throws Exception{
         var file=Path.of(System.getProperty("modulesDir"),"field_rations.json");
         var rows=JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonArray("rations");
         for(var entry:rows){

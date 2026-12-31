@@ -1,0 +1,65 @@
+package dev.expedition.exchange;
+
+import java.lang.ref.WeakReference;
+import java.util.*;
+import static dev.expedition.exchange.DepotRules.*;
+
+/** Binds the quote to one player, one visible barrel and one physical interaction. Never retain a chunk. */
+final class DepotTickets {
+    record Target(String dimension,long position,String name,WeakReference<Object> instance){
+        Target(String dimension,long position,String name,Object barrel){
+            this(dimension,position,name,new WeakReference<>(Objects.requireNonNull(barrel)));
+        }
+        boolean owns(Object barrel){return barrel!=null && instance.get()==barrel;}
+        boolean matches(Target other){
+            return other!=null && position==other.position && dimension.equals(other.dimension)
+                && name.equals(other.name) && owns(other.instance.get());
+        }
+    }
+    sealed interface Request permits Ticket,Inspection {
+        Target target();
+        long expires();
+    }
+    record Inspection(Target target,long expires) implements Request {
+        Inspection {
+            if(Arrays.stream(Lane.values()).noneMatch(l->l.accepts(target.name())))throw new IllegalArgumentException();
+        }
+    }
+    record Ticket(Lane lane,Target target,List<DepotPlan.Lot> lots,long expires) implements Request {
+        Ticket {
+            lots=List.copyOf(lots);
+            if(!lane.accepts(target.name()) || lots.stream().noneMatch(l->l.send()>0))
+                throw new IllegalArgumentException();
+        }
+    }
+    private record Entry(Request ticket,Integer tick){}
+    private final Map<UUID,Entry> pending=new HashMap<>();
+
+    void clear(UUID id){pending.remove(id);}
+    void reset(){pending.clear();}
+    void arm(UUID id,Lane lane,Target target,List<DepotPlan.Lot> lots,long now,int seconds){
+        if(seconds<1 || seconds>30)throw new IllegalArgumentException();
+        pending.put(id,new Entry(new Ticket(lane,target,lots,now+seconds*1000L),null));
+    }
+    void inspect(UUID id,Target target,long now,int seconds){
+        if(seconds<1 || seconds>30)throw new IllegalArgumentException();
+        pending.put(id,new Entry(new Inspection(target,now+seconds*1000L),null));
+    }
+    boolean pending(UUID id,long now){
+        var e=pending.get(id);
+        if(e==null)return false;
+        if(now<e.ticket.expires())return true;
+        clear(id);
+        return false;
+    }
+    void click(UUID id,Target target,long now,int tick){
+        var e=pending.remove(id);
+        if(e!=null && e.tick==null && now<e.ticket.expires() && e.ticket.target().matches(target))
+            pending.put(id,new Entry(e.ticket,tick));
+    }
+    Request claim(UUID id,String dimension,long now,int tick){
+        var e=pending.remove(id);
+        return e!=null && e.tick!=null && e.tick==tick && now<e.ticket.expires()
+            && e.ticket.target().dimension().equals(dimension)?e.ticket:null;
+    }
+}

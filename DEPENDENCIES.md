@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.69.0 基地仓储与四站配送](work/integration/EXCHANGE.md#depot-0690)使用同版联动包和 `expedition-exchange-0.69.0.jar`。复用机械动力 6.0.8 的过滤器、打包和运输设备，工程线配方同时要求沉浸工程 10.2.0-183。牧场与工坊清单含寂静装备 3.6.7，样本无法解析时不写过滤器。未增加外部模组。原件核验使用本地锁定版本、Forge 47.4.10 和 JDK 17。
+
 [0.68.0 牧场、纺织与家具](work/integration/EXCHANGE.md#stead-0680)使用同版联动包与 `expedition-exchange-0.68.0.jar`。未增加外部模组。沿用 Create 6.0.8、Immersive Engineering 10.2.0-183、Silent Gear 3.6.7 和 Forge 47.4.10。构建时按模块声明选择原件，牧场和新屋查询需要原有农产订单及交易组件。锁定原件检查同时使用下列本机依赖和 JDK 17。
 
 [0.67.0 农场、厨房与职业房](work/integration/EXCHANGE.md#farm-0670)使用同版联动包与 `expedition-exchange-0.67.0.jar`。未新增外部依赖。沿用下列锁定原件、Forge 缓存与 JDK。烘焙与炖锅使用 Create，农产初加工、田园和日用品使用 Create 与 Immersive Engineering。职业房交易另依赖原有 Dimensional Doors、职业房居民标记和 `career_orders`。关闭后重建，不清理存档内既有报价。

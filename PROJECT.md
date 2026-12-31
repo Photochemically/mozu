@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.68.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.69.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[基地仓储与四站配送](work/integration/EXCHANGE.md#depot-0690)复用远征补货的菜单核验与槽位回滚。DepotRules 把六条互斥的清单映射到四站，DepotFilters 配置机械动力原生过滤器，DepotInventory 只读盘点。DepotPlan 先按品种留量再轮流配货。DepotTickets 按人和原桶实例绑定一次盘点或发货，DepotTransfer 只在本人当刻成功开桶后办理。无后台仓库索引、跨区块写入或新存档字段。实际运输沿用机械动力和沉浸工程。三组开关独立，depot-audit.cjs 检查新工艺，economy.cjs 同时核对回收入口。
 
 [牧场、纺织与家具](work/integration/EXCHANGE.md#stead-0680)沿用农产页。PastureDesk 按拴绳触发局部查询，PasturePlan 先留种再分配成对饲料。拿剪刀时 RoomPlan 用 BenchPlan 合并四张手作配方，扣除本次交易和厨房已列出的蜜脾。只做个人估算，不新增后台扫描和存档字段。七组工艺由 `stead-workshop.cjs` 在构建时展开，`stead-audit.cjs` 独立按原件核对账目。各组不依赖交易组件。
 

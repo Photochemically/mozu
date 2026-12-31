@@ -5,7 +5,7 @@ import static dev.expedition.exchange.JourneyBook.Stock;
 
 /** Only the approved, ordinary stacks enter the planner. Positions are menu slot indices. */
 final class RefillPlan {
-    enum Kind { DRY,WET,MEAL,POWDER }
+    enum Kind { DRY,WET,MEAL,POWDER,GOODS }
     record Cell(String id,Kind kind,int count,int limit){
         static final Cell EMPTY=new Cell("",null,0,0);
         static final Cell BLOCKED=new Cell("-",null,0,0);
@@ -56,12 +56,13 @@ final class RefillPlan {
         int[] left={need.lights(),need.meals(),need.powders()};
         int[] offered=new int[3];
         // Fill existing stacks first, then empty slots. Prefer land lights over diving supplies.
-        for(boolean empty:new boolean[]{false,true})for(var kind:Kind.values()){
+        for(boolean empty:new boolean[]{false,true})for(var kind:List.of(Kind.DRY,Kind.WET,Kind.MEAL,Kind.POWDER)){
             if(dive && kind==Kind.DRY)continue;
             int group=switch(kind){
                 case DRY,WET -> 0;
                 case MEAL -> 1;
                 case POWDER -> 2;
+                case GOODS -> throw new IllegalArgumentException("Not a refill");
             };
             if(left[group]==0)continue;
             var picks=sources(after,split,kind,left[group],empty);
@@ -99,7 +100,8 @@ final class RefillPlan {
 
     // All withdrawals precede deposits. Roll back in reverse, never restore stock behind an
     // unverified destination. The caller consumes the one-shot request even on failure.
-    Outcome apply(Slots slots){
+    Outcome apply(Slots slots){return apply(slots,changes);}
+    static Outcome apply(Slots slots,List<Edit> changes){
         int attempted=0;
         try{
             for(var edit:changes)if(!edit.before.equals(slots.read(edit.slot)))return Outcome.STALE;
@@ -111,7 +113,7 @@ final class RefillPlan {
             }
             for(var edit:changes)if(!edit.after.equals(slots.read(edit.slot)))throw new IllegalStateException("Changed during commit");
             return Outcome.APPLIED;
-        }catch(RuntimeException failed){
+        }catch(RuntimeException|LinkageError failed){
             try{
                 while(attempted>0){
                     var edit=changes.get(--attempted);
@@ -122,7 +124,7 @@ final class RefillPlan {
                     if(!edit.before.equals(slots.read(edit.slot)))return Outcome.REVIEW;
                 }
                 return Outcome.REVERTED;
-            }catch(RuntimeException rollback){return Outcome.REVIEW;}
+            }catch(RuntimeException|LinkageError rollback){return Outcome.REVIEW;}
         }
     }
 }

@@ -1,0 +1,359 @@
+{
+  "id": "depot_lines",
+  "title": "漏斗、隧道与发件设备",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "create:andesite_tunnel": [
+      "安山漏斗和黄铜漏斗用搅拌器，隧道用工作盆辊压。黄铜件都要电子管。每批两件。",
+      "要分品种时用黄铜漏斗接列表过滤器。先用少量散货试走，再接打包机。"
+    ],
+    "create:item_vault": [
+      "木桶原料六块木板、两块木台阶，另加两块铁板，在工作盆搅拌出一个物品保险库。",
+      "仓库的存量和在途包裹分开看。留种、备餐和个人收藏另存，避免被机器一起抽走。"
+    ],
+    "create:stock_link": [
+      "可用动力合成器从木料直接做仓储链接站，省去投放现成木桶和物品保险库。铁板、铜板、避雷针和红石照常备齐。",
+      "装备好实际的仓储网络后，再用仓储发报机查询。清单不会自动跨仓调货。"
+    ],
+    "create:package_frogport": [
+      "先连好锁链传动轮和货物蛙港，再把收件地址与发件端对齐。",
+      "可在动力合成器直接从木料起做，省去投放现成的储物设备。"
+    ]
+  },
+  "tooltips": {
+    "create:item_vault": [
+      "仓库与出货桶分开接线，先保留自用和留种库存。"
+    ]
+  },
+  "recipes": {
+    "depot_andesite_funnel": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "create:andesite_alloy"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:andesite_funnel",
+          "count": 2
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_andesite_tunnel": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "item": "create:andesite_alloy"
+        },
+        {
+          "item": "create:andesite_alloy"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:andesite_tunnel",
+          "count": 2
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_brass_funnel": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "create:electron_tube"
+        },
+        {
+          "tag": "forge:ingots/brass"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:brass_funnel",
+          "count": 2
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_brass_tunnel": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "item": "create:electron_tube"
+        },
+        {
+          "tag": "forge:ingots/brass"
+        },
+        {
+          "tag": "forge:ingots/brass"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:brass_tunnel",
+          "count": 2
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_stockpile_switch": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "create:electron_tube"
+        },
+        {
+          "item": "create:brass_casing"
+        },
+        {
+          "item": "minecraft:comparator"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:stockpile_switch",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_packager": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "create:cardboard_block"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:dusts/redstone"
+        },
+        {
+          "tag": "forge:dusts/redstone"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:packager",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_item_vault": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        }
+      ],
+      "results": [
+        {
+          "item": "create:item_vault",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_stock_link": {
+      "type": "create:mechanical_crafting",
+      "acceptMirrored": false,
+      "pattern": [
+        "IRD",
+        "CCC",
+        "PSP",
+        "PPP",
+        "PSI"
+      ],
+      "key": {
+        "P": {
+          "tag": "minecraft:planks"
+        },
+        "S": {
+          "tag": "minecraft:wooden_slabs"
+        },
+        "I": {
+          "tag": "forge:plates/iron"
+        },
+        "C": {
+          "tag": "forge:plates/copper"
+        },
+        "R": {
+          "item": "minecraft:lightning_rod"
+        },
+        "D": {
+          "tag": "forge:dusts/redstone"
+        }
+      },
+      "result": {
+        "item": "create:stock_link",
+        "count": 1
+      },
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_package_frogport": {
+      "type": "create:mechanical_crafting",
+      "acceptMirrored": false,
+      "pattern": [
+        "IWWI",
+        "WSSW",
+        "AWWB"
+      ],
+      "key": {
+        "I": {
+          "tag": "forge:plates/iron"
+        },
+        "W": {
+          "tag": "minecraft:planks"
+        },
+        "S": {
+          "tag": "minecraft:wooden_slabs"
+        },
+        "A": {
+          "item": "create:andesite_alloy"
+        },
+        "B": {
+          "tag": "forge:slimeballs"
+        }
+      },
+      "result": {
+        "item": "create:package_frogport",
+        "count": 1
+      },
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "depot_hopper": {
+      "type": "create:mechanical_crafting",
+      "acceptMirrored": false,
+      "pattern": [
+        "IPPI",
+        "IPPI",
+        "PPPP",
+        " I  "
+      ],
+      "key": {
+        "I": {
+          "tag": "forge:ingots/iron"
+        },
+        "P": {
+          "tag": "minecraft:planks"
+        }
+      },
+      "result": {
+        "item": "minecraft:hopper",
+        "count": 1
+      },
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  }
+}

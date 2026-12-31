@@ -95,6 +95,11 @@ function recovery(src,built,orders) {
     const key=c+'crafting/'+name;
     price(read(key),key,name.endsWith('whisk')?'iron':'brass');
   }
+  if(built.modules.some(m=>m.id==='depot_lines')){
+    const recipe=built.recipes.depot_brass_funnel;
+    assert.deepEqual(batch(recipe).result,{item:c+'brass_funnel',count:2});
+    price(recipe,'expedition:depot_brass_funnel','brass');
+  }
   if(built.modules.some(m=>m.id==='scrap_components')){
     price(built.recipes.bill_whisk,'expedition:bill_whisk','iron');
     price(built.recipes.bill_brass_hand,'expedition:bill_brass_hand','brass');
@@ -119,6 +124,14 @@ function recovery(src,built,orders) {
       const original=origin.components.filter(id=>id===row.part).length;
       const returned=(origin.result.count??1)*r.result.count;
       assert(original>=returned && returned>0);
+      // A stripped conveyor pays the same component even when assembled in the logistics line.
+      const alternate=built.recipes['depot_'+row.id.split(':')[1]];
+      if(alternate){
+        const paid=batch(alternate);
+        assert.equal(paid.result.item,row.id);
+        assert.equal(paid.result.count??1,origin.result.count??1);
+        assert.equal(paid.components.filter(id=>id===row.part).length,original);
+      }
       const sources=output.get(row.part).filter(s=>!s.route.startsWith('expedition:strip_machine_'));
       const floor=Math.min(...sources.map(s=>s.units/s.n));
       assert.equal(floor,18);

@@ -63,6 +63,10 @@ test('a hidden two-hop route through a tag, a new producer or a free secondary f
   assert.throws(()=>circulation(src,bad,orders,demand),/closed return/);
   for(const mutate of [
     b=>b.recipes.recycled_cheap={ingredients:[{item:v+'dirt'}],results:[{item:c+'whisk'}]},
+    b=>b.recipes.depot_brass_funnel.ingredients.splice(1,1),
+    b=>b.recipes.depot_brass_funnel.results[0].count=3,
+    b=>b.recipes.depot_conveyor_extract.ingredients.splice(2,1),
+    b=>b.recipes.depot_conveyor_extract.results[0].count=2,
     b=>b.recipes.recycle_brass_funnel.results.push({item:v+'gold_ingot',chance:0.1}),
     b=>b.recipes.recycle_component_steel.results[0].count=9,
     b=>b.recipes.recycle_mechanical_crafter.results[0].count=2,
@@ -78,10 +82,12 @@ test('a hidden two-hop route through a tag, a new producer or a free secondary f
     const b=assemble(); mutate(b);assert.throws(()=>audit(src,b),{name:'AssertionError'});
   }
 });
-test('crusher returns are integer, priced against sixteen fabrication and five component reuse paths and discounted lots',()=>{
+test('crusher returns are integer, priced against seventeen fabrication and five component reuse paths and discounted lots',()=>{
   const rows=proof.recovery;
   const sources=rows.flatMap(row=>row.sources);
-  assert.equal(sources.length,21);
+  assert.equal(sources.length,22);
+  assert.deepEqual(sources.find(s=>s.route==='expedition:depot_brass_funnel'),
+    {route:'expedition:depot_brass_funnel',metal:'brass',units:9,n:2});
   const reuse=sources.filter(s=>s.route.startsWith('expedition:strip_machine_'));
   assert.equal(reuse.length,5);
   for(const s of reuse)assert.equal(s.units/s.n,18);
