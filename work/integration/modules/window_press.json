@@ -1,0 +1,46 @@
+{
+  "id": "window_press",
+  "title": "小批量压窗",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "frames": [
+    "framed_glass",
+    "horizontal_framed_glass",
+    "vertical_framed_glass",
+    "tiled_glass",
+    "oak_window",
+    "spruce_window",
+    "birch_window",
+    "jungle_window",
+    "acacia_window",
+    "dark_oak_window",
+    "mangrove_window",
+    "cherry_window",
+    "bamboo_window",
+    "crimson_window",
+    "warped_window",
+    "industrial_iron_window",
+    "weathered_iron_window",
+    "ornate_iron_window"
+  ],
+  "jeiInfo": {
+    "minecraft:glass_pane": [
+      "三块同款玻璃放在工作盆里，用动力冲压机压成八块玻璃板。",
+      "透明玻璃和十六色玻璃都能压。先把不同花色分开，压好后保留原色。"
+    ],
+    "create:framed_glass": [
+      "边框、水平边框、竖直边框和十字玻璃都能按原款压板，每三块压出八块。",
+      "切石机可改换样式。想还原成普通玻璃，可以送入熔炉。"
+    ],
+    "create:oak_window": [
+      "十一种木窗和三种铁窗都能在工作盆里压成窗板，每三块同款窗户出八块窗板。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:glass": [
+      "小批量压板用三块出八块，工作台用六块出十六块。"
+    ]
+  }
+}

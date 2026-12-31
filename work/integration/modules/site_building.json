@@ -1,0 +1,81 @@
+{
+  "id": "site_building",
+  "title": "施工与金属外墙",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "batches": {
+    "press_iron_shell": {
+      "process": "compacting",
+      "bill": {
+        "#forge:plates/iron": 4
+      },
+      "output": "immersiveengineering:sheetmetal_iron",
+      "count": 4
+    },
+    "form_hempcrete": {
+      "process": "mixing",
+      "bill": {
+        "#forge:clay": 6,
+        "#forge:fiber_hemp": 3
+      },
+      "output": "immersiveengineering:hempcrete",
+      "count": 6
+    },
+    "press_ladder": {
+      "process": "compacting",
+      "bill": {
+        "#forge:rods/all_metal": 7
+      },
+      "output": "immersiveengineering:metal_ladder_none",
+      "count": 3
+    },
+    "shade_glass": {
+      "process": "mixing",
+      "bill": {
+        "minecraft:amethyst_shard": 4,
+        "immersiveengineering:wire_lead": 4,
+        "#forge:glass/colorless": 1
+      },
+      "output": "minecraft:tinted_glass",
+      "count": 3
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:sheetmetal_iron": [
+      "动力冲压机把四张铁板压成四块铁板金属。",
+      "上漆用八块未上色的铁板金属和一份染料，搅拌出八块同色板金属。其他金属和旧漆面不进这条线。"
+    ],
+    "immersiveengineering:concrete": [
+      "工作盆内放四份沙、两份沙砾和两个黏土球，注入一桶水，搅拌成八块工程混凝土。",
+      "沙砾位置也可用矿渣沙砾。需要液态混凝土时用工程搅拌机。"
+    ],
+    "immersiveengineering:concrete_leaded": [
+      "传送带放工程混凝土，每块用机械手贴一张铅板。普通彩色混凝土不适用。"
+    ],
+    "immersiveengineering:hempcrete": [
+      "六个黏土球、三份工业大麻纤维，用动力搅拌器干拌成六块麻凝土。"
+    ],
+    "immersiveengineering:metal_ladder_none": [
+      "七根金属杆在工作盆压成三段金属梯子。三锭同种钢或铝配三根对应金属杆可另压六块脚手架。",
+      "每段普通金属梯子用机械手加一块钢或铝脚手架，得到三段对应的脚手架梯子。"
+    ],
+    "minecraft:tinted_glass": [
+      "动力搅拌器每批用一块无色玻璃、四片紫水晶和四根工程铅线，制成三块遮光玻璃。",
+      "这条线沿用工程配方。手作时省去铅线可得两块。"
+    ],
+    "immersiveengineering:slag_glass": [
+      "矿渣烧成矿渣玻璃，和绝缘玻璃一样能做高压继电器。两者都不当作普通无色玻璃投料。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:steel_scaffolding_standard": [
+      "工作盆压装用三钢锭、三钢杆，出六块。"
+    ],
+    "immersiveengineering:alu_scaffolding_standard": [
+      "工作盆压装用三铝锭、三铝杆，出六块。"
+    ]
+  }
+}

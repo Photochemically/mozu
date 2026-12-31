@@ -1,0 +1,58 @@
+{
+  "id": "hemp_interiors",
+  "title": "织物与餐室陈设",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "batches": {
+    "press_fabric": {
+      "process": "compacting",
+      "bill": {
+        "#forge:fiber_hemp": 8,
+        "#forge:rods/wooden": 1
+      },
+      "output": "immersiveengineering:hemp_fabric",
+      "count": 1
+    },
+    "press_curtain": {
+      "process": "compacting",
+      "bill": {
+        "#forge:rods/all_metal": 3,
+        "immersiveengineering:hemp_fabric": 6
+      },
+      "output": "immersiveengineering:strip_curtain",
+      "count": 3
+    },
+    "press_cushion": {
+      "process": "compacting",
+      "bill": {
+        "immersiveengineering:hemp_fabric": 8
+      },
+      "output": "immersiveengineering:cushion",
+      "count": 3
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:strip_curtain": [
+      "三根金属杆配六块坚韧布料，工作盆一次压出三块条形窗帘。单独调色仍用工程原配方。"
+    ],
+    "immersiveengineering:cushion": [
+      "工作盆放八块坚韧布料，压成三个气垫。"
+    ],
+    "create:white_seat": [
+      "每批放两块坚韧布料、一个木台阶、一份安山合金和一份染料。搅拌出一个坐垫和两块同色桌布。",
+      "十六色通用。只想做坐垫时，用同色羊毛和木台阶手作即可。"
+    ],
+    "create:white_table_cloth": [
+      "配套工艺每批同时出两块桌布和一个坐垫。两种成品都要留出出口。",
+      "只需桌布时，用同色羊毛加安山合金仍可单独做两块。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:hemp_fabric": [
+      "八份大麻纤维和一根木棍可压成一块。两块可给餐室配一套坐垫与桌布。"
+    ]
+  }
+}

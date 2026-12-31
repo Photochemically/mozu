@@ -1,0 +1,113 @@
+{
+  "id": "garden_pigments",
+  "title": "花田与工业制色",
+  "requires": [
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "pigments": {
+    "lily_of_the_valley": [
+      "white",
+      2
+    ],
+    "orange_tulip": [
+      "orange",
+      2
+    ],
+    "allium": [
+      "magenta",
+      2
+    ],
+    "blue_orchid": [
+      "light_blue",
+      2
+    ],
+    "dandelion": [
+      "yellow",
+      2
+    ],
+    "sea_pickle": [
+      "lime",
+      2
+    ],
+    "pink_petals": [
+      "pink",
+      2
+    ],
+    "azure_bluet": [
+      "light_gray",
+      2
+    ],
+    "pitcher_plant": [
+      "cyan",
+      4
+    ],
+    "cornflower": [
+      "blue",
+      2
+    ],
+    "cocoa_beans": [
+      "brown",
+      2
+    ],
+    "cactus": [
+      "green",
+      2
+    ],
+    "beetroot": [
+      "red",
+      2
+    ],
+    "poppy": [
+      "red",
+      2
+    ],
+    "ink_sac": [
+      "black",
+      2
+    ],
+    "rose_bush": [
+      "red",
+      3
+    ],
+    "lilac": [
+      "magenta",
+      3
+    ],
+    "peony": [
+      "pink",
+      3
+    ],
+    "sunflower": [
+      "yellow",
+      3
+    ]
+  },
+  "jeiInfo": {
+    "minecraft:beetroot": [
+      "甜菜根和虞美人都能送进工程粉碎机，每份出两份红色染料。",
+      "要留作食物或交易的甜菜根请单独存放。"
+    ],
+    "minecraft:sunflower": [
+      "向日葵、玫瑰丛、牡丹、丁香每株可粉碎出三份对应染料。",
+      "按每份染料 800 IF 计，每株共 2400 IF。需要副产物时可选机械动力的石磨。"
+    ],
+    "minecraft:pitcher_plant": [
+      "工程粉碎机每株瓶子草制四份青色染料。只收植物成品，种荚留下继续栽培。"
+    ],
+    "minecraft:purple_dye": [
+      "蓝色和红色染料各一份，混成两份紫色染料。矢车菊与虞美人各粉碎一朵，足够调四份。"
+    ],
+    "minecraft:gray_dye": [
+      "黑色和白色染料各一份，混成两份灰色染料。墨囊和铃兰各粉碎一份，足够调四份。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:pink_petals": [
+      "工程粉碎机每份樱花花瓣出两份粉红色染料。"
+    ],
+    "minecraft:cocoa_beans": [
+      "工程粉碎机每份可可豆出两份棕色染料。"
+    ]
+  }
+}

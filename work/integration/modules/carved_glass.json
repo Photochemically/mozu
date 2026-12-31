@@ -1,0 +1,61 @@
+{
+  "id": "carved_glass",
+  "title": "雕花玻璃与泥板岩灯",
+  "requires": [
+    "create",
+    "born_in_chaos_v1"
+  ],
+  "dependsOn": [],
+  "windows": {
+    "dark": [
+      "glass",
+      "gray_stained_glass"
+    ],
+    "scarlet": [
+      "red_stained_glass",
+      "black_stained_glass"
+    ],
+    "orange": [
+      "orange_stained_glass",
+      "black_stained_glass"
+    ],
+    "green": [
+      "green_stained_glass",
+      "black_stained_glass"
+    ],
+    "purple": [
+      "purple_stained_glass",
+      "black_stained_glass"
+    ]
+  },
+  "batches": {
+    "mix_argillite_lamp": {
+      "process": "mixing",
+      "bill": {
+        "born_in_chaos_v1:fired_black_argillite": 4,
+        "#forge:glass_panes/colorless": 4,
+        "minecraft:glowstone_dust": 1
+      },
+      "output": "born_in_chaos_v1:argillite_lamp",
+      "count": 4
+    }
+  },
+  "jeiInfo": {
+    "born_in_chaos_v1:fired_black_argillite": [
+      "在工作盆搅拌两块煅烧黑泥板岩、五块底色玻璃和两块镶边玻璃，做九块雕花玻璃。",
+      "普通款用透明底和灰边。绯红、橙、绿、紫四款用对应色底和黑边。"
+    ],
+    "born_in_chaos_v1:dark_stained_glass": [
+      "五种雕花玻璃都能压板。三块同款压成八块雕花玻璃板，一批九块正好做二十四块板。"
+    ],
+    "born_in_chaos_v1:argillite_lamp": [
+      "四块煅烧黑泥板岩、四块无色玻璃板和一份荧石粉，用动力搅拌器做四盏泥板岩灯。",
+      "无色边框玻璃板也能用。只接受普通煅烧石料。"
+    ]
+  },
+  "tooltips": {
+    "born_in_chaos_v1:scarlet_stained_glass": [
+      "用红色底玻璃五块、黑色镶边两块和煅烧黑泥板岩两块搅拌。"
+    ]
+  }
+}

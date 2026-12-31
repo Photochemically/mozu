@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.65.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.66.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[基地建设与生活生产](work/integration/EXCHANGE.md#base-0660)由七个独立模块提供。构建时按原料、窗型和颜色展开静态加工配方。基地生产采用现有粉碎机、工作盆、注液器和机械手，联动原版、机械动力、沉浸工程及 Born in Chaos。独立核对原配方用量与已发布文件。沿用原方块、存档和机器，不增加后台任务或建造指令。
 
 [行前核对与工坊照明](work/integration/EXCHANGE.md#ready-0650)完成远征辅助的本阶段离线收尾。DepartureCheck 复用 PackingPlan 的个人目标量、JourneyLog 的实带量和 DepartureBag 的装备快照。只在主动查询或记下行程时核对，跳过预估生产和待取库存。不会增加行程字段、后台轮询或物品操作。工坊的 `industrial_lighting` 与 `hanging_lights` 独立控制两组机械动力配方、提示与 JEI 说明，沿用两模组的灯具与材料。
 

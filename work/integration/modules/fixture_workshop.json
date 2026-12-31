@@ -1,0 +1,57 @@
+{
+  "id": "fixture_workshop",
+  "title": "室内信号灯与室外照明",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "batches": {
+    "press_balloon": {
+      "process": "compacting",
+      "bill": {
+        "immersiveengineering:hemp_fabric": 3,
+        "minecraft:torch": 1,
+        "#forge:treated_wood_slab": 1
+      },
+      "output": "immersiveengineering:balloon",
+      "count": 2
+    },
+    "mix_signal": {
+      "process": "mixing",
+      "bill": {
+        "minecraft:redstone": 4,
+        "minecraft:glowstone": 1
+      },
+      "output": "minecraft:redstone_lamp",
+      "count": 1
+    },
+    "mix_sea_light": {
+      "process": "mixing",
+      "bill": {
+        "minecraft:prismarine_shard": 4,
+        "minecraft:prismarine_crystals": 5
+      },
+      "output": "minecraft:sea_lantern",
+      "count": 1
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:balloon": [
+      "动力冲压机配工作盆，用三块坚韧布料、一支火把和一块防腐木台阶做两个气球。",
+      "先压装，再给成品上色。"
+    ],
+    "minecraft:redstone_lamp": [
+      "一块荧石配四份红石粉，用动力搅拌器做一盏红石灯。展示时仍需红石信号。"
+    ],
+    "minecraft:prismarine_crystals": [
+      "用四片海晶碎片和五颗海晶砂粒搅拌出一盏海晶灯。",
+      "如已启用远征制粉，可给下次打捞预留海晶碎片。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:prismarine_crystals": [
+      "五颗配四片海晶碎片，搅拌出一盏海晶灯。"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "colour_workshop",
+  "title": "彩窗与混凝土注水",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "minecraft:white_stained_glass": [
+      "八块无色玻璃加一份染料，动力搅拌器每批做八块同色玻璃。也可用机械动力的无色边框玻璃。",
+      "染色后不保留边框，洗涤只还原普通玻璃。十六色都可制作。"
+    ],
+    "minecraft:white_stained_glass_pane": [
+      "八块无色玻璃板加一份染料，搅拌出八块同色玻璃板。",
+      "只补几块窗时可直接染板。做整面墙时，先染整块玻璃再制板更省染料。"
+    ],
+    "minecraft:white_concrete_powder": [
+      "每块混凝土粉经注液器注入 125 mB 水，得到一块同色混凝土。",
+      "一桶水正好浇完八块。十六色通用，露天施工仍可直接用水。"
+    ]
+  },
+  "tooltips": {
+    "create:tiled_glass": [
+      "可和无色玻璃混合染色。染后会失去十字边框。"
+    ]
+  }
+}

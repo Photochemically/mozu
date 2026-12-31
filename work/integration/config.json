@@ -1,5 +1,5 @@
 {
-  "version": "0.65.0",
+  "version": "0.66.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -95,6 +95,13 @@
     "field_notes": true,
     "field_outlook": true,
     "industrial_lighting": true,
-    "hanging_lights": true
+    "hanging_lights": true,
+    "garden_pigments": true,
+    "window_press": true,
+    "colour_workshop": true,
+    "site_building": true,
+    "hemp_interiors": true,
+    "carved_glass": true,
+    "fixture_workshop": true
   }
 }

@@ -11,6 +11,7 @@ function assemble(config = defaults) {
     if (!enabled) continue;
     const mod = JSON.parse(fs.readFileSync(path.join(__dirname,'modules',id+'.json'),'utf8'));
     if (mod.id !== id) throw Error(`Module name mismatch: ${id}`);
+    require('./base-workshop.cjs').expand(mod);
     if(id==='field_rations')require('./field-rations.cjs').expand(mod);
     if(id==='field_finds')require('./field-finds.cjs').expand(mod);
     if(id==='field_outlook' && !(config.modules.field_departure && config.modules.field_goals &&
