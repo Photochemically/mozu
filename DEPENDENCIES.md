@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.67.0 农场、厨房与职业房](work/integration/EXCHANGE.md#farm-0670)使用同版联动包与 `expedition-exchange-0.67.0.jar`。未新增外部依赖。沿用下列锁定原件、Forge 缓存与 JDK。烘焙与炖锅使用 Create，农产初加工、田园和日用品使用 Create 与 Immersive Engineering。职业房交易另依赖原有 Dimensional Doors、职业房居民标记和 `career_orders`。关闭后重建，不清理存档内既有报价。
+
 [0.66.0 基地建设与生活生产](work/integration/EXCHANGE.md#base-0660)使用同版联动包与 `expedition-exchange-0.66.0.jar`。未新增外部依赖。七个模块均可独立关停并重建。花田制色使用 Immersive Engineering，窗板和彩色玻璃使用 Create，雕花窗使用 Create 与 Born in Chaos，其余三组使用 Create 与 Immersive Engineering。验证读取 `MOZU_MODS_DIR` 下已锁定的 Create 6.0.8、Immersive Engineering 10.2.0-183、Born in Chaos 1.7.5，及 Gradle 缓存内的原版 1.20.1、Forge 47.4.10 与 JDK 17 工具。
 
 [0.65.0 行前核对与工坊照明](work/integration/EXCHANGE.md#ready-0650)使用同版联动包与 `expedition-exchange-0.65.0.jar`。查行装复用目标备料前置，无需开启物流或组队。工坊配方可以分别关闭。`industrial_lighting` 使用 Create 6.0.8 和 Immersive Engineering 10.2.0-183，`hanging_lights` 使用 Create 和 Enigmatic Legacy 2.30.1。封装路线同时检查基础灯和封装灯的原开关。沿用既有 Forge 缓存和 `MOZU_MODS_DIR` 指定的原件，未新增模组或世界数据。

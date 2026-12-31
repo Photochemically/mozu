@@ -1,0 +1,245 @@
+{
+  "id": "home_supplies",
+  "title": "厨房设施与日用补给",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "farm_candle": {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:honeycomb"
+        },
+        {
+          "item": "minecraft:string"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:candle",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_paper": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "tag": "forge:dusts/wood"
+        },
+        {
+          "tag": "forge:dusts/wood"
+        },
+        {
+          "tag": "forge:dusts/wood"
+        },
+        {
+          "tag": "forge:dusts/wood"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 1000,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:paper",
+          "count": 2
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_lead": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "item": "minecraft:string"
+        },
+        {
+          "item": "minecraft:string"
+        },
+        {
+          "item": "minecraft:string"
+        },
+        {
+          "item": "minecraft:string"
+        },
+        {
+          "item": "minecraft:slime_ball"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:lead",
+          "count": 2
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_smoker": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "item": "minecraft:furnace"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:smoker",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_campfire": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "tag": "minecraft:logs"
+        },
+        {
+          "item": "minecraft:stick"
+        },
+        {
+          "item": "minecraft:stick"
+        },
+        {
+          "item": "minecraft:stick"
+        },
+        {
+          "tag": "minecraft:coals"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:campfire",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_brush": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "item": "minecraft:feather"
+        },
+        {
+          "item": "minecraft:copper_ingot"
+        },
+        {
+          "item": "minecraft:stick"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:brush",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:candle": [
+      "传送带放蜜脾，机械手给它装一根线。三份工业大麻纤维可以先搓成一根线。"
+    ],
+    "minecraft:lead": [
+      "四根线加一个黏液球，在工作盆里搅拌出两条拴绳。"
+    ],
+    "minecraft:smoker": [
+      "四块原木加一个熔炉，搅拌成烟熏炉。面团与马铃薯可以分批送去烘烤。"
+    ],
+    "minecraft:campfire": [
+      "三块原木、三根木棍和一份煤或木炭搅拌成营火。放在蜂巢下方，采蜜前先看烟能否升上去。"
+    ],
+    "minecraft:sugar_cane": [
+      "甘蔗可直接辊压成纸。要把甘蔗留给甜点时，可用四份锯末加 1000 mB 水在工作盆中压出两张纸。"
+    ],
+    "minecraft:egg": [
+      "鸡蛋留给南瓜派和蛋糕。鸡舍攒下的羽毛配铜锭和木棍各一个，可在工作盆压成一把刷子。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:honeycomb": [
+      "三份可以做蜂箱，一份配线做蜡烛。"
+    ]
+  }
+}

@@ -223,6 +223,14 @@ function inspect(config=cfg) {
   const wheels=config.modules.precision_supply?payload('expedition_exchange/wheels').orders:[];
   if(config.modules.precision_supply)assert.deepEqual(wheels,[{"job":"machinist","level":3,"emeralds":3,"input":{"item":"create:andesite_alloy","count":3},"result":{"item":"create:cogwheel","count":10},"uses":2,"xp":5}]);
   contains('Catalog',['wheels','WheelOrder']);
+  const farm=config.modules.farm_orders?payload('expedition_exchange/farm'):{orders:[],demand:[]};
+  if(config.modules.farm_orders)assert.deepEqual([farm.orders.length,farm.demand.length],[3,3]);
+  contains('Catalog',['farm','FarmOrders']);
+  contains('FarmOrders',['engineer','machinist','outfitter','reserve','extend','plan',
+    ...farm.orders.map(o=>o.result.item),...farm.demand.map(o=>o.goods.item.split(':')[1])]);
+  contains('TradeDesk',['orders farm','FarmOrders','KitchenPrep']);
+  contains('KitchenPrep',['allocate','cook','detail','keep']);
+  contains('KitchenPrep$Route',['expedition:farm_cookie','baked_potato_from_smoking','dried_kelp_from_smoking','ForgeMachines','BenchPlan']);
   contains('WorkshopPrices',['wheelOffer','WheelOrder']);
   contains('Exchange',['PrecisionDesk']);
   contains('PrecisionDesk',['precision','PrecisionRecipes','PrecisionPlan','WheelOrder','outcomes','continuous','arm']);
@@ -598,7 +606,7 @@ function inspect(config=cfg) {
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
   assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
-  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length,requests:grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
+  return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length+farm.orders.length,requests:farm.demand.length+grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
     departures:departures.length,finds:finds.length,rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};
 }

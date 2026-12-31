@@ -1,0 +1,132 @@
+{
+  "id": "farm_orders",
+  "title": "职业房餐食与农产委托",
+  "requires": [
+    "immersiveengineering",
+    "create",
+    "dimdoors",
+    "expedition_exchange"
+  ],
+  "dependsOn": [
+    "career_orders"
+  ],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/farm.json": {
+      "schema": 1,
+      "orders": [
+        {
+          "job": "engineer",
+          "level": 2,
+          "emeralds": 1,
+          "input": {
+            "item": "minecraft:wheat_seeds",
+            "count": 12
+          },
+          "result": {
+            "item": "immersiveengineering:fertilizer",
+            "count": 2
+          },
+          "uses": 2,
+          "xp": 4
+        },
+        {
+          "job": "machinist",
+          "level": 2,
+          "emeralds": 1,
+          "input": {
+            "item": "minecraft:apple",
+            "count": 4
+          },
+          "result": {
+            "item": "create:honeyed_apple",
+            "count": 2
+          },
+          "uses": 2,
+          "xp": 4
+        },
+        {
+          "job": "outfitter",
+          "level": 2,
+          "emeralds": 1,
+          "input": {
+            "item": "minecraft:sweet_berries",
+            "count": 8
+          },
+          "result": {
+            "item": "create:chocolate_glazed_berries",
+            "count": 2
+          },
+          "uses": 2,
+          "xp": 4
+        }
+      ],
+      "demand": [
+        {
+          "job": "engineer",
+          "level": 2,
+          "support": {
+            "item": "minecraft:bread",
+            "count": 2
+          },
+          "goods": {
+            "item": "minecraft:baked_potato",
+            "count": 16
+          },
+          "emeralds": 1,
+          "uses": 2,
+          "xp": 4
+        },
+        {
+          "job": "machinist",
+          "level": 2,
+          "support": {
+            "item": "minecraft:pumpkin_pie",
+            "count": 2
+          },
+          "goods": {
+            "item": "minecraft:dried_kelp",
+            "count": 24
+          },
+          "emeralds": 1,
+          "uses": 2,
+          "xp": 4
+        },
+        {
+          "job": "outfitter",
+          "level": 2,
+          "support": {
+            "item": "minecraft:honeycomb",
+            "count": 2
+          },
+          "goods": {
+            "item": "minecraft:cookie",
+            "count": 32
+          },
+          "emeralds": 1,
+          "uses": 2,
+          "xp": 4
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:wheat_seeds": [
+      "留一把给明年的地。多余的种子能榨植物油，也能带到樱花门里。",
+      "二级结构工程师收两块面包和十六个烤马铃薯，付一颗绿宝石。另付一颗绿宝石和十二份小麦种子可换两份肥料。",
+      "用 /mozu orders farm 估算余粮。实际价格和库存看交易窗口。"
+    ],
+    "create:honeyed_apple": [
+      "机械师二级起，两个南瓜派和二十四片干海带可换一颗绿宝石。一颗绿宝石加四个苹果可代制两个蜜渍苹果。",
+      "自己有蜂场时，每个苹果只需注入 250 mB 蜂蜜。"
+    ],
+    "create:chocolate_glazed_berries": [
+      "皮肤商二级起，两份蜜脾和三十二块曲奇可换一颗绿宝石。一颗绿宝石加八份甜浆果可代制两份巧克力包层浆果。",
+      "自家厨房每份甜浆果注入 250 mB 巧克力就能做好。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:baked_potato": [
+      "/mozu orders farm 查看职业房餐食收购与备料。"
+    ]
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "id": "kitchen_oven",
+  "title": "蜂场与面包房",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "farm_honey_pies": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:pumpkin"
+        },
+        {
+          "item": "minecraft:pumpkin"
+        },
+        {
+          "item": "minecraft:pumpkin"
+        },
+        {
+          "item": "minecraft:egg"
+        },
+        {
+          "item": "minecraft:egg"
+        },
+        {
+          "item": "minecraft:egg"
+        },
+        {
+          "fluidTag": "forge:honey",
+          "amount": 250
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:pumpkin_pie",
+          "count": 3
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_cookie": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "create:dough"
+        },
+        {
+          "item": "create:dough"
+        },
+        {
+          "item": "minecraft:cocoa_beans"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:cookie",
+          "count": 8
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_cake": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "create:dough"
+        },
+        {
+          "item": "minecraft:sugar"
+        },
+        {
+          "item": "minecraft:sugar"
+        },
+        {
+          "item": "minecraft:egg"
+        },
+        {
+          "fluidTag": "forge:milk",
+          "amount": 1000
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:cake",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:pumpkin_pie": [
+      "先攒三个整南瓜、三枚鸡蛋。加 250 mB 蜂蜜，在工作盆里加热搅拌，出三个南瓜派。",
+      "做一份仍能用糖手作。别把所有南瓜都切成灯。"
+    ],
+    "minecraft:cookie": [
+      "两个面团加一份可可豆，加热搅拌得八块曲奇。可可豆留些栽种。"
+    ],
+    "minecraft:cake": [
+      "一个面团、两份糖、一枚鸡蛋和 1000 mB 牛奶，加热搅拌成蛋糕。",
+      "厨房用管道供奶，配方不产空桶。手作仍可用一桶牛奶和面团。"
+    ]
+  },
+  "tooltips": {
+    "create:dough": [
+      "面团能烤成面包，也能用来批量烘焙曲奇或制作蛋糕。"
+    ]
+  }
+}

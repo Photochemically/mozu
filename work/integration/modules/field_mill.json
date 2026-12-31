@@ -1,0 +1,107 @@
+{
+  "id": "field_mill",
+  "title": "农产初加工",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "farm_flour": {
+      "type": "immersiveengineering:crusher",
+      "energy": 1600,
+      "input": {
+        "item": "minecraft:wheat"
+      },
+      "result": {
+        "item": "create:wheat_flour"
+      },
+      "secondaries": [],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_dough": {
+      "type": "immersiveengineering:bottling_machine",
+      "fluid": {
+        "tag": "minecraft:water",
+        "amount": 1000
+      },
+      "input": {
+        "item": "create:wheat_flour"
+      },
+      "results": [
+        {
+          "item": "create:dough"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_carve": {
+      "type": "immersiveengineering:sawmill",
+      "energy": 1600,
+      "input": {
+        "item": "minecraft:pumpkin"
+      },
+      "result": {
+        "item": "minecraft:carved_pumpkin"
+      },
+      "secondaries": [
+        {
+          "output": {
+            "item": "minecraft:pumpkin_seeds",
+            "count": 4
+          },
+          "stripping": true
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "stripped": {
+        "item": "minecraft:carved_pumpkin"
+      }
+    }
+  },
+  "jeiInfo": {
+    "minecraft:wheat": [
+      "面包房缺料时，粉碎机每份小麦固定出一份小麦粉。想多留些面粉和种子，可改走机械动力的磨石。",
+      "小麦种子记得留种。种植罩的小麦产物可分两路送往厨房和榨油机。"
+    ],
+    "create:wheat_flour": [
+      "工程灌装机每份小麦粉用 1000 mB 水和成一个面团。也可以水洗或用工作盆搅拌。"
+    ],
+    "minecraft:carved_pumpkin": [
+      "锯木机剖开一个南瓜，取出一个雕刻南瓜和四份南瓜种子。种子在剥皮时分出，后段锯切不再加产。",
+      "下锅做派要留整瓜。种子可补种或送去榨油。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:pumpkin": [
+      "留整瓜烘焙，或用锯木机分出瓜壳和种子。"
+    ]
+  }
+}

@@ -105,15 +105,18 @@ final class TradeDesk {
         if(catalog.professions().isEmpty())return fail(player,"当前未启用职业房交易。");
         var links=Component.literal("职业房 ").append(action("背包","orders bag")).append(action("主手","orders hand"));
         if(catalog.orders().stream().anyMatch(o->o.mark()!=null) || catalog.demand().stream().anyMatch(d->d.goods().grade()!=Weaves.Quality.NONE))links.append(action("大师","orders master"));
+        if(FarmOrders.enabled(catalog))links.append(action("农产","orders farm"));
         for(String job:catalog.professions())links.append(action(profession(job).getString(),"orders "+job));
         player.sendSystemMessage(links);
         boolean bag=tab==null || tab.equals("bag"),hand="hand".equals(tab);
         boolean master="master".equals(tab);
-        if(!bag && !hand && !master && !catalog.professions().contains(tab))return fail(player,"没有找到这个职业的交易。");
+        boolean farm="farm".equals(tab) && FarmOrders.enabled(catalog);
+        if(!bag && !hand && !master && !farm && !catalog.professions().contains(tab))return fail(player,"没有找到这个职业的交易。");
         var held=player.getMainHandItem();
         if(hand && (held.isEmpty()||CareerOrders.id(held).equals(CURRENCY)))
             return fail(player,"主手拿一种材料或成品再查。绿宝石请用背包查询。");
-        var rows=rows(catalog,bag||hand||master?null:tab).stream()
+        var rows=rows(catalog,bag||hand||master||farm?null:tab).stream()
+            .filter(r->!farm || FarmOrders.farm(r))
             .filter(r->!master || r.mark()!=null || r.second.grade()!=Weaves.Quality.NONE)
             .filter(r->!stack(r.first).isEmpty() && !stack(r.second).isEmpty() && !ArmorBench.product(r.result,r.mark).isEmpty()).toList();
         if(hand){
@@ -130,6 +133,19 @@ final class TradeDesk {
             }
             rows=relevant;
             if(suggested)player.sendSystemMessage(Component.literal("已列出主手可考虑的专长书。适配和费用以铁砧为准。"));
+        }
+        if(farm){
+            if(rows.size()!=FarmOrders.SERVICES.size()+FarmOrders.BASKETS.size())return fail(player,"农产报价缺少物品，暂不分配。");
+            var plan=FarmOrders.plan(rows,b->count(player,stack(b)));
+            player.sendSystemMessage(Component.literal("二级农产 · 先留 8 份小麦种子、2 块面包、4 个烤马铃薯和 4 份甜浆果。").withStyle(ChatFormatting.GOLD));
+            player.sendSystemMessage(Component.literal("假定各见一位满库存师傅，按原价轮流分配。缺口含留存，不动背包。"));
+            var kitchen=KitchenPrep.allocate(plan,id->count(player,stack(new Bundle(id,1))),r->r.active(player.level()));
+            for(var p:plan)player.sendSystemMessage(line(p,true).append(KitchenPrep.detail(kitchen.get(p.row()))));
+            if(!kitchen.isEmpty())player.sendSystemMessage(Component.literal("悬停看做法。备餐另留 4 个生薯、1 颗可可豆和 1 株海带，不计入现货。"));
+            int earned=plan.stream().mapToInt(p->Math.max(0,p.emeralds())).sum();
+            int spent=plan.stream().mapToInt(p->Math.max(0,-p.emeralds())).sum();
+            player.sendSystemMessage(Component.literal("预计收 "+earned+"、用 "+spent+" 颗绿宝石。卖完可再查，实际以窗口为准。"));
+            return 1;
         }
         var plans=select(rows,null,b->count(player,stack(b)));
         if(plans.isEmpty())return fail(player,master?"当前没有可用的大师委托。":"这件物品没有职业房报价。可在 JEI 查看用途。");

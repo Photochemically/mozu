@@ -1,0 +1,252 @@
+{
+  "id": "soup_pot",
+  "title": "菜园炖锅",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "farm_bowls": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:bowl",
+          "count": 4
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_beet": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:beetroot"
+        },
+        {
+          "item": "minecraft:beetroot"
+        },
+        {
+          "item": "minecraft:beetroot"
+        },
+        {
+          "item": "minecraft:beetroot"
+        },
+        {
+          "item": "minecraft:carrot"
+        },
+        {
+          "item": "minecraft:carrot"
+        },
+        {
+          "item": "minecraft:bowl"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:beetroot_soup",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_stew_red": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:red_mushroom"
+        },
+        {
+          "item": "minecraft:red_mushroom"
+        },
+        {
+          "item": "minecraft:potato"
+        },
+        {
+          "item": "minecraft:bowl"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:mushroom_stew",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_rabbit_red": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:red_mushroom"
+        },
+        {
+          "item": "minecraft:potato"
+        },
+        {
+          "item": "minecraft:carrot"
+        },
+        {
+          "item": "minecraft:rabbit"
+        },
+        {
+          "item": "minecraft:bowl"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:rabbit_stew",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_stew_brown": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "item": "minecraft:potato"
+        },
+        {
+          "item": "minecraft:bowl"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:mushroom_stew",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "farm_rabbit_brown": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "item": "minecraft:potato"
+        },
+        {
+          "item": "minecraft:carrot"
+        },
+        {
+          "item": "minecraft:rabbit"
+        },
+        {
+          "item": "minecraft:bowl"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:rabbit_stew",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:bowl": [
+      "三块木板加 250 mB 水，用工作盆搅拌出四只碗。喝完汤再把空碗放回备餐线。",
+      "炖锅加热后再进料。成品一碗占一格，出口留足空间。"
+    ],
+    "minecraft:beetroot_soup": [
+      "四个甜菜根、两根胡萝卜和一个碗，加 250 mB 水炖成一碗汤。只种甜菜根时照旧用六个手作。"
+    ],
+    "minecraft:mushroom_stew": [
+      "手头只有一种蘑菇时，用同色两朵、一个马铃薯和一个碗，加 250 mB 水加热搅拌。",
+      "红棕齐备时直接用一红一棕配碗即可。"
+    ],
+    "minecraft:rabbit_stew": [
+      "生兔肉、马铃薯、胡萝卜、红色或棕色蘑菇各一个，配碗和 250 mB 水加热搅拌。省去两次预烤。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:potato": [
+      "先留种。生薯可炖兔肉或蘑菇，烤熟后能当干粮。"
+    ]
+  }
+}

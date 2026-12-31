@@ -1,5 +1,5 @@
 {
-  "version": "0.66.0",
+  "version": "0.67.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -102,6 +102,12 @@
     "site_building": true,
     "hemp_interiors": true,
     "carved_glass": true,
-    "fixture_workshop": true
+    "fixture_workshop": true,
+    "field_mill": true,
+    "farm_cycle": true,
+    "kitchen_oven": true,
+    "soup_pot": true,
+    "home_supplies": true,
+    "farm_orders": true
   }
 }

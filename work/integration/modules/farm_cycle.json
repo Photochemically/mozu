@@ -1,0 +1,193 @@
+{
+  "id": "farm_cycle",
+  "title": "种油与田园设施",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "farm_fertilizer": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "item": "immersiveengineering:slag"
+        },
+        {
+          "item": "minecraft:bone_meal"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "fluidTag": "forge:plantoil",
+          "amount": 250
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:fertilizer",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_composter": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        },
+        {
+          "tag": "minecraft:wooden_slabs"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:composter",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_hive": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "tag": "minecraft:planks"
+        },
+        {
+          "item": "minecraft:honeycomb"
+        },
+        {
+          "item": "minecraft:honeycomb"
+        },
+        {
+          "item": "minecraft:honeycomb"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:beehive",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "farm_pumpkin_light": {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "minecraft:carved_pumpkin"
+        },
+        {
+          "item": "minecraft:torch"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:jack_o_lantern",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:fertilizer": [
+      "多余的种子榨油。把 250 mB 植物油、一份矿渣、一份骨粉和四片干海带加热搅拌，得到一份肥料。",
+      "种植罩可以使用肥料。矿渣紧缺时，保留原来的硝石与硫粉工艺，每份矿渣可出三份肥料。"
+    ],
+    "minecraft:composter": [
+      "七块木台阶压一个堆肥桶。自留地收成有余可以堆肥，留足播种和备餐用量再倒进去。"
+    ],
+    "minecraft:beehive": [
+      "六块木板夹三份蜜脾，在工作盆压成蜂箱。空箱要等蜜蜂入住。",
+      "取蜜留给厨房，剪下的蜜脾可以扩养或制蜡烛。"
+    ],
+    "minecraft:jack_o_lantern": [
+      "传送带放雕刻南瓜，让机械手用一支火把点亮它。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:seed": [
+      "收下纤维后，用多余的大麻种子榨植物油。给肥料线分料前先留种。"
+    ]
+  }
+}

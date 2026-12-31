@@ -158,12 +158,17 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         CrewRules coordination=CrewRules.OFF;
         boolean roster=false,loadout=false,fitting=false,decisions=false,receipts=false,rations=false,finds=false;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
                 require(data!=null,"Unreadable exchange resource");
                 if (name.equals("careers")) current=read(data,null);
+                else if (name.equals("farm")) {
+                    require(Collections.disjoint(bad,List.of("careers","refit","demand","barter","outfits","manuals","materials","wheels")),
+                        "Cannot verify farm offers");
+                    current=FarmOrders.extend(current,data);
+                }
                 else if (name.equals("wheels")) {
                     require(Collections.disjoint(bad,List.of("careers","refit","demand","barter","outfits","manuals","materials")),
                         "Cannot verify wheel supply");
