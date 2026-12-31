@@ -1,0 +1,38 @@
+{
+  "id": "task_lists",
+  "title": "按任务备料与分批到货复核",
+  "requires": [
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/tasks.json": {
+      "schema": 1,
+      "tasks": [
+        {
+          "minutes": 10
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:writable_book": [
+      "输入 /mozu depot plan，选单项任务后打开面前的站点木桶或基地分拣桶。关箱后悬停查看目标、加工和缺货。",
+      "再次盘点同一任务会比较散货缺口。只看这只桶和本人，不累加历史送货。桶内和主背包中写给本站的普通封包只供拆包后试算。"
+    ],
+    "minecraft:bookshelf": [
+      "看向工坊或基地分拣桶，使用 /mozu depot plan build study 备一间书房。已有家具会抵扣，木板和木台阶按实际配方替换。",
+      "新屋、床和地毯可指定颜色。例如 /mozu depot plan build bed red。没有指定时会按现货选色。"
+    ],
+    "minecraft:emerald": [
+      "只接一位职业商人的农产订单，可在 /mozu depot plan 中选一单或两单。按常价备料，实际折扣和剩余次数以交易界面为准。",
+      "远征只算选定的一趟。去水下可用 /mozu depot plan trip dive long，先扣掉随身成品。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:writable_book": [
+      "/mozu depot plan · 选一项任务，打开原桶查看备料。"
+    ]
+  }
+}

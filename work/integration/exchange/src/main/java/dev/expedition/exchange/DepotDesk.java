@@ -28,6 +28,7 @@ final class DepotDesk {
             check.then(literal(mode.key()).executes(c->inspect(c.getSource().getPlayerOrException(),mode,false))
                 .then(literal("long").executes(c->inspect(c.getSource().getPlayerOrException(),mode,true))));
         root.then(check);
+        root.then(TaskDesk.commands());
         root.then(literal("cancel").executes(c->{
             var p=c.getSource().getPlayerOrException();
             DepotTransfer.cancel(p);
@@ -83,7 +84,9 @@ final class DepotDesk {
                 if(op.equals("check"))return DepotTransfer.inspect(p,StationTrip.AUTO);
                 var list=Component.literal("基地分拣 · 选一线看余量与地址");
                 for(var l:Lane.values())list.append(action(l.label,"depot "+l.key));
-                p.sendSystemMessage(list.append(action("盘点面前木桶","depot check")));
+                list.append(action("盘点面前木桶","depot check"));
+                if(StationSurvey.tasksEnabled())list.append(action("按任务备料","depot plan"));
+                p.sendSystemMessage(list);
                 if(StationSurvey.enabled() && TripCrew.enabled())
                     p.sendSystemMessage(StationDesk.choices(false).append("  ").append(StationDesk.choices(true)));
                 p.sendSystemMessage(Component.literal("用新列表过滤器分原料，用新包裹过滤器分地址。装到黄铜漏斗，打包机旁另写地址。"));

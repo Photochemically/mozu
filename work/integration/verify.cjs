@@ -87,6 +87,18 @@ test('牧场、纺织、皮料、蜂场和家具逐格核对原件、加工数�
   const {items}=require('./stead-audit.cjs').audit(built,(mod,name)=>sources.get('data/'+mod+'/recipes/'+name+'.json'));
   for(const item of items)if(item.startsWith('minecraft:'))knownItems.add(item);
 });
+test('单项生产清单只新增盘点设置和说明，两个前置模块缺一时关闭提示',()=>{
+  const file=built.files.get('kubejs/data/expedition/expedition_exchange/tasks.json');
+  assert.equal(!!file,!!config.modules.task_lists);
+  for(const id of ['writable_book','bookshelf','emerald'])knownItems.add('minecraft:'+id);
+  if(!file)return;
+  assert.deepEqual(JSON.parse(file.content),{schema:1,tasks:[{minutes:10}]});
+  assert.deepEqual(file.modules,['task_lists']);
+  const m=built.modules.find(m=>m.id==='task_lists');
+  assert.deepEqual(m.requires,['create','expedition_exchange']);
+  assert(!m.recipes && !m.items && !m.materials);
+  for(const prop of ['jeiInfo','tooltips'])assert.equal(!!m[prop],!!(config.modules.base_depot && config.modules.station_demand));
+});
 test('四站需求的参数、原材料和开关一致',()=>{
   const file=built.files.get('kubejs/data/expedition/expedition_exchange/stations.json');
   assert.equal(!!file,!!config.modules.station_demand);
@@ -496,8 +508,8 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={station_demand:3,base_depot:5,depot_lines:4,depot_conveyors:3,flax_cultivation:3,pasture_fittings:4,spinning_house:3,wool_furnishings:6,hide_workshop:4,apiary_kitchen:5,homestead_joinery:4,field_mill:3,farm_cycle:4,kitchen_oven:3,soup_pot:4,home_supplies:6,farm_orders:3,garden_pigments:5,window_press:3,colour_workshop:3,site_building:7,hemp_interiors:4,carved_glass:3,fixture_workshop:3,industrial_lighting:3,hanging_lights:6,field_outlook:1,field_notes:1,field_coordination:1,field_goals:1,field_haul:1,field_discoveries:1,field_bestiary:1,field_journey:2,field_logistics:4,field_departure:4,field_finds:4,field_rations:4,gear_receipts:1,gear_decisions:1,part_fitting:1,loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
-  for(const [id,count] of Object.entries(notes))if(config.modules[id] && (id!=='station_demand' || config.modules.base_depot) && (id!=='field_journey' || config.modules.field_departure) && (id!=='field_haul' || config.modules.field_journey && config.modules.field_departure)
+  const notes={task_lists:3,station_demand:3,base_depot:5,depot_lines:4,depot_conveyors:3,flax_cultivation:3,pasture_fittings:4,spinning_house:3,wool_furnishings:6,hide_workshop:4,apiary_kitchen:5,homestead_joinery:4,field_mill:3,farm_cycle:4,kitchen_oven:3,soup_pot:4,home_supplies:6,farm_orders:3,garden_pigments:5,window_press:3,colour_workshop:3,site_building:7,hemp_interiors:4,carved_glass:3,fixture_workshop:3,industrial_lighting:3,hanging_lights:6,field_outlook:1,field_notes:1,field_coordination:1,field_goals:1,field_haul:1,field_discoveries:1,field_bestiary:1,field_journey:2,field_logistics:4,field_departure:4,field_finds:4,field_rations:4,gear_receipts:1,gear_decisions:1,part_fitting:1,loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  for(const [id,count] of Object.entries(notes))if(config.modules[id] && (id!=='task_lists' || config.modules.station_demand && config.modules.base_depot) && (id!=='station_demand' || config.modules.base_depot) && (id!=='field_journey' || config.modules.field_departure) && (id!=='field_haul' || config.modules.field_journey && config.modules.field_departure)
     && (id!=='field_outlook' || config.modules.field_departure && config.modules.field_goals &&
       (config.modules.field_discoveries || config.modules.field_bestiary || config.modules.limbo_trial))
     && (id!=='field_notes' || config.modules.field_departure && config.modules.field_journey &&

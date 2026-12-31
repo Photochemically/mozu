@@ -37,6 +37,10 @@ function assemble(config = defaults) {
       delete mod.jeiInfo;
       delete mod.tooltips;
     }
+    if(id==='task_lists' && (!config.modules.base_depot || !config.modules.station_demand)){
+      delete mod.jeiInfo;
+      delete mod.tooltips;
+    }
     if(id==='station_demand' && !config.modules.base_depot){
       delete mod.jeiInfo;
       delete mod.tooltips;

@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.70.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.71.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[单项生产清单与分批补料](work/integration/EXCHANGE.md#tasks-0710)在开桶凭据中绑定 DepotTask。StationSurvey 按单一目标复用配方、分料与远征计算。TaskParcels 只读同一次菜单中的机械动力包裹，TaskStock 按地址和分包身份排重，分别计算散货和拆包后的清单。TaskDesk 显示收货空间及短时缺口对照。对照不参与计算，既有四站盘点、过滤器和交货入口保持独立，无新存档字段或逐刻扫描。
 
 [四站现货与生产需求](work/integration/EXCHANGE.md#stations-0700)接在原有开桶核验之后。StationSurvey 只读取当前 27 个桶格、本人随身补给和附近牲畜。StationPlan 按牧场、厨房、远征、工坊逐项扣减同一份现货，StationTrip 复用行程、照明、行粮和磨粉计算。StationDesk 标明缺口、加工、原料替代与跨站留用，另算主背包能手动补入的量。预测产出、包裹和其他仓库不入账。复用原盘点凭据，没有新存档字段、常驻任务或机器写入。
 

@@ -27,6 +27,9 @@ record StationTrip(Mode mode,boolean extended) {
         var find=FieldFind.valueOf(mode.name());
         boolean wet=mode==Mode.DIVE;
         int lights=need.lights();
+        if(lights>0)row.targets.put(MC+(wet?"lantern":"torch"),lights);
+        if(need.meals()>0 && rations)row.targets.put(ration.item,need.meals());
+        if(need.powders()>0)row.targets.put(find.item,need.powders());
         if(!wet)lights=light(plan,row,DepartureLights.DRY,lights);
         lights=light(plan,row,DepartureLights.WET,lights);
         int meals=rations?plan.draw(row,ration.item,need.meals()):need.meals();

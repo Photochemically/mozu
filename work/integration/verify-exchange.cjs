@@ -232,6 +232,16 @@ function inspect(config=cfg) {
   contains('TradeDesk',['PastureDesk','RoomPlan']);
   contains('Exchange',['DepotDesk','DepotTransfer']);
   contains('Catalog',['depot','DepotRules']);
+  contains('Catalog',['taskMinutes','DepotTask','tasks']);
+  contains('DepotTask',['FarmOrders','StationPlan','chiseled_bookshelf','glass_pane','depot plan']);
+  contains('DepotTickets$Inspection',['DepotTask','StationTrip','covers']);
+  contains('TaskDesk',['TaskStock$History','DepotTransfer','StationDesk','commands','inspect','topUp']);
+  contains('TaskParcels',['PackageItem','getContents','getAddress','plainManifest','OrderId','LinkIndex','Index','Slot']);
+  contains('TaskStock',['Parcel','Part','count','difference','after']);
+  contains('StationSurvey',['TaskParcels','TaskStock','DepotTask','StationPlan','preview']);
+  contains('DepotDesk',['TaskDesk']);
+  contains('DepotTransfer',['TaskDesk']);
+  if(config.modules.task_lists)assert.deepEqual(payload('expedition_exchange/tasks'),{schema:1,tasks:[{minutes:10}]});
   contains('StationPlan',['PasturePlan','FarmOrders','KitchenPrep','BenchPlan','RoomPlan','topUp']);
   contains('StationSurvey',['StationPlan','PastureDesk','StationTrip','SupplyDesk','DepartureBag','JourneyBook','CampMeal']);
   contains('StationTrip',['ProvisionOrder','DepartureLights','afterFluid','missingMeals','StationPlan']);
@@ -241,7 +251,7 @@ function inspect(config=cfg) {
   contains('DepotTransfer',['StationDesk','StationTrip']);
   contains('Catalog',['StationRules','stations']);
   if(config.modules.station_demand)assert.deepEqual(payload('expedition_exchange/stations'),{schema:1,stations:[{radius:8,baskets:1}]});
-  for(const cls of ['StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip']){
+  for(const cls of ['StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip','TaskStock','TaskStock$History','TaskParcels','TaskDesk','DepotTask']){
     const bytes=jar.read(prefix+cls+'.class').toString('latin1');
     assert(!/TickEvent|insertItem|extractItem|getCapability|setBlockAndUpdate|removeBlock|addFreshEntity/.test(bytes));
   }

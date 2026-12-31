@@ -24,6 +24,7 @@ final class StationPlan {
     record Work(String method,String product,int amount,int extra){}
     static final class Row {
         final Job job;
+        final Map<String,Integer> targets=new LinkedHashMap<>();
         final Map<String,Integer> held=new LinkedHashMap<>(),missing=new LinkedHashMap<>();
         final Map<String,Integer> alternative=new LinkedHashMap<>(),replaces=new LinkedHashMap<>();
         final List<Work> work=new ArrayList<>();
@@ -38,16 +39,18 @@ final class StationPlan {
 
     final List<Row> rows=new ArrayList<>();
     private final Map<String,Integer> free=new LinkedHashMap<>();
-    StationPlan(Map<String,Integer> stock){
-        if(stock.size()>27)throw new IllegalArgumentException();
+    StationPlan(Map<String,Integer> stock){this(stock,27);}
+    static StationPlan preview(Map<String,Integer> stock){return new StationPlan(stock,TaskStock.MAX_TYPES);}
+    private StationPlan(Map<String,Integer> stock,int slots){
+        if(stock.size()>slots)throw new IllegalArgumentException();
         int total=0;
         for(var e:stock.entrySet()){
             int count=e.getValue();
-            if(count<1 || count>27*64)throw new IllegalArgumentException();
+            if(count<1 || count>slots*64)throw new IllegalArgumentException();
             total+=count;
             free.put(e.getKey(),count);
         }
-        if(total>27*64)throw new IllegalArgumentException();
+        if(total>slots*64)throw new IllegalArgumentException();
     }
     int left(String id){return free.getOrDefault(id,0);}
     Map<String,Integer> remaining(){return Collections.unmodifiableMap(free);}
@@ -143,18 +146,28 @@ final class StationPlan {
         return Math.max(0,need+reserve-n);
     }
 
-    void kitchen(int rounds,Predicate<KitchenPrep.Route> active){
+    void kitchen(int rounds,Predicate<KitchenPrep.Route> active){kitchen(rounds,active,null);}
+    void kitchen(int rounds,Predicate<KitchenPrep.Route> active,Catalog.Demand single){
         if(rounds<1 || rounds>2)throw new IllegalArgumentException();
         var r=row(Job.KITCHEN);
-        for(String crop:List.of("potato","kelp","cocoa_beans","sweet_berries"))keep(r,MC+crop);
+        if(single==null){
+            for(String crop:List.of("potato","kelp","cocoa_beans","sweet_berries"))keep(r,MC+crop);
+        }else{
+            if(!FarmOrders.BASKETS.contains(single))throw new IllegalArgumentException();
+            for(var route:KitchenPrep.Route.values())
+                if(route.product.equals(single.goods().item()) || route.product.equals(single.support().item()))
+                    for(String id:route.bill)keep(r,id);
+        }
         var demand=new LinkedHashMap<String,Integer>();
-        for(var basket:FarmOrders.BASKETS)for(var item:List.of(basket.support(),basket.goods()))
+        for(var basket:single==null?FarmOrders.BASKETS:List.of(single))for(var item:List.of(basket.support(),basket.goods()))
             demand.merge(item.item(),rounds*item.count(),Integer::sum);
         var usable=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
         var started=EnumSet.noneOf(KitchenPrep.Route.class);
         for(var goal:demand.entrySet()){
             String id=goal.getKey();
-            int need=draw(r,id,goal.getValue()+FarmOrders.reserve(id));
+            int target=goal.getValue()+FarmOrders.reserve(id);
+            r.targets.put(id,target);
+            int need=draw(r,id,target);
             for(var route:KitchenPrep.Route.values()){
                 if(need==0 || !id.equals(route.product))continue;
                 int runs=(need+route.count-1)/route.count;
@@ -168,17 +181,20 @@ final class StationPlan {
             }
             r.gap(id,need);
         }
-        r.missing.forEach((id,n)->alternative(r,id,n,started,route->usable.computeIfAbsent(route,active::test)));
-        r.title="厨房 · 三份收购单各 "+rounds+" 轮";
-        r.notes.add("含自留面包 2、烤马铃薯 4。按常价备菜，不预支交易所得。");
+        r.missing.forEach((id,n)->alternative(r,id,n,started,single!=null,route->usable.computeIfAbsent(route,active::test)));
+        if(single==null)r.title="厨房 · 三份收购单各 "+rounds+" 轮";
+        else r.title="厨房 · 单项收购 ×"+rounds;
+        if(demand.containsKey(MC+"bread"))r.notes.add("含自留面包 2、烤马铃薯 4。");
+        r.notes.add("按常价备菜，另查报价和补货，不预支交易所得。");
     }
 
     // Only choose ONE alternative per missing product. Complete and conditional work never share inputs.
     // If a batch exhausted both inputs, allow the same recipe to finish its own outstanding order.
-    private void alternative(Row r,String product,int lack,Set<KitchenPrep.Route> started,Predicate<KitchenPrep.Route> active){
+    private void alternative(Row r,String product,int lack,Set<KitchenPrep.Route> started,boolean fromScratch,Predicate<KitchenPrep.Route> active){
         if(lack<=0)return;
         Map<String,Integer> chosen=Map.of();
         int best=Integer.MAX_VALUE;
+        KitchenPrep.Route chosenRoute=null;
         for(var route:KitchenPrep.Route.values()){
             if(!route.product.equals(product))continue;
             int runs=(lack+route.count-1)/route.count;
@@ -192,12 +208,17 @@ final class StationPlan {
                 cost+=e.getValue()-have;
                 covered+=have;
             }
-            if((covered>0 || started.contains(route)) && cost<best && active.test(route)){
+            if((fromScratch || covered>0 || started.contains(route)) && cost<best && active.test(route)){
                 best=cost;
                 chosen=bill;
+                chosenRoute=route;
             }
         }
         option(r,product,lack,chosen);
+        if(chosenRoute!=null && fromScratch){
+            int batches=(lack+chosenRoute.count-1)/chosenRoute.count;
+            r.notes.add("补足原料后可再"+chosenRoute.method+" ×"+batches+"，产出 "+(batches*chosenRoute.count)+" 件。");
+        }
     }
     void option(Row r,String product,int lack,Map<String,Integer> chosen){
         chosen.forEach((id,n)->{
@@ -210,8 +231,15 @@ final class StationPlan {
     // A manual packing hint only. No other player, parcel or pending deposit is part of this bill.
     // Personal expedition goods have already reduced the trip goal and must not be offered twice.
     DepotPlan.Receipt topUp(List<DepotRules.Good> goods,List<RefillPlan.Cell> snapshot,int limit){
+        return topUp(goods,snapshot,limit,false);
+    }
+    DepotPlan.Receipt topUp(List<DepotRules.Good> goods,List<RefillPlan.Cell> snapshot,int limit,boolean raw){
         var need=new LinkedHashMap<String,Integer>();
-        for(var row:rows)if(row.job!=Job.TRIP)row.missing.forEach((id,n)->need.merge(id,n,Integer::sum));
+        for(var row:rows)if(row.job!=Job.TRIP){
+            var requested=raw?TaskStock.difference(row.missing,row.replaces):row.missing;
+            requested.forEach((id,n)->need.merge(id,n,Integer::sum));
+            if(raw)row.alternative.forEach((id,n)->need.merge(id,n,Integer::sum));
+        }
         var bag=snapshot.subList(DepotPlan.SLOTS,DepotPlan.SLOTS*2);
         var targets=new ArrayList<DepotRules.Good>();
         for(var g:goods){
@@ -225,12 +253,13 @@ final class StationPlan {
     }
 
     // Minimise missing wool first, then prefer using existing furniture and the fullest colour stack.
-    String palette(List<String> colours){
+    String palette(List<String> colours){return palette(colours,true,true);}
+    String palette(List<String> colours,boolean bed,boolean carpet){
         String best="white";
         int shortage=6,cost=6,most=-1;
         for(String colour:colours){
             int wool=left(MC+colour+"_wool");
-            int bill=(left(MC+colour+"_bed")==0?3:0)+(left(MC+colour+"_carpet")<3?2:0);
+            int bill=(bed && left(MC+colour+"_bed")==0?3:0)+(carpet && left(MC+colour+"_carpet")<3?2:0);
             int missing=Math.max(0,bill-wool);
             if(missing<shortage || missing==shortage && (bill<cost || bill==cost && wool>most)){
                 best=colour;shortage=missing;cost=bill;most=wool;
@@ -248,11 +277,13 @@ final class StationPlan {
     }
     static final RoomPlan.Piece HIDE=new RoomPlan.Piece("leather",1,2,
         "rabbit_hide","rabbit_hide","rabbit_hide","rabbit_hide");
-    void room(String colour,Craft craft){
+    void room(String colour,Craft craft){build(RoomPlan.room(colour),craft);}
+    void build(List<RoomPlan.Piece> pieces,Craft craft){
         var r=row(Job.SHOP);
         var parts=new ArrayList<RoomPlan.Piece>();
         var inputs=new ArrayList<Requirement>();
-        for(var piece:RoomPlan.room(colour)){
+        for(var piece:pieces){
+            if(r.targets.put(piece.product(),piece.amount())!=null)throw new IllegalArgumentException();
             int need=draw(r,piece.product(),piece.amount());
             if(need==0)continue;
             if(!craft.known(piece)){
@@ -264,7 +295,7 @@ final class StationPlan {
             for(int i=0;i<piece.grid().size();i++)inputs.add(new Requirement(piece,i));
         }
         var ids=List.copyOf(free.keySet());
-        var bill=BenchPlan.project(inputs,ids,this::left,(slot,id)->craft.accepts(slot.piece(),slot.index(),id));
+        var bill=BenchPlan.preview(inputs,ids,this::left,(slot,id)->craft.accepts(slot.piece(),slot.index(),id));
         for(int i=0;i<ids.size();i++)hold(r,ids.get(i),bill.used().get(i));
         var incomplete=new HashSet<RoomPlan.Piece>();
         for(var cell:bill.deficits()){
@@ -272,6 +303,10 @@ final class StationPlan {
                 hold(r,MC+"rabbit_hide",4);
                 r.make("先拼皮",HIDE.product(),1,0);
             }else{
+                if(cell.example().equals(HIDE.product()) && left(MC+"rabbit_hide")>0 && craft.known(HIDE)){
+                    option(r,HIDE.product(),1,Map.of(MC+"rabbit_hide",4));
+                    r.notes.add("可补齐四张兔子皮先做一张皮革，或直接补皮革。");
+                }
                 r.gap(cell.example(),1);
                 incomplete.add(cell.piece());
             }
@@ -281,6 +316,6 @@ final class StationPlan {
             r.make("手作",part.product(),part.amount(),held);
         }
         r.title="工坊 · 一套新屋";
-        r.notes.add("先用同色床和地毯、蜡烛、展示框。木板和线材缺口只列一种样本。");
+        r.notes.add("先用已有成品。同类木板、木台阶、木棍和线材按配方替换，缺口只列一种样本。");
     }
 }

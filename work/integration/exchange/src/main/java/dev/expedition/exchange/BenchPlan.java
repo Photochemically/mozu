@@ -20,7 +20,14 @@ final class BenchPlan {
     }
     // Two linked shelves (17 cells) and the eye (7 cells) may use the same ingredients.
     static <T,S> Bill<T> project(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts){
-        if(inputs.size()>24 || bag.size()>36)throw new IllegalArgumentException("Outside project or main inventory");
+        return project(inputs,bag,count,accepts,36);
+    }
+    // A parcel forecast may include up to nine extra ingredient kinds per inspected slot.
+    static <T,S> Bill<T> preview(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts){
+        return project(inputs,bag,count,accepts,TaskStock.MAX_TYPES);
+    }
+    private static <T,S> Bill<T> project(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts,int limit){
+        if(inputs.size()>24 || bag.size()>limit)throw new IllegalArgumentException("Outside project or main inventory");
         int[][] owners=new int[bag.size()][];
         for(int i=0;i<bag.size();i++){
             int n=count.applyAsInt(bag.get(i));

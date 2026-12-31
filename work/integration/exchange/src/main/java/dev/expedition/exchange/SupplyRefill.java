@@ -38,7 +38,7 @@ public final class SupplyRefill {
     static void reset(){requests.reset();DepotTransfer.reset();}
     private static long now(){return System.nanoTime()/1_000_000L;}
     static boolean pending(ServerPlayer p){return requests.pending(p.getUUID(),now());}
-    static void disarm(ServerPlayer p){requests.clear(p.getUUID());DepotTransfer.cancel(p);}
+    static void disarm(ServerPlayer p){requests.clear(p.getUUID());DepotTransfer.forget(p);}
     private static void remove(PlayerEvent e){if(e.getEntity() instanceof ServerPlayer p)disarm(p);}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){remove(e);}
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){remove(e);}

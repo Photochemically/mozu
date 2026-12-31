@@ -26,7 +26,8 @@ import static dev.expedition.exchange.DepotPlan.SLOTS;
 public final class DepotTransfer {
     private DepotTransfer(){}
     private static final DepotTickets tickets=new DepotTickets();
-    static void reset(){tickets.reset();}
+    static void reset(){tickets.reset();TaskDesk.reset();}
+    static void forget(ServerPlayer p){cancel(p);TaskDesk.forget(p);}
     static void cancel(ServerPlayer p){tickets.clear(p.getUUID());}
     private static long now(){return System.nanoTime()/1_000_000L;}
     static boolean pending(ServerPlayer p){return tickets.pending(p.getUUID(),now());}
@@ -52,7 +53,8 @@ public final class DepotTransfer {
     private static boolean canInspect(ServerPlayer p){
         return DepotDesk.eligible(p) && !SupplyRefill.pending(p);
     }
-    static int inspect(ServerPlayer p,StationTrip selected){
+    static int inspect(ServerPlayer p,StationTrip selected){return inspect(p,selected,null);}
+    static int inspect(ServerPlayer p,StationTrip selected,DepotTask task){
         cancel(p);
         if(!canInspect(p) || !JourneyDesk.clearHands(p))
             return fail(p,"请先取消补货并关好菜单，在生存或冒险模式下盘点。");
@@ -62,7 +64,12 @@ public final class DepotTransfer {
         int seconds=loaded.depot().seconds();
         if(selected.mode()!=null && !StationPlan.Job.TRIP.covers(barrel.name()))
             return fail(p,"指定行程时请看向「基地分拣」或「远征补给」。");
-        tickets.inspect(p.getUUID(),barrel,now(),seconds,selected);
+        if(task!=null){
+            if(!StationSurvey.available(task))return fail(p,"该任务所需模块尚未启用。");
+            if(!task.purpose().job.covers(barrel.name()))return fail(p,"请对准「基地分拣」或「"+task.purpose().job.address+"」。");
+            p.sendSystemMessage(Component.literal("生产目标 · "+task.title()));
+        }
+        tickets.inspect(p.getUUID(),barrel,now(),seconds,selected,task);
         p.sendSystemMessage(Component.literal("只读盘点「"+barrel.name()+"」 · "+seconds+" 秒内打开此桶，关箱后看聊天记录。")
             .append(action("取消","depot cancel")));
         return 1;
@@ -109,6 +116,10 @@ public final class DepotTransfer {
                 var cells=new ArrayList<Cell>();
                 for(int i=0;i<SLOTS*2;i++)cells.add(reader.read(i));
                 var audit=DepotInventory.inspect(loaded,target.name(),loaded.depot().capacity(),cells);
+                if(inspection.task()!=null){
+                    TaskDesk.show(p,menu,target,inspection.task(),audit,cells,now());
+                    return;
+                }
                 DepotDesk.report(p,target.name(),audit);
                 StationDesk.show(p,menu,target.name(),inspection.trip(),audit,cells);
                 return;
