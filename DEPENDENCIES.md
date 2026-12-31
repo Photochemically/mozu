@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.65.0 行前核对与工坊照明](work/integration/EXCHANGE.md#ready-0650)使用同版联动包与 `expedition-exchange-0.65.0.jar`。查行装复用目标备料前置，无需开启物流或组队。工坊配方可以分别关闭。`industrial_lighting` 使用 Create 6.0.8 和 Immersive Engineering 10.2.0-183，`hanging_lights` 使用 Create 和 Enigmatic Legacy 2.30.1。封装路线同时检查基础灯和封装灯的原开关。沿用既有 Forge 缓存和 `MOZU_MODS_DIR` 指定的原件，未新增模组或世界数据。
+
 [0.64.0 按目标生产与补货](work/integration/EXCHANGE.md#resupply-0640)使用同版联动包与 `expedition-exchange-0.64.0.jar`。在 0.63 目标备料前置上启用 `field_logistics`，沿用 `field_journey` 的开箱有效期与本人容器规则。无需组队。关闭物流时保留原备料预览和通用行程补货，不启用按重点补货。无新增依赖或世界数据。
 
 [0.63.0 按目标备料与分料](work/integration/EXCHANGE.md#packing-0630)使用同版联动包与 `expedition-exchange-0.63.0.jar`。复用 `field_notes`、`field_goals` 及其行程与个人来源前置，分料另需 `field_haul`。推荐入口随 `field_outlook`，行粮和显迹粉沿用原开关。未增加依赖或独立数据表。刷子、望远镜、书只按已核实的原版配方与 Forge 替代标签试算，按普通原料的准确物品计数。

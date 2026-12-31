@@ -28,6 +28,7 @@ final class DepartureBag {
             if(s.isEmpty())continue;
             if(!RepairWatch.safe(s) || s.getCount()>64 || s.getCount()>s.getMaxStackSize()){skipped++;continue;}
             var id=SilentParts.key(s);
+            if(s.is(Items.BRUSH) && !FieldWear.usable(s.copy()))continue;
             if(personal && s.is(Items.SPYGLASS))lens=true;
             if(personal && FieldSurvey.compass(s))compass=true;
             if(s.is(Items.POTION))potion(s);

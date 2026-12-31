@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.64.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.65.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[行前核对与工坊照明](work/integration/EXCHANGE.md#ready-0650)完成远征辅助的本阶段离线收尾。DepartureCheck 复用 PackingPlan 的个人目标量、JourneyLog 的实带量和 DepartureBag 的装备快照。只在主动查询或记下行程时核对，跳过预估生产和待取库存。不会增加行程字段、后台轮询或物品操作。工坊的 `industrial_lighting` 与 `hanging_lights` 独立控制两组机械动力配方、提示与 JEI 说明，沿用两模组的灯具与材料。
 
 [按目标生产与补货](work/integration/EXCHANGE.md#resupply-0640)复用个人 PackingPlan 和扣除收藏、随身用品后的 HaulPlan 余量。ResupplyPlan 以单人 ProvisionOrder 统一备料、加工、待供液留料及两类补货上限。ResupplyIntent 只随本人一次开箱许可驻留内存，按行程与重点重查，RefillPlan 区分缺货与背包空间，实收后才更新原行程。未新增存档字段或物品转移入口。
 

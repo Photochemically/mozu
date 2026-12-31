@@ -1,0 +1,351 @@
+{
+  "id": "hanging_lights",
+  "title": "神秘遗物吊灯成对装配",
+  "requires": [
+    "create",
+    "enigmaticlegacy"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "press_big_lamp": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:big_lamp"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "item": "minecraft:chain"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:glowstone"
+        }
+      ],
+      "results": [
+        {
+          "item": "enigmaticlegacy:big_lamp",
+          "count": 2
+        }
+      ]
+    },
+    "assemble_massive_lamp": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:big_lamp"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:massive_lamp"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        "ICI",
+        "GLG",
+        "IGI",
+        "P P"
+      ],
+      "key": {
+        "I": {
+          "tag": "forge:plates/iron"
+        },
+        "C": {
+          "item": "minecraft:chain"
+        },
+        "G": {
+          "item": "minecraft:gold_nugget"
+        },
+        "L": {
+          "item": "minecraft:glowstone"
+        },
+        "P": {
+          "item": "minecraft:glass"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:massive_lamp",
+        "count": 2
+      }
+    },
+    "press_big_shroomlamp": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:big_shroomlamp"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "item": "minecraft:chain"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:shroomlight"
+        }
+      ],
+      "results": [
+        {
+          "item": "enigmaticlegacy:big_shroomlamp",
+          "count": 2
+        }
+      ]
+    },
+    "assemble_massive_shroomlamp": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:big_shroomlamp"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:massive_shroomlamp"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        "ICI",
+        "GLG",
+        "IGI",
+        "P P"
+      ],
+      "key": {
+        "I": {
+          "tag": "forge:plates/iron"
+        },
+        "C": {
+          "item": "minecraft:chain"
+        },
+        "G": {
+          "item": "minecraft:gold_nugget"
+        },
+        "L": {
+          "item": "minecraft:shroomlight"
+        },
+        "P": {
+          "item": "minecraft:glass"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:massive_shroomlamp",
+        "count": 2
+      }
+    },
+    "press_big_redstonelamp": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:big_redstonelamp"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "item": "minecraft:chain"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "item": "minecraft:redstone_lamp"
+        }
+      ],
+      "results": [
+        {
+          "item": "enigmaticlegacy:big_redstonelamp",
+          "count": 2
+        }
+      ]
+    },
+    "assemble_massive_redstonelamp": {
+      "type": "create:mechanical_crafting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "enigmaticlegacy"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:big_redstonelamp"
+        },
+        {
+          "type": "enigmaticlegacy:is_enabled",
+          "item": "enigmaticlegacy:massive_redstonelamp"
+        }
+      ],
+      "acceptMirrored": false,
+      "pattern": [
+        "ICI",
+        "GLG",
+        "IGI",
+        "P P"
+      ],
+      "key": {
+        "I": {
+          "tag": "forge:plates/iron"
+        },
+        "C": {
+          "item": "minecraft:chain"
+        },
+        "G": {
+          "item": "minecraft:gold_nugget"
+        },
+        "L": {
+          "item": "minecraft:redstone_lamp"
+        },
+        "P": {
+          "item": "minecraft:glass"
+        }
+      },
+      "result": {
+        "item": "enigmaticlegacy:massive_redstonelamp",
+        "count": 2
+      }
+    }
+  },
+  "jeiInfo": {
+    "enigmaticlegacy:big_lamp": [
+      "工作盆压装两盏。四张铁板、一条锁链、三颗金粒和一块荧石。",
+      "手工路线仍使用铁锭。"
+    ],
+    "enigmaticlegacy:massive_lamp": [
+      "动力合成器直接封装两盏。使用荧石灯芯，在成对压装的原料基础上另加两块玻璃。",
+      "用 3×4 动力合成器，底行中间留空并盖住。单盏仍可用工作台封装。"
+    ],
+    "enigmaticlegacy:big_shroomlamp": [
+      "工作盆压装两盏。四张铁板、一条锁链、三颗金粒和一块菌光体。",
+      "手工路线仍使用铁锭。"
+    ],
+    "enigmaticlegacy:massive_shroomlamp": [
+      "动力合成器直接封装两盏。使用菌光体灯芯，在成对压装的原料基础上另加两块玻璃。",
+      "用 3×4 动力合成器，底行中间留空并盖住。单盏仍可用工作台封装。"
+    ],
+    "enigmaticlegacy:big_redstonelamp": [
+      "工作盆压装两盏。四张铁板、一条锁链、三颗金粒和一块红石灯。",
+      "手工路线仍使用铁锭。"
+    ],
+    "enigmaticlegacy:massive_redstonelamp": [
+      "动力合成器直接封装两盏。使用红石灯灯芯，在成对压装的原料基础上另加两块玻璃。",
+      "用 3×4 动力合成器，底行中间留空并盖住。单盏仍可用工作台封装。"
+    ]
+  },
+  "tooltips": {
+    "enigmaticlegacy:big_lamp": [
+      "可成对压装，灯芯用荧石。"
+    ],
+    "enigmaticlegacy:big_shroomlamp": [
+      "可成对压装，灯芯用菌光体。"
+    ],
+    "enigmaticlegacy:big_redstonelamp": [
+      "可成对压装，灯芯用红石灯。"
+    ]
+  }
+}

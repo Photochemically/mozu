@@ -1,0 +1,150 @@
+{
+  "id": "industrial_lighting",
+  "title": "工坊灯具压装",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "press_ie_lantern": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "item": "minecraft:glass_pane"
+        },
+        {
+          "item": "minecraft:glass_pane"
+        },
+        {
+          "tag": "forge:dusts/glowstone"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:lantern",
+          "count": 1
+        }
+      ]
+    },
+    "press_ie_electric_lantern": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "forge:plates/iron"
+        },
+        {
+          "tag": "forge:glass_panes"
+        },
+        {
+          "tag": "forge:glass_panes"
+        },
+        {
+          "item": "immersiveengineering:light_bulb"
+        },
+        {
+          "tag": "forge:wires/copper"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:electric_lantern",
+          "count": 1
+        }
+      ]
+    },
+    "press_ie_floodlight": {
+      "type": "create:compacting",
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ],
+      "ingredients": [
+        {
+          "tag": "forge:plates/silver"
+        },
+        {
+          "tag": "forge:plates/silver"
+        },
+        {
+          "tag": "forge:plates/silver"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:ingots/iron"
+        },
+        {
+          "tag": "forge:glass_panes"
+        },
+        {
+          "item": "immersiveengineering:light_bulb"
+        },
+        {
+          "item": "immersiveengineering:component_iron"
+        }
+      ],
+      "results": [
+        {
+          "item": "immersiveengineering:floodlight",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "immersiveengineering:lantern": [
+      "工作盆内用动力冲压机压装，每批出一盏。",
+      "铁板 2、玻璃板 2、荧石粉 1。可用机械动力铁板或工程铁板。"
+    ],
+    "immersiveengineering:electric_lantern": [
+      "工作盆内用动力冲压机压装，每批出一盏。",
+      "铁板 1、玻璃板 2、白炽灯泡 1、铜线 1。使用前另接电源。"
+    ],
+    "immersiveengineering:floodlight": [
+      "工作盆内用动力冲压机压装，每批出一盏。",
+      "银板 3、铁锭 3、玻璃板 1、白炽灯泡 1、铁机械零件 1。使用前另接电源。"
+    ]
+  },
+  "tooltips": {
+    "immersiveengineering:light_bulb": [
+      "元件蓝图每批制三只，压装电灯或泛光灯每盏用一只。"
+    ]
+  }
+}

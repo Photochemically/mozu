@@ -25,6 +25,16 @@ final class PackingDesk {
     static Component current(){
         return enabled()?action("核对备料","trip pack"):Component.empty();
     }
+    private enum Page { PACK, PRODUCTION, CHECK }
+    static LiteralArgumentBuilder<CommandSourceStack> currentCheck(){
+        return literal("check").executes(c->show(c.getSource().getPlayerOrException(),null,false,null,0,Page.CHECK));
+    }
+    static LiteralArgumentBuilder<CommandSourceStack> check(Mode mode,boolean longer){
+        var root=literal("check").executes(c->show(c.getSource().getPlayerOrException(),mode,longer,Focus.ALL,0,Page.CHECK));
+        for(var f:Focus.values())if(f.available(mode,true,true,true))
+            root.then(literal(f.key()).executes(c->show(c.getSource().getPlayerOrException(),mode,longer,f,0,Page.CHECK)));
+        return root;
+    }
     static LiteralArgumentBuilder<CommandSourceStack> currentCommand(){
         return literal("pack").executes(c->show(c.getSource().getPlayerOrException(),null,false,null,0))
             .then(literal("line").executes(c->production(c.getSource().getPlayerOrException(),null,false,null)));
@@ -40,20 +50,20 @@ final class PackingDesk {
         return root;
     }
     private static int show(ServerPlayer p,Mode mode,boolean longer,Focus focus,int page){
-        return show(p,mode,longer,focus,page,false);
+        return show(p,mode,longer,focus,page,Page.PACK);
     }
     static int production(ServerPlayer p,Mode mode,boolean longer,Focus focus){
         if(!TripCrew.enabled())return fail(p,"未启用补给生产清单。");
-        return show(p,mode,longer,focus,0,true);
+        return show(p,mode,longer,focus,0,Page.PRODUCTION);
     }
-    private static int show(ServerPlayer p,Mode mode,boolean longer,Focus focus,int page,boolean production){
+    private static int show(ServerPlayer p,Mode mode,boolean longer,Focus focus,int page,Page view){
         if(!enabled() || !GoalDesk.eligible(p) || !JourneyDesk.clearHands(p))
             return fail(p,"请启用见闻与探索目标，收好合成栏和鼠标上的物品再核对。");
         try{
             var root=ledger(p);
             var live=JourneyBook.get(root,p.getUUID(),false);
             JourneyBook last=null;
-            if(live==null && (mode==null || HaulDesk.enabled())){
+            if(live==null && (mode==null || view!=Page.CHECK && HaulDesk.enabled())){
                 try{last=JourneyBook.get(root,p.getUUID(),true);}
                 catch(IllegalArgumentException invalid){
                     if(mode==null)throw invalid;
@@ -76,13 +86,17 @@ final class PackingDesk {
             if(!TravelDesk.accepts(mode,focus))return fail(p,"当前不能选择这个重点。");
             var plan=PackingPlan.inspect(p,mode,longer,focus);
             var inventory=new DepartureBag(p,mode==Mode.DIVE);
+            if(view==Page.CHECK){
+                report(p,plan,inventory,live!=null,false);
+                return 1;
+            }
             var bag=HaulBag.inspect(p,HaulDesk.enabled()?last:null,plan,inventory);
             if(page>0 && !HaulDesk.enabled())return fail(p,"回程整理未启用。");
             if(last!=null && (last.start().skipped()+last.end().skipped()>0 || last.start().deaths()!=last.end().deaths()))
                 p.sendSystemMessage(Component.literal("上趟有死亡或漏计，净增仅供参考。").withStyle(ChatFormatting.YELLOW));
-            if(production){
+            if(view==Page.PRODUCTION){
                 p.sendSystemMessage(Component.literal(title(plan)+" · 个人生产").withStyle(ChatFormatting.GOLD)
-                    .append(action("看备料",key(mode,longer,focus))));
+                    .append(action("看备料",key(mode,longer,focus))).append(checkLink(plan)));
                 personal(p,plan,inventory,bag.made());
                 SupplyDesk.personal(p,bag.made().supply());
                 options(p,plan,bag,inventory);
@@ -96,6 +110,42 @@ final class PackingDesk {
             return fail(p,"暂时无法核对个人记录或配方，已保留原件。");
         }
     }
+    private static Component checkLink(PackingPlan plan){
+        return action("查行装",TripCrew.key(plan.mode(),plan.extended())+" check "+plan.focus().key());
+    }
+    // Starting a journey has already succeeded. An optional missing journal or reader must
+    // never cancel it or convert an unavailable survey into an all-clear.
+    static void leaving(ServerPlayer p,JourneyBook entry,DepartureBag bag,Focus focus){
+        if(!enabled())return;
+        try{
+            var notes=TravelRecord.find(ledger(p),entry,false);
+            if(notes==null || notes.focus()!=focus || !TravelDesk.accepts(entry.mode(),focus))return;
+            var plan=PackingPlan.inspect(p,entry.mode(),entry.extended(),focus);
+            report(p,plan,bag,true,true);
+        }catch(RuntimeException | LinkageError unavailable){
+            com.mojang.logging.LogUtils.getLogger().debug("Optional departure check unavailable",unavailable);
+            p.sendSystemMessage(Component.literal("行程已保留，随身物资待核。").append(action("重查","trip check")));
+        }
+    }
+    private static void report(ServerPlayer p,PackingPlan plan,DepartureBag inv,boolean live,boolean automatic){
+        var result=DepartureCheck.inspect(plan,inv);
+        if(automatic && result.ready())return;
+        var path=TripCrew.key(plan.mode(),plan.extended());
+        var f=plan.focus();
+        var text=Component.literal(automatic?"提醒 · ":title(plan)+" · ").withStyle(
+            result.ready()?ChatFormatting.GREEN:ChatFormatting.YELLOW);
+        if(result.ready())text.append("已带齐建议用品");
+        else{
+            text.append("待补或核对 · "+result.summary(plan.mode()));
+            if(!result.missing().empty() && TripCrew.enabled())text.append(action("生产与补货",path+" line "+f.key()));
+            else text.append(link(plan.mode(),plan.extended(),f));
+        }
+        if(!automatic){
+            text.append(checkLink(plan));
+            if(!live)text.append(action(result.ready()?"记下行程":"照常出发",path+" start"+(f==Focus.ALL?"":" "+f.key())));
+        }
+        p.sendSystemMessage(text);
+    }
     private static String title(PackingPlan plan){
         return DepartureDesk.title(plan.mode())+(plan.extended()?"长途":"短途")+" · "+plan.focus().title;
     }
@@ -108,7 +158,7 @@ final class PackingDesk {
         var refresh=key(m,plan.extended(),plan.focus());
         var header=Component.literal(title(plan)+(live?" · 途中按原规格复核":" · 备料预览")).withStyle(ChatFormatting.GOLD);
         if(!live)header.append(action(plan.extended()?"改短途":"改长途",key(m,!plan.extended(),plan.focus())));
-        p.sendSystemMessage(header.append(action("重查",live?"trip pack":refresh)));
+        p.sendSystemMessage(header.append(action("重查",live?"trip pack":refresh)).append(checkLink(plan)));
         if(plan.atHome()>0)p.sendSystemMessage(Component.literal("随身样品可先拓印 "+plan.atHome()+" 项，已为原件留位。")
             .append(action("查样品","traces")));
         personal(p,plan,inv,bag.made());

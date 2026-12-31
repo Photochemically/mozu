@@ -42,12 +42,15 @@ final class JourneyDesk {
     static void links(ServerPlayer p,Mode m,boolean extended){
         if(!JourneyLog.enabled())return;
         var actions=Component.empty();
+        var data=ledger(p);
+        boolean active=data!=null && data.contains(LIVE);
+        if(active && PackingDesk.enabled())actions.append(action("查行装","trip check"));
         if(m!=null){
             var key=TripCrew.key(m,extended);
+            if(!active && PackingDesk.enabled())actions.append(action("查行装",key+" check"));
             actions.append(action("记下行程",key+" start")).append(TravelDesk.aimLink(m,extended)).append(action("按通用量补齐",key+" refill"));
         }
-        var data=ledger(p);
-        if(data!=null && data.contains(LIVE))actions.append(action("途中余量","trip status")).append(PackingDesk.current()).append(action("回程清点","trip return"));
+        if(active)actions.append(action("途中余量","trip status")).append(PackingDesk.current()).append(action("回程清点","trip return"));
         if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
         if(HaulDesk.enabled() && data!=null && !data.contains(LIVE) && data.contains(LAST))
             actions.append(action("整理收获","trip sort"));
@@ -72,14 +75,13 @@ final class JourneyDesk {
             }
             get(data,p.getUUID(),true);
         }catch(RuntimeException invalid){return fail(p,INVALID);}
-        var entry=JourneyBook.start(p.getUUID(),m,extended,JourneyLog.snapshot(p,m));
+        var bag=new DepartureBag(p,m==Mode.DIVE);
+        var entry=JourneyBook.start(p.getUUID(),m,extended,JourneyLog.snapshot(p,m,bag));
         data.put(LIVE,entry.write());
         JourneyLog.attach(p,data);
         TravelDesk.begin(p,data,entry,focus);
         SupplyRefill.disarm(p);
-        p.sendSystemMessage(Component.literal("已记下 "+title(entry)+" · "+stock(entry.start().carried()))
-            .withStyle(ChatFormatting.GOLD).append(action("途中余量","trip status")));
-        p.sendSystemMessage(Component.literal("返回后先清点再卸货。换维度与重登保留记录。").append(action("回程清点","trip return")));
+        PackingDesk.leaving(p,entry,bag,focus);
         return 1;
     }
     private static int finish(ServerPlayer p,String key){
@@ -95,7 +97,7 @@ final class JourneyDesk {
         }catch(RuntimeException invalid){return fail(p,INVALID);}
         return view(p,true,1);
     }
-    private static String title(JourneyBook j){return DepartureDesk.title(j.mode())+(j.extended()?"长途":"短途");}
+    static String title(JourneyBook j){return DepartureDesk.title(j.mode())+(j.extended()?"长途":"短途");}
     static String stock(Stock s){return "照明 "+s.lights()+" · 行粮或药水 "+s.meals()+" · 粉 "+s.powders();}
     private static String air(Snapshot s){
         return s.air()<0?"未核实":s.capacity()==0?"无已装备气罐":s.air()+"/"+s.capacity();
@@ -110,7 +112,7 @@ final class JourneyDesk {
             var gap=supply.gaps(false);
             var text=Component.literal(notes.focus().title+" · "+(supply.gaps(true).empty()?"消耗品已齐":
                 gap.empty()?"用随身材料即可补齐":"现制后还缺 "+ResupplyPlan.list(gap)));
-            p.sendSystemMessage(text.append(action("生产与补货","trip pack line")));
+            p.sendSystemMessage(text.append(action("查行装","trip check")).append(action("生产与补货","trip pack line")));
             return true;
         }catch(RuntimeException | LinkageError unavailable){return false;}
     }

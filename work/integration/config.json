@@ -1,5 +1,5 @@
 {
-  "version": "0.64.0",
+  "version": "0.65.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -93,6 +93,8 @@
     "field_goals": true,
     "field_coordination": true,
     "field_notes": true,
-    "field_outlook": true
+    "field_outlook": true,
+    "industrial_lighting": true,
+    "hanging_lights": true
   }
 }

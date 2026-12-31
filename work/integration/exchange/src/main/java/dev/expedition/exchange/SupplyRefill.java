@@ -108,7 +108,7 @@ public final class SupplyRefill {
         if(!over.empty())text.append(" · 超出原定数量未取 "+ResupplyPlan.list(over));
         var key=TripCrew.key(request.mode(),request.extended());
         if(TripCrew.enabled())text.append(action("关箱查生产",key+" line"+(intent==null?"":" "+intent.focus().key())));
-        p.sendSystemMessage(text.append(action("核对",intent==null?key:key+" pack "+intent.focus().key())));
+        p.sendSystemMessage(text.append(action(intent==null?"核对":"关箱查行装",intent==null?key:key+" check "+intent.focus().key())));
     }
     private static String dimension(ServerPlayer p){return p.level().dimension().location().toString();}
     private static boolean named(BarrelBlockEntity barrel){

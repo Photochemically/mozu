@@ -43,14 +43,16 @@ final class TravelDesk {
         return DiscoveryDesk.enabled()?TravelFrame.Paper.of(loaded.discovery()):null;
     }
     static void begin(ServerPlayer p,CompoundTag tag,JourneyBook trip,Focus f){
-        if(!enabled())return;
-        try{
-            if(TravelRecord.begin(tag,trip,f,capture(p,tag,trip.mode()))){
-                p.sendSystemMessage(Component.literal("已记下行前图鉴 · "+f.title).append(action("对照","trip notes now 1 "+trip.key())).append(PackingDesk.current()));
-                return;
-            }
-        }catch(RuntimeException bad){ /* Leave unreadable notes in place. */ }
-        warn(p,"行程照常记录，行前图鉴未能记下。");
+        var receipt=Component.literal("已记下 "+JourneyDesk.title(trip)).withStyle(ChatFormatting.GOLD);
+        if(enabled()){
+            boolean captured=false;
+            try{captured=TravelRecord.begin(tag,trip,f,capture(p,tag,trip.mode()));}
+            catch(RuntimeException | LinkageError unavailable){ /* Keep the supply receipt. */ }
+            if(captured)receipt.append(" · "+f.title).append(action("对照","trip notes now 1 "+trip.key()));
+            else receipt.append(" · 行前图鉴未能记下");
+        }
+        p.sendSystemMessage(receipt.append(action("途中余量","trip status")).append(" 返回后先清点再卸货")
+            .append(action("回程清点","trip return")));
     }
     static void finish(ServerPlayer p,CompoundTag tag,JourneyBook live){
         if(!enabled())return;
