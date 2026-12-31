@@ -229,6 +229,11 @@ function inspect(config=cfg) {
   contains('FarmOrders',['engineer','machinist','outfitter','reserve','extend','plan',
     ...farm.orders.map(o=>o.result.item),...farm.demand.map(o=>o.goods.item.split(':')[1])]);
   contains('TradeDesk',['orders farm','FarmOrders','KitchenPrep']);
+  contains('TradeDesk',['PastureDesk','RoomPlan']);
+  contains('RoomPlan',['BenchPlan','project','pledged','minecraft:honeycomb','_bed','_carpet','item_frame','candle']);
+  contains('PastureDesk',['PasturePlan','minecraft:bucket','allocate']);
+  contains('PasturePlan$Herd',['wheat_seeds','beetroot_seeds','dandelion','potato']);
+  assert(!/TickEvent|setAge|setInLove|setSheared|setItemSlot|setCount|getChunk/.test(jar.read(prefix+'PastureDesk.class').toString('latin1')));
   contains('KitchenPrep',['allocate','cook','detail','keep']);
   contains('KitchenPrep$Route',['expedition:farm_cookie','baked_potato_from_smoking','dried_kelp_from_smoking','ForgeMachines','BenchPlan']);
   contains('WorkshopPrices',['wheelOffer','WheelOrder']);

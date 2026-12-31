@@ -1,0 +1,32 @@
+{
+  "id": "pasture_fittings",
+  "title": "围栏、剪毛与牧场照明",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "immersiveengineering:treated_fence": [
+      "工作盆放四块防腐木板和两根防腐木棍，搅拌得三段防腐木栅栏。",
+      "另用两段栅栏和一块石砖可搅拌出一根防腐木杆。牧场出入口别忘了留栅栏门。"
+    ],
+    "minecraft:shears": [
+      "成年羊长好羊毛才可剪。给羊圈留一片能吃草的地，剪下的羊毛按颜色分开收。",
+      "要拆线时，工程粉碎机每块羊毛固定出四根线。机械动力磨石出一根，粉碎轮出两根，另有一半机会多出一根。",
+      "主手或副手拿着拴绳，在牧场输入 /mozu orders farm，可先按成对牲畜估算饲料。需要开启农场订单。"
+    ],
+    "immersiveengineering:earmuffs": [
+      "两块羊毛、三根铁杆搅拌成一副隔音耳罩。车间贴着牧场时可以常备一副。"
+    ],
+    "immersiveengineering:creosote_bucket": [
+      "工作盆接入 1000 mB 杂酚油，加入一块羊毛和三根木棍，搅拌出十二支火把。",
+      "从管道进油，工艺不额外退桶。要给栅栏做防腐木时，先留出用油。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:shears": [
+      "剪下的羊毛可用工程粉碎机拆线。留些同色的做床和地毯。"
+    ]
+  }
+}

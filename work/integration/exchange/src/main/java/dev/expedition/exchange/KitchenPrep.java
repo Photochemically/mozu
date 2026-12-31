@@ -63,7 +63,7 @@ final class KitchenPrep {
         }
     }
     record Batch(Route route,int runs,int extra){}
-    private static int keep(String item){
+    static int keep(String item){
         return switch(item){
             case "minecraft:potato" -> 4;
             case "minecraft:cocoa_beans","minecraft:kelp" -> 1;

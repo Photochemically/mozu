@@ -1,0 +1,34 @@
+{
+  "id": "apiary_kitchen",
+  "title": "蜂蜜点心、装瓶与染蜡",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "create:sweet_roll": [
+      "两份小麦粉、一枚鸡蛋，加 500 mB 牛奶和 250 mB 蜂蜜，加热搅拌出两个甜甜卷。",
+      "已经烤了面包时，直接给每块面包注入 250 mB 牛奶更省。"
+    ],
+    "create:chocolate_bucket": [
+      "三份可可豆、750 mB 牛奶和 250 mB 蜂蜜加热搅拌出 750 mB 巧克力，够裹三份甜浆果。",
+      "蜂蜜代替糖，牛奶仍要备足。工作盆要给两种液体分别留出空间。"
+    ],
+    "minecraft:honey_bottle": [
+      "工程灌装机用一个玻璃瓶装 250 mB 蜂蜜。留在罐里可以做点心，装瓶后还可以送工程发酵机。",
+      "发酵一瓶获得 250 mB 乙醇并退回玻璃瓶。空瓶可以送回灌装线。"
+    ],
+    "create:builders_tea": [
+      "树叶、250 mB 水和 250 mB 牛奶加热搅拌出 500 mB 茶。工程灌装机每 250 mB 茶用一个玻璃瓶。"
+    ],
+    "minecraft:white_candle": [
+      "传送带上放未染色的蜡烛，让机械手消耗一份染料。十六色可选，已染色的蜡烛不会再走这一道。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:honey_bottle": [
+      "每瓶 250 mB。酿乙醇后将空瓶送回灌装线。"
+    ]
+  }
+}

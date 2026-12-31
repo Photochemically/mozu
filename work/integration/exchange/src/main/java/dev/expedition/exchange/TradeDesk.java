@@ -10,6 +10,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import static dev.expedition.exchange.Catalog.*;
@@ -136,12 +137,15 @@ final class TradeDesk {
         }
         if(farm){
             if(rows.size()!=FarmOrders.SERVICES.size()+FarmOrders.BASKETS.size())return fail(player,"农产报价缺少物品，暂不分配。");
-            var plan=FarmOrders.plan(rows,b->count(player,stack(b)));
+            var pantry=PastureDesk.pantry(player);
+            var plan=FarmOrders.plan(rows,b->pantry.applyAsInt(b.item()));
             player.sendSystemMessage(Component.literal("二级农产 · 先留 8 份小麦种子、2 块面包、4 个烤马铃薯和 4 份甜浆果。").withStyle(ChatFormatting.GOLD));
             player.sendSystemMessage(Component.literal("假定各见一位满库存师傅，按原价轮流分配。缺口含留存，不动背包。"));
-            var kitchen=KitchenPrep.allocate(plan,id->count(player,stack(new Bundle(id,1))),r->r.active(player.level()));
+            var kitchen=KitchenPrep.allocate(plan,pantry,r->r.active(player.level()));
             for(var p:plan)player.sendSystemMessage(line(p,true).append(KitchenPrep.detail(kitchen.get(p.row()))));
             if(!kitchen.isEmpty())player.sendSystemMessage(Component.literal("悬停看做法。备餐另留 4 个生薯、1 颗可可豆和 1 株海带，不计入现货。"));
+            if(player.isHolding(Items.SHEARS))
+                player.sendSystemMessage(RoomPlan.report(player,pantry,RoomPlan.pledged(plan,kitchen.keySet())));
             int earned=plan.stream().mapToInt(p->Math.max(0,p.emeralds())).sum();
             int spent=plan.stream().mapToInt(p->Math.max(0,-p.emeralds())).sum();
             player.sendSystemMessage(Component.literal("预计收 "+earned+"、用 "+spent+" 颗绿宝石。卖完可再查，实际以窗口为准。"));

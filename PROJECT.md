@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.67.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.68.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[牧场、纺织与家具](work/integration/EXCHANGE.md#stead-0680)沿用农产页。PastureDesk 按拴绳触发局部查询，PasturePlan 先留种再分配成对饲料。拿剪刀时 RoomPlan 用 BenchPlan 合并四张手作配方，扣除本次交易和厨房已列出的蜜脾。只做个人估算，不新增后台扫描和存档字段。七组工艺由 `stead-workshop.cjs` 在构建时展开，`stead-audit.cjs` 独立按原件核对账目。各组不依赖交易组件。
 
 [农场、厨房与职业房](work/integration/EXCHANGE.md#farm-0670)复用原版作物、沉浸工程和机械动力。五组加工与设施配方独立开关，第六组 FarmOrders 只为带标记的职业房居民追加收购与加工。沿用原版库存和补货。TradeDesk 的农产页按现有背包分配，KitchenPrep 仅在查询时核对可补齐的做法，沿用原版配方与 ForgeMachines 工艺检查。无新增持久状态、计时器或物品注册。
 

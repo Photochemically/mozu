@@ -1,0 +1,29 @@
+{
+  "id": "homestead_joinery",
+  "title": "防腐木储物与书房家具",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "immersiveengineering:crate": [
+      "搅拌八块防腐木板，做一个新的木制储物箱。要装液体则用五块防腐木板配三块防腐木台阶做木桶。"
+    ],
+    "immersiveengineering:craftingtable": [
+      "三块防腐木台阶、四根防腐木棍和一个原版工作台，可在工作盆搅拌出工程师工作台。"
+    ],
+    "minecraft:chiseled_bookshelf": [
+      "六块木板配三块木台阶搅拌出雕纹书架。想做普通书架则把台阶换成三本普通书。"
+    ],
+    "create:white_postbox": [
+      "六块木板、两块木台阶、一份安山合金和一份染料搅拌出同色邮箱。一次一只，十六色可选。",
+      "从木料起做，装着物资的木桶不用送进机器。与餐室的桌布、坐垫可以选用同一色。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:bookshelf": [
+      "六块木板加三本普通书可搅拌成一个书架。"
+    ]
+  }
+}

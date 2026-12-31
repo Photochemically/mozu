@@ -1,0 +1,31 @@
+{
+  "id": "hide_workshop",
+  "title": "碎皮拼接与蜂蜡人造革",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "silentgear:leather_scrap": [
+      "零头可和兔子皮一起拼。工作盆加 250 mB 水，放一、二、三张兔子皮时，分别加七、五、三份皮革碎片，搅拌成一张皮革。",
+      "整批有四张兔子皮或九份皮革碎片时，直接手作更省料。"
+    ],
+    "minecraft:leather": [
+      "七张真皮可搅拌成一件皮革马铠。整皮和兔子皮留给需要原料的工艺，展示框与传送带可用人造皮革。"
+    ],
+    "immersiveengineering:ersatz_leather": [
+      "工作盆里用一份蜜脾和八块坚韧布料搅拌出八张人造皮革。小批生产可以用工程灌装机、平板模具和植物油。",
+      "三张皮料加两个铁锭和一份红石粉，可搅拌出八段工程传送带。人造皮革不参与碎皮拼接。"
+    ],
+    "minecraft:item_frame": [
+      "一张真皮或人造皮革加八根木棍，搅拌成物品展示框。用纸板手作也可以。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:rabbit_hide": [
+      "不足四张时，可以搭配皮革碎片，加水搅拌拼出一张皮革。"
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "version": "0.67.0",
+  "version": "0.68.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -108,6 +108,13 @@
     "kitchen_oven": true,
     "soup_pot": true,
     "home_supplies": true,
-    "farm_orders": true
+    "farm_orders": true,
+    "flax_cultivation": true,
+    "pasture_fittings": true,
+    "spinning_house": true,
+    "wool_furnishings": true,
+    "hide_workshop": true,
+    "apiary_kitchen": true,
+    "homestead_joinery": true
   }
 }

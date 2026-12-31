@@ -1,0 +1,26 @@
+{
+  "id": "flax_cultivation",
+  "title": "温室亚麻与种油",
+  "requires": [
+    "immersiveengineering",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "jeiInfo": {
+    "silentgear:flax_seeds": [
+      "种植罩下铺泥土，一轮得到亚麻纤维、亚麻种子和亚麻花各一份。基础生长时间 960 刻，实际受供水、供电和肥料影响。",
+      "给三种收成分别留出口。带出温室播种的那一份先收好，余下的种子每份可榨 40 mB 植物油。"
+    ],
+    "silentgear:flax_fiber": [
+      "两份亚麻纤维搓成一根亚麻绳。工业大麻和亚麻的收成分开存放，免得工作台拿错料。"
+    ],
+    "silentgear:flax_flowers": [
+      "四朵亚麻花可做一份蓝色染料，给羊群和卧室定个颜色。温室能和纤维、种子一起收花。"
+    ]
+  },
+  "tooltips": {
+    "silentgear:flax_seeds": [
+      "种植罩下铺泥土。先留种，余下每份可榨 40 mB 植物油。"
+    ]
+  }
+}
