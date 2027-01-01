@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.73.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.74.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[药圃、酿造与远征备药](work/integration/EXCHANGE.md#brew-0740)从 `/mozu brew`、出发与归来页进入。BrewPlan 分开计算随身成品、酿造台半成品和工业整批用量，BrewRoutes 逐步核对 Forge、机械动力与沉浸工程的运行时配方，BrewGarden 读取种植产物与花汤效果。酿造底料沿用同一工坊木桶的备料与封包预测。独立的 herbal_workshop 提供五条机械动力加工配方。没有新增物品、存档字段或周期扫描。
 
 [制图、测绘与知识生产](work/integration/EXCHANGE.md#atlas-0730)从 `/mozu atlas` 进入。FieldAtlas 仅整理普通图面、已记录采样点和上次归途，AtlasDesk 预览后重新核对，仅写入副手的全新书与笔。AtlasTrades 复用村民菜单与成交事件，在本人持久数据中记录接图和纪要两项能力。AtlasCraft 与 BookBinding 共用库存、装订和供水条件。chart_press 独立处理空图、书与笔和发光展示框，未增加地图存档、交易池或全局扫描。
 

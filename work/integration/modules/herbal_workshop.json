@@ -1,0 +1,216 @@
+{
+  "id": "herbal_workshop",
+  "title": "玻璃制瓶与酿造原料加工",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "brew_bottles": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:glass"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:glass"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:glass"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:glass_bottle",
+          "count": 3
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "brew_carrot": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:carrot"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:golden_carrot",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "brew_melon": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:gold_nugget"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:melon_slice"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:glistering_melon_slice",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "brew_cream": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:slime_ball"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:blaze_powder"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:magma_cream",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "brew_eye": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:spider_eye"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:sugar"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:fermented_spider_eye",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:glass_bottle": [
+      "三块普通玻璃放进工作盆搅拌，可得三个空瓶。冲压会制成玻璃板。喝完药水留下的空瓶可以直接再用。",
+      "玻璃、空瓶和药水分开存放。先让调配完成，再接灌装设备。不同设备的药液请分罐。"
+    ],
+    "minecraft:glistering_melon_slice": [
+      "用八粒金粒包住一片西瓜，或将这些原料放入工作盆冲压。把闪烁的西瓜片加入粗制的药水可酿治疗药水。",
+      "换成胡萝卜可冲压金胡萝卜，用于夜视药水。优先留种，再送加工。"
+    ],
+    "minecraft:fermented_spider_eye": [
+      "棕色蘑菇、糖和蜘蛛眼各一份可冲压成发酵蛛眼。用水瓶直接酿虚弱药水，或加入夜视药水改酿隐身。",
+      "棕色蘑菇还可以煮谜之炖菜。和糖分开留些，别把药圃收成都送去冲压。"
+    ],
+    "minecraft:magma_cream": [
+      "黏液球和烈焰粉各一份可以冲压成岩浆膏。用于抗火药水时，记得给酿造台另留燃料。"
+    ]
+  }
+}

@@ -23,7 +23,7 @@ final class PartRecipe {
     static boolean ready(ServerPlayer player){
         return player.serverLevel().getRecipeManager().byKey(ResourceLocation.parse(ID)).filter(PartRecipe::supported).isPresent();
     }
-    private static CraftingContainer grid(List<ItemStack> inputs){
+    static CraftingContainer grid(List<ItemStack> inputs){
         var slots=NonNullList.withSize(9,ItemStack.EMPTY);
         for(int i=0;i<inputs.size();i++)slots.set(i,inputs.get(i).copyWithCount(1));
         var owner=new AbstractContainerMenu(null,-1){

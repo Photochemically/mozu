@@ -145,6 +145,8 @@ final class JourneyDesk {
                     (need.empty()?"消耗品已齐":"仍缺 "+ResupplyPlan.list(need)));
                 if(closed && PackingDesk.enabled() && TripCrew.enabled())text.append(action("重新选重点",key+" aim"));
                 if(!need.empty())text.append(action("按通用量补齐",key+" refill"));
+                if(BrewDesk.trips() && (need.meals()>0 || j.potionsUsed()>0))
+                    text.append(action("按现货备药","brew "+j.mode().key()+(j.extended()?" long":"")));
                 p.sendSystemMessage(text);
             }
         }

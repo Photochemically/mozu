@@ -1,0 +1,41 @@
+{
+  "id": "field_brewing",
+  "title": "远征备药、药圃与工业调配",
+  "requires": [
+    "expedition_exchange",
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/brewing.json": {
+      "schema": 1,
+      "brewing": [
+        {
+          "batch": 3
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:brewing_stand": [
+      "输入 /mozu brew 选择药效。酿造台每次最多三瓶，备料先用背包中合适的半成品，悬停查看每一步。",
+      "燃料按空台估算，一份烈焰粉供二十次酿造。长途提高份数，延时提高药效持续时间。"
+    ],
+    "minecraft:nether_wart": [
+      "打开 /mozu brew garden 查看当前园艺玻璃罩可用的土壤和收成。下界疣配灵魂沙，每次收完记得留种。",
+      "下界疣加水瓶先制粗制的药水。工业路线从清水开始，不能把背包里的半成品算作罐中药液。"
+    ],
+    "minecraft:suspicious_stew": [
+      "红色蘑菇、棕色蘑菇、碗和一朵花可煮谜之炖菜。罂粟可短暂提供夜视，绒球葱可短暂抗火。",
+      "输入 /mozu brew garden 查看花的效果。各种花汤共用蘑菇和碗，份数不能相加，也不能替代远征备药。"
+    ],
+    "minecraft:golden_carrot": [
+      "下矿时，金胡萝卜能做行粮，也能用粗制的药水酿成夜视药水。行粮与酿药共用原料，任选一条路线做好后再看缺口。"
+    ],
+    "minecraft:potion": [
+      "输入 /mozu brew 比较酿造台与工业调配。随身普通饮用药水与对应行粮可抵短途所需。指定延时或加强时只计对应药水。",
+      "工业调配按一千毫桶一批，每瓶取二百五十毫桶。只灌一瓶时，余下的药液可留给下次。"
+    ]
+  }
+}

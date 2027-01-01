@@ -87,6 +87,26 @@ test('牧场、纺织、皮料、蜂场和家具逐格核对原件、加工数�
   const {items}=require('./stead-audit.cjs').audit(built,(mod,name)=>sources.get('data/'+mod+'/recipes/'+name+'.json'));
   for(const item of items)if(item.startsWith('minecraft:'))knownItems.add(item);
 });
+test('备药只发批量规则，玻璃搅拌和酿造原料冲压只用普通材料',()=>{
+  for(const id of ['glass_bottle','brewing_stand','nether_wart','suspicious_stew','potion','fermented_spider_eye',
+    'glistering_melon_slice','melon_slice','brown_mushroom','spider_eye','slime_ball'])knownItems.add('minecraft:'+id);
+  const file=built.files.get('kubejs/data/expedition/expedition_exchange/brewing.json');
+  assert.equal(!!file,!!config.modules.field_brewing);
+  if(file){
+    assert.deepEqual(JSON.parse(file.content),{schema:1,brewing:[{batch:3}]});
+    assert.deepEqual(file.modules,['field_brewing']);
+  }
+  const recipes=Object.entries(built.recipes).filter(([key])=>key.startsWith('brew_'));
+  assert.equal(recipes.length,config.modules.herbal_workshop?5:0);
+  for(const [key,r] of recipes){
+    assert.deepEqual(built.files.get('kubejs/data/expedition/recipes/'+key+'.json').modules,['herbal_workshop']);
+    assert.deepEqual(r.conditions,[{type:'forge:mod_loaded',modid:'create'}]);
+    assert.equal(r.type,key==='brew_bottles'?'create:mixing':'create:compacting');
+    assert.equal(r.results.length,1);
+    assert.equal(r.results[0].count,key==='brew_bottles'?3:1);
+    assert(r.ingredients.every(i=>i.type==='forge:nbt' && i.item && !i.tag && !i.nbt && i.item!=='minecraft:potion'));
+  }
+});
 test('测绘手记只发个人规则，工作盆和机械手只接无附加数据的空白原料',()=>{
   for(const id of ['ink_sac','glow_ink_sac','item_frame','glow_item_frame','filled_map','writable_book'])knownItems.add('minecraft:'+id);
   const file=built.files.get('kubejs/data/expedition/expedition_exchange/atlas.json');
@@ -557,7 +577,7 @@ test('指南页格式、长度与更新标记有效；发布包不含运行探�
   new vm.Script(probe);assert(probe.includes('isAmmoOfGun(gun, stack)'));assert(!probe.includes('isAmmoOfGun(stack, gun)'));
 });
 test('JEI 信息页引用有效物品、无重复、无被禁来源描述', () => {
-  const notes={field_atlas:4,chart_press:2,batch_lists:1,scriptorium:3,task_lists:3,station_demand:3,base_depot:5,depot_lines:4,depot_conveyors:3,flax_cultivation:3,pasture_fittings:4,spinning_house:3,wool_furnishings:6,hide_workshop:4,apiary_kitchen:5,homestead_joinery:4,field_mill:3,farm_cycle:4,kitchen_oven:3,soup_pot:4,home_supplies:6,farm_orders:3,garden_pigments:5,window_press:3,colour_workshop:3,site_building:7,hemp_interiors:4,carved_glass:3,fixture_workshop:3,industrial_lighting:3,hanging_lights:6,field_outlook:1,field_notes:1,field_coordination:1,field_goals:1,field_haul:1,field_discoveries:1,field_bestiary:1,field_journey:2,field_logistics:4,field_departure:4,field_finds:4,field_rations:4,gear_receipts:1,gear_decisions:1,part_fitting:1,loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
+  const notes={field_brewing:5,herbal_workshop:4,field_atlas:4,chart_press:2,batch_lists:1,scriptorium:3,task_lists:3,station_demand:3,base_depot:5,depot_lines:4,depot_conveyors:3,flax_cultivation:3,pasture_fittings:4,spinning_house:3,wool_furnishings:6,hide_workshop:4,apiary_kitchen:5,homestead_joinery:4,field_mill:3,farm_cycle:4,kitchen_oven:3,soup_pot:4,home_supplies:6,farm_orders:3,garden_pigments:5,window_press:3,colour_workshop:3,site_building:7,hemp_interiors:4,carved_glass:3,fixture_workshop:3,industrial_lighting:3,hanging_lights:6,field_outlook:1,field_notes:1,field_coordination:1,field_goals:1,field_haul:1,field_discoveries:1,field_bestiary:1,field_journey:2,field_logistics:4,field_departure:4,field_finds:4,field_rations:4,gear_receipts:1,gear_decisions:1,part_fitting:1,loadout_review:1,set_service:1,field_survey:4,plant_trunk:3,plant_load:3,plant_flow:4,plant_meter:5,plant_workshop:6,machine_workshop:15,wire_workshop:8,factory_stock:6,precision_supply:1,shelf_workshop:7,precision_finishing:2,gear_specialties:6,armor_sets:5,relic_workshop:4,master_books:1,jei_information:14,milestone_choices:3,master_outfits:5,arcane_tempering:2, industrial_alloys:2,gear_alloys:2,wire_weaving:1,slate_processing:1,dark_lining:1,hemp_grip:1,workshop_assembly:3,woven_transport:1,rose_tip:1,sturdy_lining:1,workshop_recovery:5,sigil_workshop:2,electrum_binding:1,enduring_lining:1,sheet_finishing:2,advanced_metallurgy:3,industrial_kits:2,powder_finishing:3,affix_grading:5,industrial_service:1,reclaimed_orders:2,site_recovery:5,rift_metallurgy:2,ether_industry:3,scrap_components:2,scrap_sheets:2,socket_workshop:1,thread_press:1,workshop_demand:3,field_barter:1,wire_recovery:1,scrap_parts:1,industrial_returns:8};
   for(const [id,count] of Object.entries(notes))if(config.modules[id] && (id!=='batch_lists' || config.modules.task_lists && config.modules.station_demand && config.modules.base_depot) && (id!=='task_lists' || config.modules.station_demand && config.modules.base_depot) && (id!=='station_demand' || config.modules.base_depot) && (id!=='field_journey' || config.modules.field_departure) && (id!=='field_haul' || config.modules.field_journey && config.modules.field_departure)
     && (id!=='field_outlook' || config.modules.field_departure && config.modules.field_goals &&
       (config.modules.field_discoveries || config.modules.field_bestiary || config.modules.limbo_trial))

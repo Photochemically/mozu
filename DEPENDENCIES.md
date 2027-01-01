@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.74.0 药圃、酿造与远征备药](work/integration/EXCHANGE.md#brew-0740)联动包配 `expedition-exchange-0.74.0.jar`。沿用 Forge 47.4.10、机械动力 6.0.8、沉浸工程 10.2.0-183。无新增依赖。`field_brewing` 控制备药、药圃与联动入口，工坊底料需同时开启任务清单。`herbal_workshop` 独立提供五条机械动力配方。药水沿用各自模组的原生配方与流体。
+
 [0.73.0 测绘手记与抄写](work/integration/EXCHANGE.md#atlas-0730)使用同版联动包与 `expedition-exchange-0.73.0.jar`。`field_atlas` 沿用沉浸工程 10.2.0-183 的测绘工具数据，atlas.json 的 points 限 1 至 8，默认 8。远征纪要需启用行程记录，见闻统计和单项或合并备料跟随对应模块。`chart_press` 独立提供四条加工配方，使用机械动力 6.0.8 和寂静装备 3.6.7。无新增依赖。关闭手记不会回收技能或已写入的书页。
 
 [0.72.0 合并备料与书房加工](work/integration/EXCHANGE.md#batch-0720)使用同版联动包与 `expedition-exchange-0.72.0.jar`。`batch_lists` 需启用 `base_depot`、`station_demand` 和 `task_lists`。batches.json 的 limit 限 2 至 4，默认 4。关闭不影响单项清单。`scriptorium` 独立提供七条加工路线，沿用机械动力 6.0.8、沉浸工程 10.2.0-183 和寂静装备 3.6.7，无新增依赖。木屑造纸沿用 `home_supplies`，停用时书房按实际可用路线计算。

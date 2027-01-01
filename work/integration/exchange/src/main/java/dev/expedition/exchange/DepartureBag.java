@@ -66,7 +66,9 @@ final class DepartureBag {
         var effect=effects.get(0);
         var key=BuiltInRegistries.MOB_EFFECT.getKey(effect.getEffect());
         for(var r:FieldRation.values()){
-            if(key!=null && isBottle(r,tag.getString("Potion"),key.toString(),effect.getDuration()))
+            if(key!=null && isBottle(r,tag.getString("Potion"),key.toString(),effect.getDuration())
+                    && (!BrewDesk.enabled() || BrewPlan.Medicine.valueOf(r.name()).matches(
+                        tag.getString("Potion"),key.toString(),effect.getDuration(),effect.getAmplifier())))
                 return r.mode;
         }
         return null;

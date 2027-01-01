@@ -1,5 +1,5 @@
 {
-  "version": "0.73.0",
+  "version": "0.74.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -124,6 +124,8 @@
     "batch_lists": true,
     "scriptorium": true,
     "chart_press": true,
-    "field_atlas": true
+    "field_atlas": true,
+    "herbal_workshop": true,
+    "field_brewing": true
   }
 }

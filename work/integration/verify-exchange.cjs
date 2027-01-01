@@ -241,6 +241,13 @@ function inspect(config=cfg) {
   contains('StationSurvey',['TaskParcels','TaskStock','DepotTask','StationPlan','preview']);
   contains('DepotDesk',['TaskDesk']);
   contains('DepotTransfer',['TaskDesk']);
+  contains('StationSurvey',['BrewPlan','BrewRoutes']);
+  contains('BrewDesk',['BrewPlan','BrewRoutes','BrewGarden','CustomPotionEffects','DepartureBag']);
+  contains('BrewRoutes$Engineering',['MixerRecipe','BottlingMachineRecipe','MetalPressRecipe','LineCost']);
+  contains('BrewRoutes$Create',['allowBrewingInMixer','PotionMixingRecipes','PotionFluidHandler']);
+  contains('BrewGarden$Cloche',['ClocheRecipe']);
+  contains('Catalog',['BrewPlan','brewing']);
+  if(config.modules.field_brewing)assert.deepEqual(payload('expedition_exchange/brewing'),{schema:1,brewing:[{batch:3}]});
   contains('FieldAtlas',['veinData','dimension','adjacent','headline']);
   contains('FieldAtlas$Pending',['claim','forget','reset']);
   contains('AtlasDesk',['FieldAtlas','TravelRecord','AtlasDesk$Reading','manuscript','claim','AtlasDesk$Notice']);
