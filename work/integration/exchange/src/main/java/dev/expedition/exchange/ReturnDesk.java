@@ -27,7 +27,13 @@ final class ReturnDesk {
         return root;
     }
     static int bag(ServerPlayer p){return show(p,false,null,1);}
+    static int spend(ServerPlayer p,String view,int page){
+        return show(p,false,null,page,view);
+    }
     private static int show(ServerPlayer p,boolean receipt,Group group,int page){
+        return show(p,receipt,group,page,null);
+    }
+    private static int show(ServerPlayer p,boolean receipt,Group group,int page,String spend){
         if(!FirstDesk.enabled(p)||p instanceof FakePlayer||p.isSpectator()||!p.isAlive()||p.isRemoved()
             ||p.server.getPlayerList().getPlayer(p.getUUID())!=p)return fail(p,"当前无法查看起步整理。");
         if(receipt&&!HaulDesk.enabled())return fail(p,"上趟清单未启用，可用 /mozu start sort 查背包。");
@@ -53,13 +59,17 @@ final class ReturnDesk {
             boolean incomplete=trip!=null&&(trip.start().deaths()!=trip.end().deaths()
                 ||trip.start().skipped()+trip.end().skipped()>0);
             var stock=ReturnProbe.read(p,haul,receipt,data.contains(SupplyJob.KEY),bad||receipt&&incomplete);
+            if(spend!=null){
+                if(stock.uncertain())return fail(p,"收藏留样记录待核，暂缓分料。");
+                return SpendDesk.show(p,new SpendProbe(p,stock),spend,page);
+            }
             var result=group==null?ReturnProbe.inspect(p,stock):sort(stock,Set.of(),new WorkFloor(Map.of(),Set.of()));
             String cmd=receipt?LAST:BAG;
             var title=Component.literal(receipt?"上趟净增 · "+JourneyDesk.title(trip):"当前主背包 · 含旧物")
                 .withStyle(ChatFormatting.GOLD).append(action("重查",cmd));
             if(receipt)title.append(action("全背包",BAG)).append(action("原清单","trip sort"));
             else if(trip!=null)title.append(action("上趟净增",LAST));
-            title.append(action("补给用途","start kit"));
+            title.append(action(receipt?"全背包取舍":"怎么花",SpendDesk.ROOT)).append(action("补给用途","start kit"));
             p.sendSystemMessage(title);
             if(receipt)p.sendSystemMessage(note("只按上趟净增与当前余量的交集试算。净增已扣自动补货。"));
             else p.sendSystemMessage(note("含快捷栏，不含穿戴、副手和箱子。"+(trip==null?"不推断来源。":"已沿用上趟清单的留样和备料。")));

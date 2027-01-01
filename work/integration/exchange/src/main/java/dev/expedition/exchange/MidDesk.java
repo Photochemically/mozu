@@ -44,7 +44,7 @@ final class MidDesk {
         return FieldPath.available(p) && !enabled(Exchange.catalog(),Exchange.loaded.rations()).isEmpty();
     }
 
-    private static Set<String> pending(ServerPlayer p,Way way){
+    static Set<String> pending(ServerPlayer p,Way way){
         var adv=p.server.getAdvancements().getAdvancement(ResourceLocation.parse(id(way)));
         if(adv==null || !way.matches(Arrays.stream(adv.getRequirements()).map(g->List.copyOf(Arrays.asList(g))).toList()))return null;
         for(String key:way.criteria){

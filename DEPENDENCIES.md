@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="spending-0880"></a>
+[0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)配套同版联动包和 `expedition-exchange-0.88.0.jar`，组件 2,634,540 字节，SHA-256 `b5ad501289d26c27a21e57a2a66e15fa0cf572cb5d372a3d347fcf7404b10b82`。沿用 Forge 1.20.1 和现有模块。离线核价读取已锁定的 Minecraft、机械动力、维度门和 Born in Chaos 原件。汉化交付子测试另需在临时目录创建 Windows 目录联接的权限。未增加运行依赖，未安装到游戏。
+
 <a id="homecoming-0870"></a>
 [0.87.0 首次归来整理](work/integration/EXCHANGE.md#homecoming-0870)配套同版联动包和 `expedition-exchange-0.87.0.jar`，组件 2,595,835 字节，SHA-256 `b99a6bc095eafab3462f219a2fb27637c31d0799309120e281daa470938c1a83`。沿用 Forge 1.20.1 与既有模组。新增离线检查读取 ForgeGradle 缓存中已锁定的 1.20.1 客户端原件，核对粗矿熔炼和高炉配方。背包整理复用 `field_start`，上趟净增还需原行程与回程整理功能。未增加运行依赖，未安装到实例。
 

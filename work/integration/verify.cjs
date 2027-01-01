@@ -806,6 +806,20 @@ test('回家整理与原有起步开关一致，没有重复发书',()=>{
   assert.equal(page.includes('/mozu start sort'),!!(config.modules.field_start&&config.modules.field_path&&config.modules.progression));
   assert.equal(built.files.get('kubejs/server_scripts/expedition_guide.js').content.match(/event\.player\.give\(/g).length,1);
 });
+test('归来取舍复用起步入口与现有持有条件，无独立任务或二次发书',()=>{
+  const m=config.modules;
+  if(m.field_guide){
+    const links=built.book.pages.map(require('./guide.cjs').plain).filter(p=>p.includes('怎么花'));
+    assert.equal(links.length,m.field_start&&m.field_path&&m.progression?1:0);
+    for(const page of links)assert(page.includes('/mozu start sort')&&page.includes('没记行程'));
+  }
+  if(m.field_start&&m.field_path&&m.progression){
+    const raw=built.files.get('kubejs/data/expedition/advancements/progression/mid_processing.json');
+    const r=JSON.parse(raw.content).criteria.materials;
+    assert.equal(r.trigger,'minecraft:inventory_changed');
+    assert.deepEqual(r.conditions.items,[{items:['dimdoors:stable_fabric'],count:{min:4}},{items:['born_in_chaos_v1:dark_metal_ingot']}]);
+  }
+});
 test('取件后核对只在可记目标的版本出现，保留原有领取和进度数据',()=>{
   const m=config.modules;
   if(!m.field_guide)return;

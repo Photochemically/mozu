@@ -66,23 +66,26 @@ final class ReturnProbe {
         var result=recipe.getResultItem(p.serverLevel().registryAccess());
         return result.getCount()==1&&ItemStack.isSameItemSameTags(result,ForgeGuide.sample(ingot));
     }
-    private static final class Create {
+    static final class Create {
         static boolean valid(ServerPlayer p,Route r,String key,String product){
+            return fixed(p,key,product,r.item,r.cost,r.extra,r.side);
+        }
+        static boolean fixed(ServerPlayer p,String key,String product,String item,int cost,String other,int side){
             var raw=p.server.getRecipeManager().byKey(ResourceLocation.parse("expedition:"+key)).orElse(null);
             if(!(raw instanceof com.simibubi.create.content.kinetics.mixer.CompactingRecipe recipe)
                 || raw.getClass()!=com.simibubi.create.content.kinetics.mixer.CompactingRecipe.class
                 || !recipe.getFluidIngredients().isEmpty()||!recipe.getFluidResults().isEmpty()
                 || recipe.getRequiredHeat()!=com.simibubi.create.content.processing.recipe.HeatCondition.NONE)return false;
             var inputs=recipe.getIngredients();
-            if(inputs.size()!=r.cost+r.side)return false;
+            if(inputs.size()!=cost+side)return false;
             int main=0,extra=0;
             for(var in:inputs){
-                if(MidProbe.matches(in,r.item))main++;
-                else if(r.side>0&&MidProbe.matches(in,r.extra))extra++;
+                if(MidProbe.matches(in,item))main++;
+                else if(side>0&&MidProbe.matches(in,other))extra++;
                 else return false;
             }
             var out=recipe.getRollableResults();
-            if(main!=r.cost||extra!=r.side||out.size()!=1||Float.compare(out.get(0).getChance(),1f)!=0)return false;
+            if(main!=cost||extra!=side||out.size()!=1||Float.compare(out.get(0).getChance(),1f)!=0)return false;
             var stack=out.get(0).getStack();
             return stack.getCount()==1&&ItemStack.isSameItemSameTags(stack,ForgeGuide.sample(product));
         }

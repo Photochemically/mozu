@@ -101,7 +101,7 @@ public final class ArmorBench {
 
     record Attempt(Quote quote,ItemStack output,String unavailable) {}
     private static Attempt unavailable(String why) {return new Attempt(null,ItemStack.EMPTY,why);}
-    private static Attempt plan(ItemStack left,Rule rule,int initial) {
+    static Attempt plan(ItemStack left,Rule rule,int initial) {
         var part=Exchange.stack(new Bundle(rule.material(),1));
         var levels=ArmorTags.read(left.getTag());
         if(levels==null || part.isEmpty())return unavailable("材料或装备数据异常");

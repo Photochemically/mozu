@@ -65,7 +65,7 @@ final class MasterProbe {
     private static boolean product(ItemStack s,String id,int n){
         return !s.isEmpty() && s.getCount()==n && ItemStack.isSameItemSameTags(s,ForgeGuide.sample(id));
     }
-    private static boolean verified(ServerPlayer p,MasterCraft m){
+    static boolean verified(ServerPlayer p,MasterCraft m){
         try{
             var r=p.server.getRecipeManager().byKey(ResourceLocation.parse(m.id)).orElse(null);
             if(r==null)return false;

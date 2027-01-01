@@ -21,7 +21,7 @@ final class FirstDesk {
     private static final String VISIT=FieldPath.BASE+"early_expedition";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("start").executes(c->show(c.getSource().getPlayerOrException(),"camp"));
-        root.then(ReturnDesk.commands(false));
+        root.then(ReturnDesk.commands(false)).then(SpendDesk.commands());
         for(String key:new String[]{"craft","kit","door"})
             root.then(literal(key).executes(c->show(c.getSource().getPlayerOrException(),key)));
         return root;

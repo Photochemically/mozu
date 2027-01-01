@@ -769,7 +769,13 @@ function inspect(config=cfg) {
       'rewardLink','expedition:library_cloth','expedition:sigil_unnaming_mixing','create:item_application/brass_casing_from_log']);
     contains('FirstBag',['ServerChunkCache','m_7131_','m_8055_','CampMeal','FieldWear','RepairWatch']);
     contains('FirstSteps$Bag',['born_in_chaos_v1:pieceofdarkmetal','dimdoors:stable_fabric','DepartureLights']);
-    contains('FirstDesk',['ReturnDesk']);
+    contains('FirstDesk',['ReturnDesk','SpendDesk']);
+    contains('ReturnDesk',['SpendDesk','SpendProbe','start spend']);
+    contains('SpendDesk',['start spend','ReturnDesk','SpendPlan','ArmorBench','HaulBag','service set details']);
+    contains('SpendProbe',['SpendPlan','WorkScan','RepairRoster','RepairShelf','MidProbe','MasterProbe','TradeDesk','ArmorBench','SupplyJob','dark_plate_compacting','minecraft:bucket']);
+    contains('SpendPlan',['MidReserve','HaulPlan','ReturnPlan','prepare']);
+    contains('SpendPlan$Ledger',['critical','allocated','RepairRoster$Plan','RepairRoster$Draw','CARE']);
+    contains('SpendPlan$Choice',['roomAfter','displaces','shortage','TRADE']);
     contains('HaulDesk',['ReturnDesk','trip sort brief']);
     contains('ReturnDesk',['start sort','trip sort brief','JourneyBook','clearHands','atHome','ReturnProbe','ReturnPlan']);
     contains('ReturnPlan$Stock',['HaulPlan','surplus','raw','SourceBill','treasure']);
