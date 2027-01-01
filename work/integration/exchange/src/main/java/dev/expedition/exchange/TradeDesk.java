@@ -161,8 +161,11 @@ final class TradeDesk {
                 "备齐 "+ready+" 种"+(ready>5?"，先列五种，点职业看全部。":"。")));
             plans=plans.subList(0,Math.min(plans.size(),ready==0?3:Math.min(5,ready)));
         }
+        var reserve=plans.stream().anyMatch(plan->plan.row.relates(MidGoods.FABRIC_ID) || plan.row.relates(MidGoods.THREAD))
+                ?MidReserve.read(player):MidReserve.NONE;
         for(var p:plans){
             var text=line(p,bag||hand||master);
+            text.append(reserve.note(player,p));
             if(!p.row.buying() && p.row.mark()==null)text.append(OrderBench.preview(player,p.row.result()));
             text.append(FactoryDesk.link(p.row));
             player.sendSystemMessage(text);
@@ -192,6 +195,8 @@ final class TradeDesk {
                 || player.level()!=villager.level() || !villager.isAlive()
                 || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=villager.getOffers()) return;
         int ready=0,sold=0,rows=0;
+        boolean reserveConflict=false;
+        var reserve=profession.equals("outfitter")?MidReserve.read(player):MidReserve.NONE;
         long best=0;
         String wheels="";
         int level=villager.getVillagerData().getLevel();
@@ -214,6 +219,13 @@ final class TradeDesk {
                     offer.getMaxUses(),offer.getUses());
             if(batches>0) {
                 ready++;
+                if(!reserve.equals(MidReserve.NONE)){
+                    for(var cost:List.of(a,b)){
+                        String key=CareerOrders.id(cost);
+                        if((MidGoods.FABRIC_ID.equals(key) || MidGoods.THREAD.equals(key)) &&
+                                reserve.left(key,count(player,cost),cost.getCount(),batches)<batches)reserveConflict=true;
+                    }
+                }
                 // Alternatives can consume the same inventory. Report just the best single buyback.
                 var out=offer.getResult();
                 if(CURRENCY.equals(CareerOrders.id(out)))best=Math.max(best,(long)batches*out.getCount());
@@ -222,7 +234,7 @@ final class TradeDesk {
         if(rows>0)player.displayClientMessage(Component.literal("工坊 · 按当前价备齐 "+ready+" 种"
             +(best>0?" · 单种交货最多换 "+best+" 颗绿宝石":"")
             +(sold==0?"":" · "+sold+" 种待补货"+station(villager))
-            +wheels+(limited?" · 部分折扣已到下限":"")),true);
+            +(reserveConflict?" · 注意留织物或纤维":"")+wheels+(limited?" · 部分折扣已到下限":"")),true);
     }
 
     private static String station(Villager villager) {

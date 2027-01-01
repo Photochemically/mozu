@@ -48,7 +48,10 @@ function expand(modules){
     schema:1,craft:base+'handwork',...(food?{works:base+'provision'}:{})};
   choices.guidePages=choices.guidePages.map(page=>{
     if(page.startsWith('挑选补给\n'))return '挑选补给\n\n/mozu rewards 查缺项。初次工业加工、从田里到工坊任选一条，领工坊起步补给。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。';
-    if(food && page.startsWith('成熟工坊\n'))return '成熟工坊\n\n需要成熟产线，再任选一项，顺序不限。\n机电合流 · 电子管和铁制或钢制机械零件。\n秘艺入门 · 裂隙珍珠和宝石切割台或回收台。\n远行前夜 · 黄铜机壳、坚韧布料，吃一份行粮。';
+    if(page.startsWith('成熟工坊\n'))return ['成熟工坊','/mozu path mid 比路线。',
+      '同格 4 个稳定织物，另带 1 个暗金属锭。再任选一项，顺序不限。',
+      '机电合流 · 电子管和铁或钢机械零件。','秘艺入门 · 裂隙珍珠和宝石切割台或回收台。',
+      ...(food?['远行前夜 · 黄铜机壳、坚韧布料，吃一份行粮。']:[])].join('\n');
     return page;
   });
 }

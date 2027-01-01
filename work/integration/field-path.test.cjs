@@ -167,6 +167,52 @@ test('the existing guide grant stays single and all revised pages fit the book',
   }
 });
 
+
+test('midgame guide follows the same optional routes as the recipe and reward catalog',()=>{
+  const page=b=>b.book.pages.map(plain).find(p=>p.startsWith('成熟工坊\n'))||'';
+  for(const b of [current,off('field_rations')]){
+    assert.match(page(b),/\/mozu path mid.*\n同格 4 个稳定织物，另带 1 个暗金属锭/);
+    assert.match(page(b),/机电合流[^\n]*\n秘艺入门/);
+    assert.equal(page(b).includes('远行前夜'),b.files.has(file('provision')));
+  }
+  for(const b of [off('field_path'),off('milestone_choices')])assert(!page(b).includes('/mozu path mid'));
+});
+
+test('all midgame targets follow the actual item predicates including consumption and one stack of four',()=>{
+  const hold=(...items)=>({trigger:'minecraft:inventory_changed',conditions:{items:items.map(i=>typeof i==='string'?{items:[i]}:i)}});
+  const goals={
+    mid_processing:{materials:hold({items:['dimdoors:stable_fabric'],count:{min:4}},'born_in_chaos_v1:dark_metal_ingot')},
+    assembly:{tube:hold('create:electron_tube'),component:hold({items:['immersiveengineering:component_iron','immersiveengineering:component_steel']})},
+    arcana:{pearl:hold('dimdoors:rift_pearl'),table:hold({items:['apotheosis:gem_cutting_table','apotheosis:salvaging_table']})},
+    provision:{cloth:hold('immersiveengineering:hemp_fabric'),casing:hold('create:brass_casing'),
+      ration:{trigger:'minecraft:consume_item',conditions:{item:{items:['mine','dive','ruin','path'].map(v=>'kubejs:expedition_ration_'+v)}}}}
+  };
+  for(const [id,expected] of Object.entries(goals)){
+    const a=entry(current,id);
+    assert.deepEqual(a.criteria,expected);
+    assert.deepEqual(a.requirements,Object.keys(expected).map(k=>[k]));
+    assert(java('MidPlan').includes([id,...Object.keys(expected)].map(x=>JSON.stringify(x)).join(',')));
+  }
+});
+
+test('midgame planning does not rewrite any shipped 0.79 recipe, trade, advancement or payout',()=>{
+  const {createHash}=require('node:crypto');
+  const original=require('../../outputs/联动试用版-v0.79.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
+  assert(original.length>100);
+  for(const row of original){
+    assert.equal(createHash('sha256').update(current.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+  }
+});
+test('midgame inspection is requested by the player and never loads chunks, opens storage or delivers items',()=>{
+  const all=['MidDesk','MidPlan','MidProbe','MidReserve'].map(java).join('\n');
+  assert.match(all,/getChunkNow\(cx,cz\)/);
+  assert.match(all,/if\(chunk==null\)continue/);
+  assert.match(all,/getRecipeManager\(\).byKey/);
+  assert.match(java('Exchange'),/then\(MidDesk.commands\(\)\)/);
+  assert.match(java('TradeDesk'),/MidReserve.read\(player\)/);
+  assert.doesNotMatch(all,/getChunk\(|getBlockEntity|getCapability|setItem\(|getPersistentData|\.award\(|\.give\(|SubscribeEvent|\.deliver\(|\.shrink\(|\.grow\(|RUN_COMMAND/);
+});
+
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');
   const menu=src.slice(src.indexOf('private static int menu('),src.indexOf('static MutableComponent profession('));

@@ -120,8 +120,9 @@ final class FieldPath {
             }
             player.sendSystemMessage(line);
         }
-        player.sendSystemMessage(Component.literal("物品可分次取得，吃饭和交易需亲自完成。")
-            .append(Exchange.action("全部工具","menu")));
+        var footer=Component.literal("物品可分次取得，吃饭和交易需亲自完成。");
+        if(MidDesk.available(player))footer.append(Exchange.action("中期路线","path mid"));
+        player.sendSystemMessage(footer.append(Exchange.action("全部工具","menu")));
         return 1;
     }
 }

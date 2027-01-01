@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="midgame-0800"></a>
+[0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)使用同版联动包与 `expedition-exchange-0.80.0.jar`，组件 2,357,350 字节，SHA-256 `da7dd35849b70de867b78df231302e422fa96c91babe4548e8661b108cf67f51`。不加运行时依赖。组件离线 test 需要 `MOZU_MODS_DIR` 或组件 libs 中按 `work/mod-audit/manifest.json` 锁定的 Create、Immersive Engineering、Dimensional Doors、Apotheosis 和 Born in Chaos 五份原件，指纹不符会失败。保留该清单与仓库原有 modules 相对位置。只做离线验证，未安装。
+
 <a id="field-path-0790"></a>
 [0.79.0 生活手记与成长分支](work/integration/EXCHANGE.md#field-path-0790)使用同版联动包与 `expedition-exchange-0.79.0.jar`。沿用机械动力、沉浸工程和原版进度，不加运行依赖。组件 2,300,835 字节，SHA-256 `acebf54fb87c33c7d94fb870ca52f52dd7f45774a75bd9e53f8ab0b7e3e57cc4`。只完成离线构建与校验，隔离实例仍使用下列 0.78.0 修正版。
 

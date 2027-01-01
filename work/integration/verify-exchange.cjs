@@ -710,7 +710,13 @@ function inspect(config=cfg) {
   contains('ServiceAnvil$Apoth',['getTotalExperienceForLevel']);
   contains('TradeDesk',['availableTrades','m_45373_','m_45371_']);
   contains('Maintenance',['service','material','targets']);
-  contains('Exchange',['FieldPath','path','menu','preferred']);
+  contains('Exchange',['FieldPath','path','menu','preferred','MidDesk']);
+  contains('FieldPath',['path mid']);
+  contains('MidDesk',['MidProbe','MidGoal','path mid','rewards works','rewards master']);
+  contains('TradeDesk',['MidReserve']);
+  contains('MidPlan',['together','joint','suggest','closest']);
+  contains('MidGoal',['consume_item','materials','Trail']);
+  contains('MidProbe',['RationRecipes','MidRecipe','Ingredient']);
   contains('FieldPath',['hearth','provision','survey','ServerAdvancementManager','m_136041_','HoverEvent','rewards craft','rewards works']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const routes=payload('expedition_exchange/routes');

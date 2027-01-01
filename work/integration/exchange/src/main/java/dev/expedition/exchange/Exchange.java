@@ -141,7 +141,7 @@ public final class Exchange {
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(literal("menu").executes(c->menu(c.getSource().getPlayerOrException())))
-            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException())))
+            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException())).then(MidDesk.commands()))
             .then(gear)
             .then(RationShelf.commands())
             .then(FindShelf.commands())
@@ -321,7 +321,8 @@ public final class Exchange {
 
     private static int home(ServerPlayer player) {
         var active=catalog();
-        var header=Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title).withStyle(ChatFormatting.GOLD);
+        var stage=Catalog.stage(key->done(player,key));
+        var header=Component.literal("远征 · "+stage.title).withStyle(ChatFormatting.GOLD);
         int ready=0,claimed=0,invalid=0;
         Catalog.Node next=null,choice=null;
         Trail.Route suggestion=null;
@@ -356,6 +357,8 @@ public final class Exchange {
         }
         var shortcuts=Component.empty();
         if(!paths.isEmpty())shortcuts.append(action("生活手记","path"));
+        if((stage==Catalog.Stage.EARLY || stage==Catalog.Stage.MID) && MidDesk.available(player))
+            shortcuts.append(action("中期路线","path mid"));
         if(DepotDesk.enabled())shortcuts.append(action("基地配送","depot"));
         if(loaded.departure().enabled())shortcuts.append(action("出发清单","trip"));
         shortcuts.append(action("全部工具","menu"));
