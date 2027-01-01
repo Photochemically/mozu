@@ -54,6 +54,7 @@ final class BrewDesk {
     }
     private static void menu(ServerPlayer p){
         var title=Component.literal("备药 · 选择用途").withStyle(ChatFormatting.GOLD).append(action("药圃和花汤","brew garden"));
+        if(loaded.care().enabled())title.append(CareDesk.link(false));
         if(StationSurvey.tasksEnabled())title.append(action("对准工坊桶查底料","depot plan build brew"));
         p.sendSystemMessage(title);
         for(var med:Medicine.values()){
@@ -166,6 +167,16 @@ final class BrewDesk {
         for(String id:List.of(WART,MC+"carrot",MC+"sugar_cane"))
             if(m.take().containsKey(id) && m.take().get(id)>=raw.getOrDefault(id,0))
                 detail.append("\n若需留种，另备一份").append(sample(id).getHoverName()).append("作种。");
+        int sugar=m.make().getOrDefault(MC+"sugar",0)+m.missing().getOrDefault(MC+"sugar",0);
+        if(sugar>0 && loaded.care().enabled() && CareProcessing.sugar(p)){
+            var reserve=CarePlan.Pack.of(loaded.care(),true,CareDesk.stock(p));
+            var option=CarePlan.substitute(sugar,reserve.honey().spare());
+            if(option.bottles()>0){
+                detail.append("\n另选 · 留够长途蜂蜜后，可用 "+option.bottles()+" 瓶制糖，替代 "+
+                    option.replaced()+" 份"+(m.make().containsKey(MC+"sugar")?"甘蔗":"糖")+"，余糖 "+option.extra()+"。");
+                detail.append("\n手作后再清点空瓶，不和上面的用料相加。");
+            }
+        }
         growing(p,detail,m.missing(),raw);
         msg.withStyle(style->style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,detail)));
         p.sendSystemMessage(msg);

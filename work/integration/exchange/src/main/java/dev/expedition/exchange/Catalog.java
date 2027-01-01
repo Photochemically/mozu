@@ -138,8 +138,8 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
     }
 
     // The JSON listener may omit a file after a syntax error. Distinguish that from a disabled module.
-    record Load(Catalog catalog, List<String> invalid, Maintenance service, Tempering tempering, ArmorSets sets, Weaves weaves, FieldKits field, boolean roster, boolean loadout, boolean fitting, boolean decisions, boolean receipts, boolean rations, boolean finds, Departure departure, FieldLogistics logistics, int refillSeconds, Bestiary bestiary, Discovery discovery, int haulPage, int goalPage, CrewRules coordination, int notePage, int outlookPage, DepotRules depot, StationRules stations, int taskMinutes, int batchLimit, int atlasPoints, int brewBatch) {
-        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY,Tempering.EMPTY,ArmorSets.EMPTY,Weaves.EMPTY,FieldKits.EMPTY,false,false,false,false,false,false,false,Departure.EMPTY,FieldLogistics.OFF,0,Bestiary.EMPTY,Discovery.EMPTY,0,0,CrewRules.OFF,0,0,DepotRules.OFF,StationRules.OFF,0,0,0,0); }
+    record Load(Catalog catalog, List<String> invalid, Maintenance service, Tempering tempering, ArmorSets sets, Weaves weaves, FieldKits field, boolean roster, boolean loadout, boolean fitting, boolean decisions, boolean receipts, boolean rations, boolean finds, Departure departure, FieldLogistics logistics, int refillSeconds, Bestiary bestiary, Discovery discovery, int haulPage, int goalPage, CrewRules coordination, int notePage, int outlookPage, DepotRules depot, StationRules stations, int taskMinutes, int batchLimit, int atlasPoints, int brewBatch, CarePlan.Rule care) {
+        Load(Catalog catalog, List<String> invalid) { this(catalog,invalid,Maintenance.EMPTY,Tempering.EMPTY,ArmorSets.EMPTY,Weaves.EMPTY,FieldKits.EMPTY,false,false,false,false,false,false,false,Departure.EMPTY,FieldLogistics.OFF,0,Bestiary.EMPTY,Discovery.EMPTY,0,0,CrewRules.OFF,0,0,DepotRules.OFF,StationRules.OFF,0,0,0,0,CarePlan.Rule.OFF); }
     }
     static Load load(java.util.function.Function<String,JsonElement> files, Predicate<String> present,
                      java.util.function.BiConsumer<String,RuntimeException> report) {
@@ -153,6 +153,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         FieldLogistics logistics=FieldLogistics.OFF;
         DepotRules depot=DepotRules.OFF;
         StationRules stations=StationRules.OFF;
+        CarePlan.Rule care=CarePlan.Rule.OFF;
         int taskMinutes=0,batchLimit=0,atlasPoints=0,brewBatch=0;
         int refillSeconds=0;
         Bestiary bestiary=Bestiary.EMPTY;
@@ -161,7 +162,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         CrewRules coordination=CrewRules.OFF;
         boolean roster=false,loadout=false,fitting=false,decisions=false,receipts=false,rations=false,finds=false;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook","depot","stations","tasks","batches","atlas","brewing")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook","depot","stations","tasks","batches","atlas","brewing","care")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
@@ -192,6 +193,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                 else if (name.equals("batches")) batchLimit=BatchPlan.read(data);
                 else if (name.equals("atlas")) atlasPoints=FieldAtlas.read(data);
                 else if (name.equals("brewing")) brewBatch=BrewPlan.read(data);
+                else if (name.equals("care")) care=CarePlan.read(data);
                 else if (name.equals("logistics")) logistics=FieldLogistics.read(data);
                 else if (name.equals("coordination")) coordination=CrewRules.read(data);
                 else if (name.equals("haul") || name.equals("goals") || name.equals("notes") || name.equals("outlook")) {
@@ -257,7 +259,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                 report.accept(name,invalid);
             }
         }
-        return new Load(current,List.copyOf(bad),service,tempering,sets,weaves,field,roster,loadout,fitting,decisions,receipts,rations,finds,departure,logistics,refillSeconds,bestiary,discovery,haulPage,goalPage,coordination,notePage,outlookPage,depot,stations,taskMinutes,batchLimit,atlasPoints,brewBatch);
+        return new Load(current,List.copyOf(bad),service,tempering,sets,weaves,field,roster,loadout,fitting,decisions,receipts,rations,finds,departure,logistics,refillSeconds,bestiary,discovery,haulPage,goalPage,coordination,notePage,outlookPage,depot,stations,taskMinutes,batchLimit,atlasPoints,brewBatch,care);
     }
 
     // Expand only the named OR groups. An old pack has no routes file, so its choices stay

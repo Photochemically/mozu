@@ -97,6 +97,7 @@ final class BrewPlan {
     // Only expand a missing item if its known workbench recipe was verified. Make cream before
     // allocating fuel so its blaze powder cannot pay for a second operation.
     enum Part {
+        BUCKET("bucket",1,3,"iron_ingot","iron_ingot","iron_ingot"),
         BOTTLES("glass_bottle",3,3,"glass","glass","glass"),
         CARROT("golden_carrot",1,3,"gold_nugget","gold_nugget","gold_nugget","gold_nugget","carrot",
             "gold_nugget","gold_nugget","gold_nugget","gold_nugget"),

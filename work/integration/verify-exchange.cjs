@@ -242,6 +242,14 @@ function inspect(config=cfg) {
   contains('DepotDesk',['TaskDesk']);
   contains('DepotTransfer',['TaskDesk']);
   contains('StationSurvey',['BrewPlan','BrewRoutes']);
+  contains('Exchange',['CareDesk']);
+  contains('CareDesk',['MobEffectInstance','CareProcessing','CarePlan','LivingEntityUseItemEvent$Start']);
+  contains('CareProcessing$Factory',['EmptyingRecipe','MixingRecipe','getFluidIngredients']);
+  contains('CareProcessing$Engineering',['FermenterRecipe','LineCost']);
+  contains('JourneyBook',['Honey','Milk','Care']);
+  contains('JourneyLog',['CarePlan']);
+  contains('Catalog',['CarePlan','care']);
+  if(config.modules.field_care)assert.deepEqual(payload('expedition_exchange/care'),{schema:1,care:[{honey:1,milk:1}]});
   contains('BrewDesk',['BrewPlan','BrewRoutes','BrewGarden','CustomPotionEffects','DepartureBag']);
   contains('BrewRoutes$Engineering',['MixerRecipe','BottlingMachineRecipe','MetalPressRecipe','LineCost']);
   contains('BrewRoutes$Create',['allowBrewingInMixer','PotionMixingRecipes','PotionFluidHandler']);

@@ -72,7 +72,8 @@ final class DepartureDesk {
             var key="trip "+selected.key();
             p.sendSystemMessage(Component.literal(title(selected)+(extended?" · 长途":" · 短途")).withStyle(ChatFormatting.GOLD)
                 .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip"))
-                .append(BrewDesk.trips()?BrewDesk.link(selected,extended):Component.empty()));
+                .append(BrewDesk.trips()?BrewDesk.link(selected,extended):Component.empty())
+                .append(Exchange.loaded.care().enabled()?CareDesk.link(extended):Component.empty()));
             if(TripCrew.enabled()){
                 String path=TripCrew.key(selected,extended);
                 p.sendSystemMessage(Component.empty().append(action("通用生产",path+" line"))

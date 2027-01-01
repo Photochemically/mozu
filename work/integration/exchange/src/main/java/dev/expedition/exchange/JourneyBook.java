@@ -10,7 +10,11 @@ import static dev.expedition.exchange.Catalog.require;
 /** The whole record is attached to the owner in the same save as their inventory.
  * No item NBT, location, team or authority to transfer items is persisted. */
 record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot start, Snapshot end,
-                   int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled) {
+                   int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled,int honeyUsed,int milkUsed) {
+    JourneyBook(UUID owner,UUID key,Mode mode,boolean extended,Snapshot start,Snapshot end,
+                int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled){
+        this(owner,key,mode,extended,start,end,mealsUsed,potionsUsed,powdersUsed,refilled,0,0);
+    }
     static final String LIVE="ExpeditionJourney1", LAST="ExpeditionReturn1";
     static final int LIMIT=41*64;
     static final int MAX_USE=1_000_000;
@@ -70,7 +74,7 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         require(refilled.size()<=20,"Too many refill types");
         refilled=Map.copyOf(refilled);
         refilled.forEach((id,n)->require(supply(id) && n>0 && n<=MAX_USE,"Bad refill"));
-        for(int n:new int[]{mealsUsed,potionsUsed,powdersUsed})require(n>=0 && n<=MAX_USE,"Invalid use");
+        for(int n:new int[]{mealsUsed,potionsUsed,powdersUsed,honeyUsed,milkUsed})require(n>=0 && n<=MAX_USE,"Invalid use");
     }
     private static boolean supply(String id){
         if(id.startsWith("minecraft:"))return DepartureLights.DRY.contains(id.substring(10)) || DepartureLights.WET.contains(id.substring(10));
@@ -83,7 +87,7 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
             require(n>0 && n<=LIMIT,"Invalid transfer");
             bag.merge(id,n,(a,b)->Math.min(MAX_USE,a+b));
         });
-        return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,bag);
+        return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,bag,honeyUsed,milkUsed);
     }
     static JourneyBook start(UUID owner,Mode mode,boolean extended,Snapshot snapshot){
         return new JourneyBook(owner,UUID.randomUUID(),mode,extended,snapshot,null,0,0,0,Map.of());
@@ -91,12 +95,17 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
     JourneyBook use(Use use){
         if(end!=null)return this;
         return new JourneyBook(owner,key,mode,extended,start,null,
-            count(mealsUsed,use==Use.MEAL),count(potionsUsed,use==Use.POTION),count(powdersUsed,use==Use.POWDER),refilled);
+            count(mealsUsed,use==Use.MEAL),count(potionsUsed,use==Use.POTION),count(powdersUsed,use==Use.POWDER),refilled,honeyUsed,milkUsed);
+    }
+    JourneyBook drink(CarePlan.Drink kind){
+        if(end!=null || kind==null)return this;
+        return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,refilled,
+            count(honeyUsed,kind==CarePlan.Drink.HONEY_BOTTLE),count(milkUsed,kind==CarePlan.Drink.MILK_BUCKET));
     }
     private static int count(int n,boolean add){return add?Math.min(MAX_USE,n+1):n;}
     JourneyBook finish(Snapshot after){
         if(end!=null)return this;
-        return new JourneyBook(owner,key,mode,extended,start,Objects.requireNonNull(after),mealsUsed,potionsUsed,powdersUsed,refilled);
+        return new JourneyBook(owner,key,mode,extended,start,Objects.requireNonNull(after),mealsUsed,potionsUsed,powdersUsed,refilled,honeyUsed,milkUsed);
     }
     List<Change> changes(){
         if(end==null)return List.of();
@@ -127,6 +136,12 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         n.putInt("MealsUsed",mealsUsed);
         n.putInt("PotionsUsed",potionsUsed);
         n.putInt("PowdersUsed",powdersUsed);
+        if(honeyUsed+milkUsed>0){
+            var care=new CompoundTag();
+            care.putInt("Honey",honeyUsed);
+            care.putInt("Milk",milkUsed);
+            n.put("Care",care);
+        }
         return n;
     }
     private static int num(CompoundTag n,String k){
@@ -138,7 +153,14 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         return n.getLong(k);
     }
     static JourneyBook read(CompoundTag n,UUID owner,boolean closed){
-        require(n.size()==(closed?10:9) && n.contains("Refilled",Tag.TAG_COMPOUND) && n.hasUUID("Owner") && owner.equals(n.getUUID("Owner")) && n.hasUUID("Key")
+        int honey=0,milk=0;
+        if(n.contains("Care")){
+            var care=n.getCompound("Care");
+            require(care.size()==2,"Invalid drink data");
+            honey=num(care,"Honey");
+            milk=num(care,"Milk");
+        }
+        require(n.size()==(closed?10:9)+(n.contains("Care")?1:0) && n.contains("Refilled",Tag.TAG_COMPOUND) && n.hasUUID("Owner") && owner.equals(n.getUUID("Owner")) && n.hasUUID("Key")
             && n.contains("Start",Tag.TAG_COMPOUND) && n.contains("End",Tag.TAG_COMPOUND)==closed
             && n.contains("Long",Tag.TAG_BYTE) && (n.getByte("Long")==0 || n.getByte("Long")==1),"Wrong journey");
         var stock=n.getCompound("Refilled");
@@ -147,7 +169,7 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         for(String id:stock.getAllKeys())fills.put(id,num(stock,id));
         var mode=Arrays.stream(Mode.values()).filter(m->m.key().equals(n.getString("Mode"))).findFirst().orElseThrow();
         return new JourneyBook(owner,n.getUUID("Key"),mode,n.getBoolean("Long"),Snapshot.read(n.getCompound("Start")),
-            closed?Snapshot.read(n.getCompound("End")):null,num(n,"MealsUsed"),num(n,"PotionsUsed"),num(n,"PowdersUsed"),fills);
+            closed?Snapshot.read(n.getCompound("End")):null,num(n,"MealsUsed"),num(n,"PotionsUsed"),num(n,"PowdersUsed"),fills,honey,milk);
     }
     static JourneyBook get(CompoundTag root,UUID owner,boolean closed){
         require(root!=null,"Invalid persisted data");

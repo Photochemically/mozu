@@ -19,7 +19,10 @@ final class StationSurvey {
     // Some valid production inputs (sticks, planks, kelp, etc.) deliberately have no outbound filter.
     // Having a recipe use an item must never add that item to the dispatch allowlist.
     static RefillPlan.Cell material(ServerPlayer p,ItemStack s,DepotTransfer.Goods index){
-        if(s.isEmpty() || s.getTag()!=null || s.hasCraftingRemainingItem())return null;
+        if(s.isEmpty() || s.getTag()!=null)return null;
+        // Explicit sealed drinks may be held as finished goods, never as an advance on their empties.
+        if(s.hasCraftingRemainingItem() && !(loaded.care().enabled() &&
+                (s.is(net.minecraft.world.item.Items.HONEY_BOTTLE) || s.is(net.minecraft.world.item.Items.MILK_BUCKET))))return null;
         var cell=index.plain(s,SilentParts.key(s));
         if(cell.kind()!=RefillPlan.Kind.GOODS)return null;
         var food=FieldRation.of(cell.id());
@@ -99,6 +102,7 @@ final class StationSurvey {
     static boolean tasksEnabled(){return enabled() && loaded.taskMinutes()>0;}
     static boolean available(DepotTask task){
         if(!tasksEnabled())return false;
+        if(task.purpose()==DepotTask.Purpose.CARE)return loaded.care().enabled();
         if(task.purpose()==DepotTask.Purpose.BREW)return BrewDesk.enabled();
         if(task.purpose().atlas())return AtlasDesk.enabled();
         if(task.purpose().order())return FarmOrders.enabled(loaded.catalog());
@@ -109,7 +113,7 @@ final class StationSurvey {
     private static java.util.function.BiConsumer<DepotTask,StationPlan> evaluator(ServerPlayer p,List<DepotTask> tasks){
         var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
         var bench=new Workshop(p);
-        var brewing=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.BREW)
+        var brewing=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.BREW || t.purpose()==DepotTask.Purpose.CARE)
             ?BrewRoutes.parts(p.level()):Set.<BrewPlan.Part>of();
         var manual=tasks.stream().anyMatch(t->t.purpose().atlas())
             ?AtlasCraft.routes(p.level()):Set.<AtlasCraft.Manual>of();
@@ -124,6 +128,7 @@ final class StationSurvey {
             var job=task.purpose().job;
             if(task.purpose().order())task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
             else if(job==Job.FARM)plan.farm(herds,c->valid(p,c));
+            else if(task.purpose()==DepotTask.Purpose.CARE)CarePlan.kit(plan,loaded.care(),brewing);
             else if(task.purpose()==DepotTask.Purpose.BREW)BrewPlan.starter(plan,brewing);
             else if(task.purpose().atlas())AtlasCraft.plan(plan,task.purpose(),manual,bench);
             else if(job==Job.SHOP){

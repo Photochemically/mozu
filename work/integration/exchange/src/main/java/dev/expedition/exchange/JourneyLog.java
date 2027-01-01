@@ -81,6 +81,17 @@ public final class JourneyLog {
     }
     private static void consumed(ServerPlayer p,ItemStack before,ItemStack after){
         if(before.isEmpty() || !RepairWatch.safe(before))return;
+        if(Exchange.loaded.care().enabled() && (before.is(net.minecraft.world.item.Items.HONEY_BOTTLE)
+                || before.is(net.minecraft.world.item.Items.MILK_BUCKET))){
+            if(!eligible(p) || after.isEmpty() || !RepairWatch.safe(after) || before.getCount()>before.getMaxStackSize())return;
+            var kind=CarePlan.spent(SilentParts.key(before),before.getCount(),SilentParts.key(after),after.getCount(),
+                ItemStack.isSameItemSameTags(before,after));
+            if(kind==null)return;
+            var root=Exchange.ledger(p);
+            var trip=get(root,p.getUUID(),false);
+            if(trip!=null)root.put(LIVE,trip.drink(kind).write());
+            return;
+        }
         var r=FieldRation.of(SilentParts.key(before));
         if(r!=null){
             if(!Exchange.loaded.rations() || !CampMeal.matches(r,before.copy(),p))return;

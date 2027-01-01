@@ -57,6 +57,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(FieldSurvey.class);
         MinecraftForge.EVENT_BUS.register(TripCrew.class);
         MinecraftForge.EVENT_BUS.register(JourneyLog.class);
+        MinecraftForge.EVENT_BUS.register(CareDesk.class);
         MinecraftForge.EVENT_BUS.register(SupplyRefill.class);
         MinecraftForge.EVENT_BUS.register(DepotTransfer.class);
         MinecraftForge.EVENT_BUS.register(CampMeal.class);
@@ -150,6 +151,7 @@ public final class Exchange {
             .then(PlantDesk.commands())
             .then(AtlasDesk.commands())
             .then(BrewDesk.commands())
+            .then(CareDesk.commands())
             .then(DepotDesk.commands())
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(RepairDesk.commands())
@@ -335,6 +337,7 @@ public final class Exchange {
         if(loaded.loadout())links.append(action("换装对照","gear swap"));
         if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
+        if(loaded.care().enabled())links.append(action("解毒备品","care"));
         if(BrewDesk.enabled())links.append(action("备药","brew"));
         if(AtlasDesk.enabled())links.append(action("测绘手记","atlas"));
         if(DepotDesk.enabled())links.append(action("基地配送","depot"));

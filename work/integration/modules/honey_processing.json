@@ -1,0 +1,103 @@
+{
+  "id": "honey_processing",
+  "title": "蜂蜜调配与奶香蛋糕",
+  "requires": [
+    "create"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "care_eyes": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:spider_eye"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:spider_eye"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:spider_eye"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:brown_mushroom"
+        },
+        {
+          "fluidTag": "forge:honey",
+          "amount": 250
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:fermented_spider_eye",
+          "count": 3
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    },
+    "care_cake": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "create:dough"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:egg"
+        },
+        {
+          "fluidTag": "forge:milk",
+          "amount": 1000
+        },
+        {
+          "fluidTag": "forge:honey",
+          "amount": 250
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:cake",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:brown_mushroom": [
+      "三朵棕色蘑菇、三枚蜘蛛眼和 250 mB 蜂蜜，在工作盆加热搅拌出三枚发酵蛛眼。",
+      "只做一份时，拿一朵蘑菇、一枚蜘蛛眼和一份糖手作即可。蘑菇也能留给花汤。"
+    ],
+    "create:dough": [
+      "一个面团、一枚鸡蛋、1,000 mB 牛奶和 250 mB 蜂蜜加热搅拌成一个蛋糕。先把准备带走的牛奶和蜂蜜装好。",
+      "工作盆直接取用两种液体，成品不会另送空桶或玻璃瓶。"
+    ],
+    "minecraft:sugar": [
+      "一瓶蜂蜜能制三份糖，工作台退回一个空瓶。可以替代甘蔗，先给远征留足解毒用的蜂蜜。"
+    ]
+  }
+}

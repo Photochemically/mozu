@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.74.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.75.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[蜂蜜、牛奶与远征解毒备品](work/integration/EXCHANGE.md#care-0750)从 `/mozu care`、备药和行程页进入。CareDesk 查询效果副本、本人随身物品和就近蜂场。CarePlan 负责预留与工坊容器分料。CareProcessing 以当前世界配方比较余料用途。JourneyBook 可选记录本人实际饮用次数，不替玩家解除效果或发放物资。honey_processing 独立提供两条加热搅拌配方。
 
 [药圃、酿造与远征备药](work/integration/EXCHANGE.md#brew-0740)从 `/mozu brew`、出发与归来页进入。BrewPlan 分开计算随身成品、酿造台半成品和工业整批用量，BrewRoutes 逐步核对 Forge、机械动力与沉浸工程的运行时配方，BrewGarden 读取种植产物与花汤效果。酿造底料沿用同一工坊木桶的备料与封包预测。独立的 herbal_workshop 提供五条机械动力加工配方。没有新增物品、存档字段或周期扫描。
 

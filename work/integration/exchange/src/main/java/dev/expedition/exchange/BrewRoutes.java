@@ -38,13 +38,14 @@ final class BrewRoutes {
             if(cells.size()!=inputs.size() || !BenchPlan.price(cells,inputs,ItemStack::getCount,Ingredient::test).ready())return false;
         }else{
             if(((ShapedRecipe)recipe).getWidth()!=part.width)return false;
+            boolean vessel=part==Part.BOTTLES || part==Part.BUCKET;
             int index=0;
             for(int i=0;i<cells.size();i++){
-                if(part==Part.BOTTLES && i!=0 && i!=2 && i!=4){
+                if(vessel && i!=0 && i!=2 && i!=4){
                     if(!cells.get(i).isEmpty())return false;
                 }else if(index>=inputs.size() || !cells.get(i).test(inputs.get(index++)))return false;
             }
-            if(index!=inputs.size() || cells.size()!=(part==Part.BOTTLES?6:9))return false;
+            if(index!=inputs.size() || cells.size()!=(vessel?6:9))return false;
         }
         return one(recipe.getResultItem(level.registryAccess()),sample(part.product),part.yield);
     }

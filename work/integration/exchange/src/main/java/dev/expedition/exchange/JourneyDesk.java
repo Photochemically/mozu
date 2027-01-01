@@ -135,6 +135,11 @@ final class JourneyDesk {
             p.sendSystemMessage(Component.literal("出发 "+stock(before.carried())+"\n"+(closed?"回程 ":"当前 ")+stock(after.carried())));
             p.sendSystemMessage(Component.literal("本路线用掉行粮 "+j.mealsUsed()+"、药水 "+j.potionsUsed()+"、粉 "+j.powdersUsed()
                 +" · 各类灯具使用统计 "+(j.lightDelta()<0?"已重置":j.lightDelta()+" 次")));
+            if(loaded.care().enabled()){
+                var care=Component.literal("蜂蜜瓶与奶桶");
+                if(j.honeyUsed()+j.milkUsed()>0)care.append(" · 已记录饮用 "+j.honeyUsed()+" 瓶蜜、"+j.milkUsed()+" 桶奶");
+                p.sendSystemMessage(care.append(CareDesk.link(j.extended())));
+            }
             if(!j.refilled().isEmpty())p.sendSystemMessage(Component.literal("途中自动补入 "
                 +j.refilled().values().stream().mapToInt(Integer::intValue).sum()+" 件，已从下方净变化中扣除。"));
             if(j.mode()==Mode.DIVE)p.sendSystemMessage(Component.literal("穿戴储气 "+air(before)+" → "+air(after)+" · 换罐也会改变读数"));

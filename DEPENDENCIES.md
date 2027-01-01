@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.75.0 蜂蜜、牛奶与远征解毒备品](work/integration/EXCHANGE.md#care-0750)使用同版联动包与 `expedition-exchange-0.75.0.jar`。沿用 Forge 47.4.10、机械动力 6.0.8 和沉浸工程 10.2.0-183，无新增依赖。`honey_processing` 单独控制两条加热搅拌配方。`field_care` 控制提示、盘点和行程计次，工坊清单与饮用记录分别依赖原有任务、行程开关。已有饮用计次的行程回退旧版时请使用升级前副本。
+
 [0.74.0 药圃、酿造与远征备药](work/integration/EXCHANGE.md#brew-0740)联动包配 `expedition-exchange-0.74.0.jar`。沿用 Forge 47.4.10、机械动力 6.0.8、沉浸工程 10.2.0-183。无新增依赖。`field_brewing` 控制备药、药圃与联动入口，工坊底料需同时开启任务清单。`herbal_workshop` 独立提供五条机械动力配方。药水沿用各自模组的原生配方与流体。
 
 [0.73.0 测绘手记与抄写](work/integration/EXCHANGE.md#atlas-0730)使用同版联动包与 `expedition-exchange-0.73.0.jar`。`field_atlas` 沿用沉浸工程 10.2.0-183 的测绘工具数据，atlas.json 的 points 限 1 至 8，默认 8。远征纪要需启用行程记录，见闻统计和单项或合并备料跟随对应模块。`chart_press` 独立提供四条加工配方，使用机械动力 6.0.8 和寂静装备 3.6.7。无新增依赖。关闭手记不会回收技能或已写入的书页。

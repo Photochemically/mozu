@@ -1,0 +1,39 @@
+{
+  "id": "field_care",
+  "title": "牧场、蜂场与远征解毒备品",
+  "requires": [
+    "expedition_exchange",
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/care.json": {
+      "schema": 1,
+      "care": [
+        {
+          "honey": 1,
+          "milk": 1
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:milk_bucket": [
+      "输入 /mozu care 查看随身备品和牛奶可能消除的效果。解除中毒可先考虑蜂蜜，免得失去水下呼吸或夜视。",
+      "部分模组效果不能用牛奶解除，实际结果以饮用后为准。饮用后收回空桶，再去成年牛身边挤奶。"
+    ],
+    "minecraft:bucket": [
+      "用三块铁锭合成一个桶。对成年牛使用空桶可获得奶桶。倒出牛奶前，先给远征留一桶。",
+      "输入 /mozu care works 查看剩余牛奶和蜂蜜能支持哪些加工。"
+    ],
+    "minecraft:bee_nest": [
+      "对准蜂巢或蜂箱，输入 /mozu care farm 查看蜜量和烟雾。蜜量满五级后用玻璃瓶收蜜，或用剪刀取蜜脾。",
+      "堆叠蜂蜜瓶饮用后，背包过满可能让空瓶掉在地上。"
+    ],
+    "minecraft:honey_block": [
+      "一块蜂蜜块和四个空瓶可以分装四瓶蜂蜜。机械动力还可加热搅拌蜂蜜块，每块得到 1,000 mB 蜂蜜。",
+      "装瓶、裹苹果、厨房加工和发酵共用蜂蜜。各个方案的产量不能相加。"
+    ]
+  }
+}
