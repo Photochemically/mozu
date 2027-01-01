@@ -13,6 +13,7 @@ function assemble(config = defaults) {
     if (mod.id !== id) throw Error(`Module name mismatch: ${id}`);
     require('./base-workshop.cjs').expand(mod);
     require('./stead-workshop.cjs').expand(mod);
+    if(id==='field_start' && !(config.modules.field_path && config.modules.progression))delete mod.resources;
     if(id==='field_rations')require('./field-rations.cjs').expand(mod);
     if(id==='field_finds')require('./field-finds.cjs').expand(mod);
     if(id==='field_outlook' && !(config.modules.field_departure && config.modules.field_goals &&
@@ -221,6 +222,8 @@ function assemble(config = defaults) {
       if(config.modules.field_bestiary)intro.push('/mozu notes 异闻录');
       guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')?intro.join('\n'):page);
     }
+    if(config.modules.field_start && config.modules.field_path && config.modules.progression)
+      require('./field-path.cjs').opening(guideModule);
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};
     const guideVersion = config.guideVersion || config.version;
@@ -230,7 +233,7 @@ function assemble(config = defaults) {
       `const expeditionGuideData = ${JSON.stringify(book,null,2)};\n`+
       "ServerEvents.recipes(event => {\n  event.shapeless(Item.of('minecraft:written_book', expeditionGuideData), ['minecraft:book', 'minecraft:copper_ingot']).id('expedition:field_guide');\n});\n"+
       `PlayerEvents.loggedIn(event => {\n  if (!event.player.persistentData.${flag}) {\n    event.player.give(Item.of('minecraft:written_book', expeditionGuideData));\n    event.player.persistentData.${flag} = true;\n  }\n});\n`,
-      modules.filter(m => m.guide || m.guidePages?.length).map(m=>m.id));
+      modules.filter(m => m.guide || m.guidePages?.length || (m.id==='field_start' && m.resources)).map(m=>m.id));
   }
   return {files,modules,items,recipes,materials,book,jeiInfo};
 }

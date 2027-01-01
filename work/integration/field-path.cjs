@@ -77,6 +77,18 @@ function expand(modules){
     return page;
   });
 }
+// Keep page identities, one-based navigation and the original one-time grant.
+function opening(book){
+  const pages=new Map([
+    ['上手建议','上手建议\n\n/mozu start 看手边能做的事。先找树，四块木板做工作台。没煤时可用木板作燃料，把原木烧成木炭。\n\n记下落脚点，封好缺口。先照亮住处，再留一些火把给路上。'],
+    ['探索注意','探索注意\n\n/mozu start door 查随身照明、旅粮、垫脚方块和空位。备好退路，先找出口。不要在口袋里试睡。\n\n首次探索按实际落地登记。奖励门和掉进边狱都不计入。'],
+    ['补给来源','补给来源\n\n村庄、神殿和失落城市的建筑里可能有补给。\n\n/mozu start kit 看眼下能用的材料。首次探索带回的九份暗金属碎片可在工作台摆满九格，合成一堆再送进高炉。']
+  ]);
+  book.guidePages=book.guidePages.map(page=>{
+    if(page.startsWith('初次进入\n'))return page.replace('带光源，记好基地坐标。','/mozu start 从空手到进门');
+    return pages.get(page.split('\n',1)[0])??page;
+  });
+}
 function audit(built,{modules},knownItems){
   const active=!!(modules.field_path && modules.progression);
   const food=!!modules.field_rations;
@@ -125,4 +137,4 @@ function audit(built,{modules},knownItems){
     assert.deepEqual(requirements('works'),[[base+'mid_processing'],[base+'assembly']]);
   }
 }
-module.exports={expand,audit};
+module.exports={expand,audit,opening};

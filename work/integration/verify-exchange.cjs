@@ -761,6 +761,16 @@ function inspect(config=cfg) {
   const nodes=payload('expedition_exchange/choices').nodes;
   const routes=payload('expedition_exchange/routes');
   assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});
+  if(config.modules.field_start && config.modules.progression && config.modules.field_path){
+    assert.deepEqual(payload('expedition_exchange/first_steps'),{schema:1,firstSteps:[{lights:8,meals:3,blocks:16,slots:2}]});
+    contains('Catalog',['first_steps','FirstSteps$Rule']);
+    contains('Exchange',['FirstDesk','start kit','start door','start craft']);
+    contains('FirstDesk',['FirstBag','FirstSteps','expedition_bridge','dimdoors:dungeon_pockets','early_expedition',
+      'rewardLink','expedition:library_cloth','expedition:sigil_unnaming_mixing','create:item_application/brass_casing_from_log']);
+    contains('FirstBag',['ServerChunkCache','m_7131_','m_8055_','CampMeal','FieldWear','RepairWatch']);
+    contains('FirstSteps$Bag',['born_in_chaos_v1:pieceofdarkmetal','dimdoors:stable_fabric','DepartureLights']);
+    contains('FirstSteps$Rule',['firstSteps','lights','meals','blocks','slots']);
+  }
   const householdLinks=config.modules.field_path && config.modules.progression?payload('expedition_exchange/field_path'):null;
   if(householdLinks){
     contains('Catalog',['field_path','handwork','provision','early_crafting','mid_processing']);

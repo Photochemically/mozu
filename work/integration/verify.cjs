@@ -786,6 +786,20 @@ test('高阶工序沿用现有指南页，按个人行程开关显示重查命�
   assert(page.includes('下一步'));
   assert.equal(page.includes('/mozu trip next'),!!(m.field_departure && m.field_journey));
 });
+test('落脚与首次进门复用手记，四项行装建议可独立停用',()=>{
+  const m=config.modules,enabled=!!(m.field_start&&m.field_path&&m.progression);
+  const file=built.files.get('kubejs/data/expedition/expedition_exchange/first_steps.json');
+  assert.equal(!!file,enabled);
+  if(enabled){
+    assert.deepEqual(JSON.parse(file.content),{schema:1,firstSteps:[{lights:8,meals:3,blocks:16,slots:2}]});
+    assert.deepEqual(file.modules,['field_start']);
+  }
+  if(m.field_guide){
+    const pages=built.book.pages.map(require('./guide.cjs').plain);
+    for(const cmd of ['/mozu start','/mozu start kit','/mozu start door'])
+      assert.equal(pages.some(page=>page.includes(cmd)),enabled,cmd);
+  }
+});
 test('取件后核对只在可记目标的版本出现，保留原有领取和进度数据',()=>{
   const m=config.modules;
   if(!m.field_guide)return;

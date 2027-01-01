@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.85.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.86.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.86.0 从空手到首次进门](work/integration/EXCHANGE.md#first-steps-0860)沿用个人手记、既有奖励和实际背包。FirstSteps 只做判断，FirstBag 按请求检查背包、副手和近处已加载工位，FirstDesk 接入首页、奖励和进门准备。首次探索仍由桥接在落地时登记。field_start 的建议值不参与传送、掉落或领取消耗，不新增玩家存档字段。没有启用正式地牢池或自然入口。
 
 [0.85.0 生存引导与个人补给](work/integration/EXCHANGE.md#survival-0850)将首页压缩成当前阶段与一项建议。Growth 读取进度并排序，Claims 仍独占领取判定和发放。RewardInbox 只在服务器内存里按玩家合并通知，手记、工坊和结算回执共用领奖状态。打包开关 quiet_progress 控制八项成长成就的公共播报。补给、配方和存档格式不变。
 

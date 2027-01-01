@@ -198,7 +198,7 @@ test('all midgame targets follow the actual item predicates including consumptio
 
 test('midgame planning does not rewrite any shipped 0.79 recipe, trade, advancement or payout',()=>{
   const {createHash}=require('node:crypto');
-  const current=off('quiet_progress');
+  const current=off('quiet_progress','field_start');
   const original=require('../../outputs/联动试用版-v0.79.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
   assert(original.length>100);
   for(const row of original){
@@ -240,7 +240,7 @@ test('guide exposes only enabled supply channels and keeps the master choice opt
 });
 test('workshop advice preserves all shipped 0.82 recipes, trades, goals and payouts',()=>{
   const {createHash}=require('node:crypto');
-  const current=off('quiet_progress');
+  const current=off('quiet_progress','field_start');
   const prior=require('../../outputs/联动试用版-v0.82.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
   const paths=[...current.files.keys()].filter(k=>k.startsWith('kubejs/data/'));
   assert.equal(paths.length,prior.length);
@@ -344,7 +344,7 @@ test('follow-up guidance fits the same book page with disabled components',()=>{
 });
 test('only the eight older public announcements change across the last survival build',()=>{
   const previous=require('../../outputs/联动试用版-v0.84.0/文件清单.json');
-  const broadcast=assemble({...config,version:'0.84.0',modules:{...config.modules,quiet_progress:false}});
+  const broadcast=assemble({...config,version:'0.84.0',modules:{...config.modules,quiet_progress:false,field_start:false}});
   assert.equal(broadcast.files.size,previous.files.length);
   for(const {path:f,sha256} of previous.files)
     assert.equal(require('node:crypto').createHash('sha256').update(broadcast.files.get(f).content).digest('hex'),sha256,f);

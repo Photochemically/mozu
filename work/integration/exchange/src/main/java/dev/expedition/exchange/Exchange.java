@@ -151,6 +151,7 @@ public final class Exchange {
             .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException()))
                 .then(literal("all").executes(c->FieldPath.show(c.getSource().getPlayerOrException(),true)))
                 .then(MidDesk.commands()).then(MasterDesk.commands()))
+            .then(FirstDesk.commands())
             .then(gear)
             .then(RationShelf.commands())
             .then(FindShelf.commands())
@@ -377,12 +378,17 @@ public final class Exchange {
         return Component.empty().append(button(n,"gear",true)).append(" ").append(button(n,"materials",true));
     }
     private static String routeCommand(ServerPlayer p,Catalog.Node node){
+        if(FirstDesk.enabled(p)){
+            if(node.id().equals("field"))return "start door";
+            if(node.id().equals("craft")&&node.requirements().stream().anyMatch(g->g.contains(FieldPath.BASE+"handwork")))return "start craft";
+        }
         return Growth.continuation(node.id(),MidDesk.available(p),MasterDesk.available(p),loaded.departure().enabled());
     }
     private static MutableComponent routeLink(String command){
         return action(switch(command){
             case "path mid","path master" -> "比路线";
-            case "trip" -> "备行装";
+            case "trip","start door" -> "备行装";
+            case "start craft" -> "看做法";
             default -> "条件";
         },command);
     }
@@ -401,7 +407,7 @@ public final class Exchange {
                 case CLAIMED -> claimed++;
                 case INVALID -> invalid++;
                 case LOCKED -> {
-                    if(work==null && choice==null)next=Growth.consider(next,stage,n,Trail.routes(player,n));
+                    if(work==null && choice==null && !FirstDesk.defer(player,n))next=Growth.consider(next,stage,n,Trail.routes(player,n));
                 }
                 default -> { }
             }
@@ -415,10 +421,14 @@ public final class Exchange {
         player.sendSystemMessage(header);
         var paths=choice==null && work==null && stage==Catalog.Stage.START?FieldPath.read(player):java.util.List.<Trail.Route>of();
         var task=Growth.task(stage,paths,next);
+        var opening=choice==null && work==null?FirstDesk.home(player,stage,next,task):null;
         if(choice!=null) {
-            player.sendSystemMessage(Component.literal(choice.title()+" · 二选一，回车确认 ").append(choices(choice)));
+            player.sendSystemMessage(Component.literal(choice.title()+" · 二选一，回车确认 ").append(choices(choice))
+                .append(FirstDesk.useful(player,choice)?action("怎么用","start kit"):Component.empty()));
         } else if(work!=null) {
             player.sendSystemMessage(work);
+        } else if(opening!=null) {
+            player.sendSystemMessage(opening);
         } else if(task!=null) {
             player.sendSystemMessage(Component.literal("可先试试  ").append(FieldPath.describe(player,task))
                     .append(action("看做法","path")));
@@ -450,6 +460,7 @@ public final class Exchange {
         player.sendSystemMessage(title);
         var links=Component.empty();
         if(FieldPath.available(player))links.append(action("生活手记","path"));
+        if(FirstDesk.enabled(player))links.append(action("落脚与进门","start"));
         if(MidDesk.available(player))links.append(action("中期路线","path mid"));
         if(MasterDesk.available(player))links.append(action("高阶研习","path master"));
         var personal=ledger(player);
@@ -507,6 +518,11 @@ public final class Exchange {
         if (stack.isEmpty()) return Component.literal("[缺少物品]").withStyle(ChatFormatting.RED);
         var text=Component.literal(option.equals("gear")?"[装备 ":"[材料 ").append(stack.getHoverName())
             .append(" ×"+stack.getCount()+"]");
+        if(loaded.firstSteps().enabled() && (node.id().equals("craft")||node.id().equals("field"))){
+            var use=FirstSteps.use(node.reward(option).item());
+            if(!use.isEmpty())text.withStyle(s->s.withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,Component.literal(use))));
+        }
         if (!ready) return text.withStyle(ChatFormatting.GRAY);
         return text.withStyle(s->s.withColor(ChatFormatting.AQUA).withClickEvent(
             new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,PATH+node.id()+" "+option+" confirm")));
@@ -526,6 +542,7 @@ public final class Exchange {
             default -> Growth.remaining(groups);
         }).withStyle(ChatFormatting.GOLD);
         if(state==Claims.Status.READY)seen(player,id);
+        if(FirstDesk.useful(player,node))header.append(action("怎么用","start kit"));
         if(!all)header.append(action("全部路线","rewards "+id+" all"));
         player.sendSystemMessage(header.append(action("全部奖励","rewards")));
         if(state==Claims.Status.READY)player.sendSystemMessage(choices(node));
@@ -663,6 +680,7 @@ public final class Exchange {
                 .append(" ×"+payout.getCount()).withStyle(ChatFormatting.GREEN);
         if(milestone){
             seen(player,node.id());
+            if(FirstDesk.useful(player,node))receipt.append(action("怎么用","start kit"));
             var remaining=catalog().nodes().stream().filter(n->status(player,n)==Claims.Status.READY).toList();
             if(!remaining.isEmpty()){
                 remaining.forEach(n->seen(player,n.id()));

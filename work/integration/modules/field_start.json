@@ -1,0 +1,14 @@
+{
+  "id": "field_start",
+  "title": "落脚与首次探索",
+  "requires": ["expedition_exchange"],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/first_steps.json": {
+      "schema": 1,
+      "firstSteps": [
+        {"lights": 8, "meals": 3, "blocks": 16, "slots": 2}
+      ]
+    }
+  }
+}

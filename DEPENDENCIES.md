@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="first-steps-0860"></a>
+[0.86.0 从空手到首次进门](work/integration/EXCHANGE.md#first-steps-0860)配套同版联动包和 `expedition-exchange-0.86.0.jar`，组件 2,559,856 字节，SHA-256 `5c2617160a1513145db5f0611bc6b6748d8acec024ba38aabc05df61a0ffedee`。沿用原有 1.20.1 Forge 构建环境。新增离线对照读取已锁定的原版、机械动力、沉浸工程和 Born in Chaos 原件及桥接源码，未增加模组。构建开关 `field_start` 默认开启，旧指南首发标记不变。只生成本地构建，隔离实例未变动。
+
 <a id="survival-0850"></a>
 [0.85.0 生存引导与个人补给](work/integration/EXCHANGE.md#survival-0850)配套同版联动包和 `expedition-exchange-0.85.0.jar`，组件 2,533,474 字节，SHA-256 `2c1fb792b462ddc9d8951b60f1fd0ee0371b45f14a686f9d63cd65d51c12699d`。沿用 0.84.0 的原件与构建环境，无新模组或运行时依赖。打包开关 `quiet_progress` 默认开启，历史版本复现使用当时的开关集合。本轮只生成并核验本地构建，未替换隔离实例。
 

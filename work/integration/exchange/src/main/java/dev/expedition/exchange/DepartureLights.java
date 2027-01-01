@@ -57,6 +57,10 @@ final class DepartureLights {
         }
         return routes;
     }
+    static boolean torch(ServerPlayer p){
+        try{return valid(p,Lamp.TORCH);}
+        catch(RuntimeException|LinkageError unavailable){return false;}
+    }
     private static boolean valid(ServerPlayer p,Lamp lamp){
         var grid=grid(lamp);
         var id=MC+lamp.name().toLowerCase(Locale.ROOT);
