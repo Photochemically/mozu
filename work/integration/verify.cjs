@@ -745,6 +745,9 @@ test('材料信息与织造顺序、数量、弹药型号及冒险模块条件�
   }
   for (const id of ['apotheosis:gem_fused_slate','kubejs:expedition_sigil_blank']) assert(info(id).includes('神化冒险模块'));
 });
+test('生活手记只累计个人进度，两条工坊备选保留原节点和成熟产线，行粮可独立关闭',()=>{
+  require('./field-path.cjs').audit(built,config,knownItems);
+});
 test('交易引用和节点来源完整，组件数据没有缺失物品、悬空成就或空奖励',()=>{
   const file=name=>JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/'+name+'.json').content);
   const vanilla=new Set('iron_ingot gold_ingot copper_ingot copper_block quartz slime_ball shield cobblestone oak_planks leather redstone coal glass string'.split(' ').map(id=>'minecraft:'+id));

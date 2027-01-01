@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.78.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.79.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[生活手记与成长分支](work/integration/EXCHANGE.md#field-path-0790)将首页缩成当下建议和常用入口，日常、远征、装备与工坊工具集中在 `/mozu menu`。六个目标用原版个人进度承接，`/mozu path` 按未完成条件给出做法。两条工坊路线以可选扩展接入原奖励节点，不新增账本。0.79.0 仅离线验证，隔离实例保持上轮版本。
 
 [果园、剥皮与工坊备木](work/integration/EXCHANGE.md#orchard-0780)沿用市集问价和四站任务。OrchardRoutes 读取实际配方，OrchardPlan 管理种苗、鲜果、林肥和木材的分配，OrchardDesk 展示可替代工艺。StationPlan 仅在配方允许的格子补板和台阶。未收集的副产物不会充作纸浆或肥料。
 

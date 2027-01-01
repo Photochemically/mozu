@@ -20,7 +20,8 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         String base="expedition:progression/";
         if (completed.test(base+"late_tech") || completed.test(base+"resonance") || completed.test(base+"mysticism")) return Stage.LATE;
         if (completed.test(base+"mid_processing")) return Stage.MID;
-        if (completed.test(base+"early_crafting") || completed.test(base+"early_expedition")) return Stage.EARLY;
+        if (completed.test(base+"early_crafting") || completed.test(base+"early_expedition")
+                || completed.test(base+"handwork")) return Stage.EARLY;
         return Stage.START;
     }
     record Bundle(String item, int count,Weaves.Quality grade) {
@@ -164,7 +165,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         CrewRules coordination=CrewRules.OFF;
         boolean roster=false,loadout=false,fitting=false,decisions=false,receipts=false,rations=false,finds=false;
         List<String> bad=new ArrayList<>();
-        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook","depot","stations","tasks","batches","atlas","brewing","care","market","wandering","coast","orchard")) {
+        for (String name : List.of("careers","choices","demand","service","refit","barter","routes","tempering","outfits","relics","manuals","suits","weaves","materials","wheels","farm","surveys","roster","loadout","fitting","decisions","receipts","rations","finds","departures","logistics","journey","bestiary","discoveries","haul","goals","coordination","notes","outlook","depot","stations","tasks","batches","atlas","brewing","care","market","wandering","coast","orchard","field_path")) {
             try {
                 var data=files.apply(name);
                 if (data==null && !present.test(name)) continue;
@@ -255,6 +256,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
                     current=GradedMarket.extend(current,data);
                 }
                 else if (name.equals("routes")) current=current.withRoutes(data);
+                else if (name.equals("field_path")) current=current.withFieldPath(data,rations);
                 else if (name.equals("barter")) {
                     require(Collections.disjoint(bad,List.of("careers","demand","refit")),"Cannot verify barter");
                     current=current.withBarter(data);
@@ -283,7 +285,26 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
         var root=data.getAsJsonObject();
         fields(root,"schema","works","master");
         integer(root,"schema",1);
-        var anchors=Map.of("works","assembly","master","resonance");
+        return alternatives(root,Map.of("works","assembly","master","resonance"),
+                Map.of("works","arcana","master","mysticism"));
+    }
+
+    Catalog withFieldPath(JsonElement data,boolean rations) {
+        var root=data.getAsJsonObject();
+        integer(root,"schema",1);
+        if(!root.has("works")){
+            fields(root,"schema","craft");
+            return alternatives(root,Map.of("craft","early_crafting"),Map.of("craft","handwork"));
+        }
+        fields(root,"schema","craft","works");
+        require(rations,"Missing field rations");
+        require(nodes.stream().anyMatch(n->n.id.equals("works") &&
+                n.requirements.contains(List.of("expedition:progression/mid_processing"))),"Missing production requirement");
+        return alternatives(root,Map.of("craft","early_crafting","works","assembly"),
+                Map.of("craft","handwork","works","provision"));
+    }
+
+    private Catalog alternatives(JsonObject root,Map<String,String> anchors,Map<String,String> allowed) {
         var existing=new HashSet<String>();
         for(var node:nodes)node.requirements.forEach(existing::addAll);
         var expanded=new ArrayList<Node>();
@@ -292,7 +313,7 @@ record Catalog(List<Order> orders, List<Node> nodes, List<Demand> demand) {
             if(!anchors.containsKey(node.id)) { expanded.add(node); continue; }
             String anchor="expedition:progression/"+anchors.get(node.id);
             String route=root.getAsJsonPrimitive(node.id).getAsString();
-            require(route.equals("expedition:progression/"+(node.id.equals("works")?"arcana":"mysticism"))
+            require(route.equals("expedition:progression/"+allowed.get(node.id))
                     && existing.add(route),"Unexpected or duplicate progression route");
             var groups=new ArrayList<List<String>>();
             boolean found=false;

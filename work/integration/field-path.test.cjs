@@ -1,0 +1,181 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {assemble}=require('./build.cjs');
+const config=require('./config.json');
+const {plain}=require('./guide.cjs');
+const {release}=require('./asset-history.cjs');
+const current=assemble(),before=release(78);
+const base='expedition:progression/';
+const data='kubejs/data/expedition/';
+const file=id=>data+'advancements/progression/'+id+'.json';
+const read=(b,f)=>JSON.parse(b.files.get(f).content);
+const choices=b=>read(b,data+'expedition_exchange/choices.json').nodes;
+const entry=(b,id)=>read(b,file(id));
+const off=(...names)=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(n=>[n,false]))}});
+const intro=b=>b.book.pages.map(plain).find(p=>p.startsWith('初次进入'));
+const ids=['hearth','harvest','fair','handwork','provision','survey'];
+const java=name=>fs.readFileSync(path.join(__dirname,'exchange/src/main/java/dev/expedition/exchange',name+'.java'),'utf8');
+
+test('household goals attach to the existing graph and never require parent completion or chat spam',()=>{
+  let xp=0;
+  for(const id of ids){
+    assert(!before.files.has(file(id)));
+    const a=entry(current,id);
+    let cursor=id;
+    const seen=new Set();
+    while(cursor!=='root'){
+      assert(!seen.has(cursor));seen.add(cursor);
+      cursor=entry(current,cursor).parent.slice(base.length);
+    }
+    assert.equal(a.display.announce_to_chat,false);
+    assert.equal(a.display.show_toast,id!=='hearth');
+    assert.deepEqual(a.requirements,Object.keys(a.criteria).map(key=>[key]));
+    for(const lang of ['zh_cn','en_us']){
+      const l=read(current,'kubejs/assets/expedition/lang/'+lang+'.json');
+      assert(l[a.display.title.translate] && l[a.display.description.translate]);
+    }
+    assert(!a.rewards?.loot && !a.rewards?.function);
+    xp+=a.rewards?.experience??0;
+  }
+  assert.equal(xp,34);
+});
+
+test('food and trading require a real event, inventory goals need only one alternative at a time',()=>{
+  assert.deepEqual(entry(current,'fair').criteria.trade,{trigger:'minecraft:villager_trade'});
+  assert.deepEqual(entry(current,'harvest').criteria.eat,{trigger:'minecraft:consume_item',
+    conditions:{item:{items:['minecraft:pumpkin_pie','minecraft:honey_bottle','create:honeyed_apple']}}});
+  for(const id of ids)for(const [key,c] of Object.entries(entry(current,id).criteria)){
+    if(['trade','eat','ration'].includes(key))continue;
+    assert.equal(c.trigger,'minecraft:inventory_changed');
+    assert.equal(c.conditions.items.length,1);
+    assert(c.conditions.items[0].items.length);
+  }
+  const pottery=entry(current,'survey').criteria.find.conditions.items[0].items.filter(i=>i.endsWith('_pottery_sherd'));
+  assert.deepEqual(pottery.sort(),['angler','blade','explorer','mourner','plenty','shelter','snort'].map(k=>'minecraft:'+k+'_pottery_sherd'));
+});
+
+test('handwork reveals exactly the four real single meal recipes and only a finished meal counts',()=>{
+  const recipes=entry(current,'handwork').rewards.recipes;
+  const modes=['mine','dive','ruin','path'];
+  assert.deepEqual(recipes,modes.map(m=>'expedition:ration_'+m));
+  const items=recipes.map(id=>{
+    const r=read(current,data+'recipes/'+id.slice(11)+'.json');
+    assert.equal(r.type,'minecraft:crafting_shaped');
+    assert.equal(r.result.count,1);
+    assert.equal(r.key.H.item,'immersiveengineering:hemp_fiber');
+    return r.result.item;
+  });
+  assert.deepEqual(items,modes.map(m=>'kubejs:expedition_ration_'+m));
+  assert.deepEqual(entry(current,'provision').criteria.ration,
+    {trigger:'minecraft:consume_item',conditions:{item:{items}}});
+});
+
+test('existing payouts, mature line requirement, late game gates, trades and recipes stay intact',()=>{
+  const expected=choices(before);
+  assert.deepEqual(read(current,data+'expedition_exchange/field_path.json'),{
+    schema:1,craft:base+'handwork',works:base+'provision'});
+  assert.deepEqual(choices(current),expected);
+  assert.deepEqual(current.recipes,before.recipes);
+  for(const [f,old] of before.files){
+    if(!f.startsWith(data))continue;
+    assert.equal(current.files.get(f).content,old.content,f);
+  }
+  assert.deepEqual(choices(off('field_path')),choices(before));
+  assert.deepEqual(choices(assemble()),expected);
+});
+
+test('module switches remove only the affected goals, links and recipe rewards',()=>{
+  const hungry=off('field_rations');
+  assert(!hungry.files.has(file('provision')));
+  assert(!entry(hungry,'handwork').rewards.recipes);
+  const link=data+'expedition_exchange/field_path.json';
+  assert.deepEqual(read(hungry,link),{schema:1,craft:base+'handwork'});
+  assert(!off('milestone_choices').files.has(link) && !off('field_path').files.has(link));
+  assert(!intro(hungry).includes('/mozu food'));
+  assert.deepEqual(choices(hungry).find(n=>n.id==='works'),choices(before).find(n=>n.id==='works'));
+  for(const b of [off('field_path'),off('progression','milestone_choices')]){
+    for(const id of ids)assert(!b.files.has(file(id)));
+    assert(!intro(b).includes('/mozu path'));
+  }
+  assert(off('milestone_choices').files.has(file('handwork')));
+  assert(off('field_guide').files.has(file('survey')));
+  const noTrip=intro(off('field_departure'));
+  assert(!noTrip.includes('/mozu trip') && noTrip.includes('/mozu path'));
+});
+
+test('locked archaeology tables, item resources and recipe inputs match the guidance',()=>{
+  const {archive}=require('../l13/audit-lib.cjs');
+  const cache=process.env.GRADLE_USER_HOME||path.resolve(__dirname,'../l13/gradle-cache');
+  const mod=process.env.MOZU_MODS_DIR;
+  const jars={};
+  for(const [id,filename,sha] of [
+    ['minecraft',path.join(cache,'caches/forge_gradle/minecraft_repo/versions/1.20.1/client.jar'),
+      '56b71336d2b4fdffd197f56595b0da93e32a946f78f382a299b8f4b92758bb0f'],
+    ['create',path.join(mod,'create-1.20.1-6.0.8.jar'),'6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0'],
+    ['immersiveengineering',path.join(mod,'ImmersiveEngineering-1.20.1-10.2.0-183.jar'),
+      '061dd0e8e066dc39277736d5607a47a18fee4aff428de3363882f96e5c405aaa']
+  ]){
+    jars[id]=archive(filename);
+    assert.equal(jars[id].sha256,sha,id);
+  }
+  const direct=(mod,resource)=>JSON.parse(jars[mod].read('data/'+mod+'/'+resource+'.json'));
+  const check=id=>{
+    const [mod,key]=id.split(':');
+    if(mod==='kubejs')return assert(current.items.has(key));
+    assert(jars[mod].names.includes('assets/'+mod+'/models/item/'+key+'.json'),id);
+  };
+  for(const id of ids){
+    const a=entry(current,id);
+    check(a.display.icon.item);
+    for(const {conditions:c} of Object.values(a.criteria))
+      (c?.items?.[0].items??c?.item?.items??[]).forEach(check);
+  }
+  const pottery=['cold','warm'].flatMap(temperature=>
+    direct('minecraft','loot_tables/archaeology/ocean_ruin_'+temperature).pools.flatMap(p=>p.entries)
+      .map(e=>e.name).filter(id=>id?.endsWith('_pottery_sherd')));
+  const finds=entry(current,'survey').criteria.find.conditions.items[0].items;
+  assert.deepEqual(finds.filter(i=>i.endsWith('_pottery_sherd')).sort(),pottery.sort());
+  const base=id=>direct('minecraft','recipes/'+id);
+  assert.deepEqual(base('composter').pattern,['# #','# #','###']);
+  assert.equal(base('composter').key['#'].tag,'minecraft:wooden_slabs');
+  assert.equal(base('torch').result.count,4);
+  assert.deepEqual(base('torch').key.X.map(x=>x.item),['minecraft:coal','minecraft:charcoal']);
+  assert.deepEqual(base('bread').pattern,['###']);
+  assert.deepEqual(base('pumpkin_pie').ingredients.map(i=>i.item),['minecraft:pumpkin','minecraft:sugar','minecraft:egg']);
+  assert.deepEqual(base('compass').key,{'#':{item:'minecraft:iron_ingot'},X:{item:'minecraft:redstone'}});
+  const frame=direct('create','recipes/crafting/materials/andesite_alloy');
+  assert.deepEqual([frame.pattern,frame.key.A.item,frame.key.B.tag],[['BA','AB'],'minecraft:andesite','forge:nuggets/iron']);
+  const fabric=direct('immersiveengineering','recipes/crafting/hemp_fabric');
+  assert.deepEqual([fabric.pattern,fabric.key.f.tag,fabric.key.s.tag],[['fff','fsf','fff'],'forge:fiber_hemp','forge:rods/wooden']);
+  const lang=JSON.parse(jars.immersiveengineering.read('assets/immersiveengineering/lang/zh_cn.json'));
+  assert.equal(lang['item.immersiveengineering.hemp_fabric'],'坚韧布料');
+});
+
+test('the existing guide grant stays single and all revised pages fit the book',()=>{
+  const script=current.files.get('kubejs/server_scripts/expedition_guide.js').content;
+  assert(script.includes('expeditionGuideV0290'));
+  assert.equal(current.book.pages.length,before.book.pages.length);
+  for(const b of [current,off('field_rations'),off('milestone_choices'),off('field_departure')]){
+    assert.match(intro(b),/\/mozu path.*\n\/mozu menu/);
+    for(const page of b.book.pages.map(plain).filter(p=>/^(初次进入|挑选补给|成熟工坊)\n/.test(p))){
+      const lines=page.split('\n').reduce((n,row)=>n+Math.max(1,Math.ceil([...row].reduce((sum,k)=>sum+(k.charCodeAt(0)<128?6:10),0)/110)),0);
+      assert(lines<=14,page+' lines '+lines);
+    }
+  }
+});
+
+test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
+  const src=java('Exchange');
+  const menu=src.slice(src.indexOf('private static int menu('),src.indexOf('static MutableComponent profession('));
+  const home=src.slice(src.indexOf('private static int home('),src.indexOf('private static void group('));
+  for(const key of ['orders bag','orders hand','service','yield','gear','gear parts','gear swap','gear plan','service set',
+    'care','market','brew','atlas','depot','trip','notes','traces','gear field','finds','food','gear set','shelves',
+    'precision','machines','plants','forge','limbo'])assert(menu.includes(',"'+key+'")'),key);
+  for(const key of ['path','menu','trip','depot'])assert(home.includes(',"'+key+'")'),key);
+  assert(home.indexOf('if(choice!=null)')<home.indexOf('if(task!=null)'));
+  assert(src.includes('ClickEvent.Action.SUGGEST_COMMAND'));
+  assert.doesNotMatch(java('FieldPath'),/getPersistentData|\.award\(|\.give\(|SubscribeEvent|\.deliver\(|\bclaim\b/);
+});

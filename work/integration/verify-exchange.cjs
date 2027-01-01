@@ -710,16 +710,24 @@ function inspect(config=cfg) {
   contains('ServiceAnvil$Apoth',['getTotalExperienceForLevel']);
   contains('TradeDesk',['availableTrades','m_45373_','m_45371_']);
   contains('Maintenance',['service','material','targets']);
+  contains('Exchange',['FieldPath','path','menu','preferred']);
+  contains('FieldPath',['hearth','provision','survey','ServerAdvancementManager','m_136041_','HoverEvent','rewards craft','rewards works']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const routes=payload('expedition_exchange/routes');
   assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});
-  const criteria=[...new Set([...nodes.flatMap(n=>n.requirements.flat()),routes.works,routes.master])].sort();
+  const householdLinks=config.modules.field_path && config.modules.progression?payload('expedition_exchange/field_path'):null;
+  if(householdLinks){
+    contains('Catalog',['field_path','handwork','provision','early_crafting','mid_processing']);
+    assert.deepEqual(householdLinks,{schema:1,craft:'expedition:progression/handwork',...(config.modules.field_rations?{works:'expedition:progression/provision'}:{})});
+    for(const key of ['hearth','harvest','fair','survey'])payload('advancements/progression/'+key);
+  }
+  const criteria=[...new Set([...nodes.flatMap(n=>n.requirements.flat()),routes.works,routes.master,householdLinks?.craft,householdLinks?.works].filter(Boolean))].sort();
   for (const id of criteria){
     assert(/^expedition:progression\/[a-z_]+$/.test(id));
     const a=payload('advancements/'+id.slice(11));
     assert(a.display.title.translate && Object.keys(a.criteria).length);
   }
-  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8]);
+  assert.deepEqual([jobs.length,demand.length,nodes.length,criteria.length],[30+wheels.length,10,4,8+(config.modules.field_path && config.modules.progression?(config.modules.field_rations?2:1):0)]);
   return {version,artifact:file,sha256:jar.sha256,classes:classes.length,orders:jobs.length+farm.orders.length,requests:farm.demand.length+grades.length*3+demand.length+new Set(jobs.map(row=>row.job)).size,
     departures:departures.length,finds:finds.length,rations:rations.length,surveys:surveys.length,specialties:weaves.rules.length,suits:suits.sets.length,service:targets.size,infusions:paths.length,choices:nodes.length,advancements:criteria.length,records,
     scope:'Offline class and data checks only. Neither component was installed or launched.'};

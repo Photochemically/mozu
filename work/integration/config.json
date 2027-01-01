@@ -1,5 +1,5 @@
 {
-  "version": "0.78.0",
+  "version": "0.79.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -134,6 +134,7 @@
     "field_coast": true,
     "coast_processing": true,
     "orchard_processing": true,
-    "field_orchard": true
+    "field_orchard": true,
+    "field_path": true
   }
 }

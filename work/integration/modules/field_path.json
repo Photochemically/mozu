@@ -1,0 +1,163 @@
+{
+  "id": "field_path",
+  "title": "生活手记与成长分支",
+  "requires": [
+    "create",
+    "immersiveengineering",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "entries": [
+    {
+      "id": "hearth",
+      "parent": "root",
+      "icon": "minecraft:lantern",
+      "zh": [
+        "落脚",
+        "备好火把或灯笼，带上一份面包、烤土豆、熟鸡肉、牛排、熟鳕鱼或熟鲑鱼。"
+      ],
+      "en": [
+        "Nightfall",
+        "Pack a torch or lantern and bread, a baked potato, cooked chicken, steak, cooked cod or cooked salmon."
+      ],
+      "xp": 0,
+      "objectives": {
+        "light": [
+          "minecraft:torch",
+          "minecraft:lantern"
+        ],
+        "meal": [
+          "minecraft:bread",
+          "minecraft:baked_potato",
+          "minecraft:cooked_chicken",
+          "minecraft:cooked_beef",
+          "minecraft:cooked_cod",
+          "minecraft:cooked_salmon"
+        ]
+      }
+    },
+    {
+      "id": "harvest",
+      "parent": "hearth",
+      "icon": "minecraft:pumpkin_pie",
+      "zh": [
+        "田边一餐",
+        "备好堆肥桶或蜂箱，尝一口南瓜派、蜂蜜瓶或蜜渍苹果。"
+      ],
+      "en": [
+        "From the farm",
+        "Get a composter or beehive and enjoy pumpkin pie, a honey bottle or a honeyed apple."
+      ],
+      "xp": 5,
+      "objectives": {
+        "plot": [
+          "minecraft:composter",
+          "minecraft:beehive"
+        ],
+        "eat": [
+          "minecraft:pumpkin_pie",
+          "minecraft:honey_bottle",
+          "create:honeyed_apple"
+        ]
+      }
+    },
+    {
+      "id": "fair",
+      "parent": "harvest",
+      "icon": "minecraft:emerald",
+      "zh": [
+        "赶集",
+        "带过绿宝石，和村民或流浪商人做一笔买卖。"
+      ],
+      "en": [
+        "Market day",
+        "Collect an emerald and complete a trade with a villager or wandering trader."
+      ],
+      "xp": 5,
+      "objectives": {
+        "emerald": [
+          "minecraft:emerald"
+        ],
+        "trade": []
+      }
+    },
+    {
+      "id": "handwork",
+      "parent": "hearth",
+      "icon": "create:andesite_alloy",
+      "zh": [
+        "从田里到工坊",
+        "收集工业大麻纤维和安山合金。"
+      ],
+      "en": [
+        "Field to workshop",
+        "Collect hemp fiber and andesite alloy."
+      ],
+      "xp": 6,
+      "objectives": {
+        "fiber": [
+          "immersiveengineering:hemp_fiber"
+        ],
+        "alloy": [
+          "create:andesite_alloy"
+        ]
+      }
+    },
+    {
+      "id": "provision",
+      "parent": "handwork",
+      "icon": "create:brass_casing",
+      "zh": [
+        "远行前夜",
+        "备齐黄铜机壳和坚韧布料，吃一份远征行粮。"
+      ],
+      "en": [
+        "On the eve of departure",
+        "Collect a brass casing and hemp fabric, and eat any expedition ration."
+      ],
+      "xp": 10,
+      "objectives": {
+        "cloth": [
+          "immersiveengineering:hemp_fabric"
+        ],
+        "casing": [
+          "create:brass_casing"
+        ],
+        "ration": []
+      }
+    },
+    {
+      "id": "survey",
+      "parent": "hearth",
+      "icon": "minecraft:brush",
+      "zh": [
+        "带回岸上",
+        "备好刷子、指南针或望远镜，找到海晶碎片、鹦鹉螺壳、海洋之心或海底废墟陶片。"
+      ],
+      "en": [
+        "Back on shore",
+        "Carry a brush, compass or spyglass. Find ocean pottery, a prismarine shard, a nautilus shell or a heart of the sea."
+      ],
+      "xp": 8,
+      "objectives": {
+        "kit": [
+          "minecraft:brush",
+          "minecraft:compass",
+          "minecraft:spyglass"
+        ],
+        "find": [
+          "minecraft:angler_pottery_sherd",
+          "minecraft:shelter_pottery_sherd",
+          "minecraft:snort_pottery_sherd",
+          "minecraft:blade_pottery_sherd",
+          "minecraft:explorer_pottery_sherd",
+          "minecraft:mourner_pottery_sherd",
+          "minecraft:plenty_pottery_sherd",
+          "minecraft:prismarine_shard",
+          "minecraft:nautilus_shell",
+          "minecraft:heart_of_the_sea"
+        ]
+      }
+    }
+  ]
+}

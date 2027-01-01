@@ -140,6 +140,8 @@ public final class Exchange {
             gear.then(literal(action).executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),action)));
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
+            .then(literal("menu").executes(c->menu(c.getSource().getPlayerOrException())))
+            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException())))
             .then(gear)
             .then(RationShelf.commands())
             .then(FindShelf.commands())
@@ -340,39 +342,69 @@ public final class Exchange {
             header.append(action(ready>0?ready+" 份待选":"奖励与进度","rewards"));
             if(invalid>0)header.append(Component.literal(" · 有异常记录").withStyle(ChatFormatting.RED));
         }
+        var paths=FieldPath.read(player);
+        var task=FieldPath.preferred(paths,suggestion);
         player.sendSystemMessage(header);
         if(choice!=null) {
             player.sendSystemMessage(Component.literal(choice.title()+" · 点击后回车确认 ")
                 .append(button(choice,"gear",true)).append(" ").append(button(choice,"materials",true)));
+        } else if(task!=null) {
+            player.sendSystemMessage(Component.literal("可先试试  ").append(FieldPath.describe(player,task)));
         } else if(next!=null) {
             player.sendSystemMessage(Component.literal("可先试试  ").append(Trail.describe(player,suggestion,false))
                 .append(action("条件","rewards "+next.id())));
         }
+        var shortcuts=Component.empty();
+        if(!paths.isEmpty())shortcuts.append(action("生活手记","path"));
+        if(DepotDesk.enabled())shortcuts.append(action("基地配送","depot"));
+        if(loaded.departure().enabled())shortcuts.append(action("出发清单","trip"));
+        shortcuts.append(action("全部工具","menu"));
+        player.sendSystemMessage(shortcuts);
+        return 1;
+    }
+
+    private static void group(ServerPlayer player,String name,MutableComponent links) {
+        if(!links.getSiblings().isEmpty())player.sendSystemMessage(Component.literal(name).withStyle(ChatFormatting.GOLD).append(links));
+    }
+
+    private static int menu(ServerPlayer player) {
+        var active=catalog();
+        var title=Component.literal("全部工具");
+        if(!active.nodes().isEmpty())title.append(action("奖励与进度","rewards"));
+        if(FieldPath.available(player))title.append(action("生活手记","path"));
+        player.sendSystemMessage(title);
         var links=Component.empty();
+        if(DepotDesk.enabled())links.append(action("基地配送","depot"));
         if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
-        if(!loaded.service().targets().isEmpty() || SilentParts.active())links.append(action("维修估价","service"));
-        links.append(action("加工预估","yield")).append(action("装备","gear"));
-        if(SilentParts.active())links.append(action("部件专长","gear parts"));
-        if(loaded.loadout())links.append(action("换装对照","gear swap"));
-        if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
-        if(loaded.roster())links.append(action("整套备料","service set"));
-        if(loaded.care().enabled())links.append(action("解毒备品","care"));
         if(loaded.marketMinutes()>0)links.append(action("问价","market"));
         if(BrewDesk.enabled())links.append(action("备药","brew"));
-        if(AtlasDesk.enabled())links.append(action("测绘手记","atlas"));
-        if(DepotDesk.enabled())links.append(action("基地配送","depot"));
-        if(loaded.departure().enabled())links.append(action("出发清单","trip"));
-        if(BestiaryDesk.enabled())links.append(action("异闻录","notes"));
-        if(DiscoveryDesk.enabled())links.append(action("拾遗录","traces"));
-        if(FieldWear.available())links.append(action("远征观测","gear field"));
-        if(loaded.finds())links.append(action("显迹粉","finds"));
+        if(loaded.care().enabled())links.append(action("解毒备品","care"));
         if(loaded.rations())links.append(action("行粮","food"));
+        group(player,"日常",links);
+        links=Component.empty();
+        if(loaded.departure().enabled())links.append(action("出发清单","trip"));
+        if(AtlasDesk.enabled())links.append(action("测绘手记","atlas"));
+        if(loaded.finds())links.append(action("显迹粉","finds"));
+        if(DiscoveryDesk.enabled())links.append(action("拾遗录","traces"));
+        if(BestiaryDesk.enabled())links.append(action("异闻录","notes"));
+        if(LimboField.shore())links.append(action("边狱","limbo"));
+        group(player,"远征",links);
+        links=Component.empty();
+        links.append(action("装备","gear"));
+        if(FieldWear.available())links.append(action("远征观测","gear field"));
+        if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));
-        if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));
+        if(loaded.loadout())links.append(action("换装对照","gear swap"));
+        if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
+        group(player,"装备",links);
+        links=Component.empty();
+        if(!loaded.service().targets().isEmpty() || SilentParts.active())links.append(action("维修估价","service"));
+        if(loaded.roster())links.append(action("整套备料","service set"));
+        links.append(action("加工预估","yield"));
         if(net.minecraftforge.fml.ModList.get().isLoaded("create"))links.append(action("精密装配","precision")).append(action("整机","machines")).append(action("厂房","plants"));
         if(ForgeGuide.available(player))links.append(action("以太备料","forge"));
-        if(LimboField.shore())links.append(action("边狱","limbo"));
-        player.sendSystemMessage(links);
+        if(ShelfGuide.available(player))links.append(action("附魔备料","shelves"));
+        group(player,"工坊",links);
         return 1;
     }
 

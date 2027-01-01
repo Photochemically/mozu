@@ -1,0 +1,103 @@
+'use strict';
+const assert=require('node:assert/strict');
+const base='expedition:progression/';
+const directory='kubejs/data/expedition/advancements/progression/';
+
+function criterion(name,items) {
+  if(name==='trade')return {trigger:'minecraft:villager_trade'};
+  assert(items.length && new Set(items).size===items.length && items.every(id=>/^[a-z0-9_]+:[a-z0-9_]+$/.test(id)));
+  if(name==='eat'||name==='ration')return {trigger:'minecraft:consume_item',conditions:{item:{items}}};
+  return {trigger:'minecraft:inventory_changed',conditions:{items:[{items}]}};
+}
+
+// All inputs are fresh module copies. A disabled dependency never leaves a dangling reward or requirement.
+function expand(modules){
+  const get=id=>modules.find(m=>m.id===id);
+  const path=get('field_path'),progress=get('progression');
+  if(!path || !progress)return;
+  const food=get('field_rations'),choices=get('milestone_choices');
+  const recipes=food?.rations.map(r=>'ration_'+r.mode)??[];
+  for(const id of recipes)assert.equal(food.recipes[id].type,'minecraft:crafting_shaped');
+  const data=path.resources={},lang=path.lang={zh_cn:{},en_us:{}};
+  const parents=new Set(['root']);
+  for(const {id,parent,icon,zh,en,xp,objectives} of path.entries){
+    if(id==='provision' && !food)continue;
+    assert(parents.has(parent) && !parents.has(id) && /^[a-z_]+$/.test(id),id);
+    parents.add(id);
+    const title='advancement.expedition.progression.'+id+'.title',desc=title.slice(0,-5)+'desc';
+    for(const [locale,lines] of [['zh_cn',zh],['en_us',en]]){
+      assert(lines[0] && lines[1]);
+      lang[locale][title]=lines[0];
+      lang[locale][desc]=lines[1];
+    }
+    const criteria={};
+    for(const [key,items] of Object.entries(objectives)){
+      criteria[key]=criterion(key,key==='ration'?recipes.map(r=>'kubejs:expedition_'+r):items);
+    }
+    assert(Number.isInteger(xp) && xp>=0 && xp<=10);
+    const rewards=xp?{experience:xp}:{};
+    if(id==='handwork' && food)rewards.recipes=recipes.map(r=>'expedition:'+r);
+    data[directory+id+'.json']={parent:base+parent,
+      display:{icon:{item:icon},title:{translate:title},description:{translate:desc},
+        frame:'task',show_toast:id!=='hearth',announce_to_chat:false},
+      criteria,requirements:Object.keys(criteria).map(k=>[k]),...(xp?{rewards}:{})};
+  }
+  if(!choices)return;
+  // Keep historical choices byte-for-byte stable for older components and existing installations.
+  data['kubejs/data/expedition/expedition_exchange/field_path.json']={
+    schema:1,craft:base+'handwork',...(food?{works:base+'provision'}:{})};
+  choices.guidePages=choices.guidePages.map(page=>{
+    if(page.startsWith('挑选补给\n'))return '挑选补给\n\n/mozu rewards 查缺项。初次工业加工、从田里到工坊任选一条，领工坊起步补给。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。';
+    if(food && page.startsWith('成熟工坊\n'))return '成熟工坊\n\n需要成熟产线，再任选一项，顺序不限。\n机电合流 · 电子管和铁制或钢制机械零件。\n秘艺入门 · 裂隙珍珠和宝石切割台或回收台。\n远行前夜 · 黄铜机壳、坚韧布料，吃一份行粮。';
+    return page;
+  });
+}
+function audit(built,{modules},knownItems){
+  const active=!!(modules.field_path && modules.progression);
+  const food=!!modules.field_rations;
+  const read=file=>JSON.parse(built.files.get(file).content);
+  const expected={hearth:['light','meal'],harvest:['plot','eat'],fair:['emerald','trade'],
+    handwork:['fiber','alloy'],provision:['cloth','casing','ration'],survey:['kit','find']};
+  for(const [id,keys] of Object.entries(expected)){
+    const file=directory+id+'.json';
+    const enabled=active && (id!=='provision'||food);
+    assert.equal(built.files.has(file),enabled,id);
+    if(!enabled)continue;
+    const a=read(file);
+    assert(built.files.has(directory+a.parent.slice(base.length)+'.json'));
+    assert.deepEqual(a.requirements,keys.map(key=>[key]));
+    assert.deepEqual(Object.keys(a.criteria),keys);
+    assert.equal(a.display.announce_to_chat,false);
+    for(const lang of ['zh_cn','en_us']){
+      const table=read('kubejs/assets/expedition/lang/'+lang+'.json');
+      for(const key of ['title','description'])assert(table[a.display[key].translate],id);
+    }
+    const check=item=>assert(item.startsWith('minecraft:') || knownItems.has(item),item);
+    check(a.display.icon.item);
+    for(const [key,row] of Object.entries(a.criteria)){
+      if(key==='trade'){assert.deepEqual(row,{trigger:'minecraft:villager_trade'});continue;}
+      const eat=key==='eat'||key==='ration';
+      assert.equal(row.trigger,'minecraft:'+(eat?'consume_item':'inventory_changed'));
+      const choices=eat?row.conditions.item.items:row.conditions.items[0].items;
+      assert(choices.length);
+      choices.forEach(check);
+    }
+    assert.deepEqual(Object.keys(a.rewards||{}),id==='hearth'?[]:id==='handwork'&&food?['experience','recipes']:['experience']);
+    if(a.rewards)assert(a.rewards.experience>0 && a.rewards.experience<=10);
+    if(id==='handwork' && food){
+      const outputs=a.rewards.recipes.map(recipe=>read('kubejs/data/expedition/recipes/'+recipe.slice(11)+'.json').result.item);
+      assert.equal(outputs.length,4);
+      assert.deepEqual(outputs,read(directory+'provision.json').criteria.ration.conditions.item.items);
+    }
+  }
+  const link='kubejs/data/expedition/expedition_exchange/field_path.json';
+  assert.equal(built.files.has(link),!!(active && modules.milestone_choices));
+  if(built.files.has(link))assert.deepEqual(read(link),{schema:1,craft:base+'handwork',...(food?{works:base+'provision'}:{})});
+  if(modules.milestone_choices){
+    const {nodes}=read('kubejs/data/expedition/expedition_exchange/choices.json');
+    const requirements=id=>nodes.find(node=>node.id===id).requirements;
+    assert.deepEqual(requirements('craft'),[[base+'early_crafting']]);
+    assert.deepEqual(requirements('works'),[[base+'mid_processing'],[base+'assembly']]);
+  }
+}
+module.exports={expand,audit};

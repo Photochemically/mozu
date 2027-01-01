@@ -69,6 +69,7 @@ function assemble(config = defaults) {
     }
     modules.push(mod);
   }
+  require('./field-path.cjs').expand(modules);
   for (const mod of modules) for (const dep of mod.dependsOn) {
     if (!modules.some(m => m.id === dep)) throw Error(`${mod.id} requires enabled module ${dep}`);
   }
@@ -207,6 +208,13 @@ function assemble(config = defaults) {
     if(modules.some(m=>m.id==='field_bestiary')){
       guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')
         ?page.replace('配方只看材料和工艺。','/mozu notes 异闻录'):page);
+    }
+    if(config.modules.field_path && config.modules.progression){
+      const intro=['初次进入','带光源，记好基地坐标。','/mozu 看下一步。','/mozu path 生活手记','/mozu menu 全部工具'];
+      if(config.modules.field_rations)intro.push('/mozu food 查行粮和备料。');
+      if(config.modules.field_departure)intro.push('/mozu trip 备料、记行程和补货。');
+      if(config.modules.field_bestiary)intro.push('/mozu notes 异闻录');
+      guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')?intro.join('\n'):page);
     }
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};

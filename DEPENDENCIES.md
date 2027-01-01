@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="field-path-0790"></a>
+[0.79.0 生活手记与成长分支](work/integration/EXCHANGE.md#field-path-0790)使用同版联动包与 `expedition-exchange-0.79.0.jar`。沿用机械动力、沉浸工程和原版进度，不加运行依赖。组件 2,300,835 字节，SHA-256 `acebf54fb87c33c7d94fb870ca52f52dd7f45774a75bd9e53f8ab0b7e3e57cc4`。只完成离线构建与校验，隔离实例仍使用下列 0.78.0 修正版。
+
 [0.78.0 果园、剥皮与工坊备木](work/integration/EXCHANGE.md#orchard-0780)使用同版联动包和 `expedition-exchange-0.78.0.jar`。沿用机械动力和沉浸工程。[实测修正版](PROGRESS.md#field-trial-0780)仅更新同版组件，补上玻璃罩的区块保存通知。以构建校验值识别修正版，禁止并装两个同名组件。独立开关 `orchard_processing` 控制两种栽培、八种剥皮和林肥。`field_orchard` 依赖这些工艺及市集、酿造和解毒备品。工坊盘点另需开启站点和任务，合并清单沿用批次开关。没有新增模组。测试样品生成器不属于安装包。
 
 [0.77.0 渔业、沿海备餐与活鱼放养](work/integration/EXCHANGE.md#coast-0770)使用同版联动包和 `expedition-exchange-0.77.0.jar`。沿用现有模组和指南。关闭 `field_coast` 或缺少行粮、出发清单、市集、解毒备品、酿造任一模块时，沿海行粮、渔夫规则和对应 JEI 说明一同停用。独立的 `coast_processing` 控制沉浸工程海带种植与机械动力鱼肥加工，流浪商人原版活鱼仍沿用原生菜单。
