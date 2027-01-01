@@ -121,6 +121,10 @@ public final class TradeReceipt {
         if(profession==null)return;
         var catalog=Exchange.catalog();
         String job=profession.toString();
+        if(AtlasTrades.relevant(job)){
+            AtlasTrades.learnedFrom(player,v,job,offer);
+            return;
+        }
         if(offer.getCostB().isEmpty()){
             if(!WorkshopPrices.enabled(catalog,job,resident)
                     || !WorkshopPrices.describe(offer,job,data.getLevel()).tracked())return;

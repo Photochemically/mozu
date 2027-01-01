@@ -39,7 +39,7 @@ final class TravelDesk {
         if(LimboField.active())r.limbo(tag,LimboField.hazards(),LimboField.shore(),LimboField.archive());
         return r.frame();
     }
-    private static TravelFrame.Paper paper(){
+    static TravelFrame.Paper paper(){
         return DiscoveryDesk.enabled()?TravelFrame.Paper.of(loaded.discovery()):null;
     }
     static void begin(ServerPlayer p,CompoundTag tag,JourneyBook trip,Focus f){

@@ -148,6 +148,7 @@ public final class Exchange {
             .then(PrecisionDesk.commands())
             .then(MachineDesk.commands())
             .then(PlantDesk.commands())
+            .then(AtlasDesk.commands())
             .then(DepotDesk.commands())
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(RepairDesk.commands())
@@ -333,6 +334,7 @@ public final class Exchange {
         if(loaded.loadout())links.append(action("换装对照","gear swap"));
         if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
+        if(AtlasDesk.enabled())links.append(action("测绘手记","atlas"));
         if(DepotDesk.enabled())links.append(action("基地配送","depot"));
         if(loaded.departure().enabled())links.append(action("出发清单","trip"));
         if(BestiaryDesk.enabled())links.append(action("异闻录","notes"));

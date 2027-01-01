@@ -164,6 +164,10 @@ public final class WorkshopPrices {
         String job=BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession()).toString();
         var catalog=Exchange.catalog();
         boolean pocket=CareerOrders.resident(v);
+        if(AtlasTrades.relevant(job)){
+            AtlasTrades.opened(player,menu,job);
+            return;
+        }
         if(!enabled(catalog,job,pocket))return;
         boolean limited=false;
         for(var offer:menu.getOffers())limited|=apply(offer,job,data.getLevel(),v);

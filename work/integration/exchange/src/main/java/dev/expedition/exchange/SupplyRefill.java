@@ -35,10 +35,10 @@ public final class SupplyRefill {
     private static final RefillRequests requests=new RefillRequests();
     private static final String BARREL="远征补给";
     private static final int SOURCE=27;
-    static void reset(){requests.reset();DepotTransfer.reset();}
+    static void reset(){requests.reset();DepotTransfer.reset();AtlasDesk.pending.reset();}
     private static long now(){return System.nanoTime()/1_000_000L;}
     static boolean pending(ServerPlayer p){return requests.pending(p.getUUID(),now());}
-    static void disarm(ServerPlayer p){requests.clear(p.getUUID());DepotTransfer.forget(p);}
+    static void disarm(ServerPlayer p){requests.clear(p.getUUID());DepotTransfer.forget(p);AtlasDesk.pending.forget(p.getUUID());}
     private static void remove(PlayerEvent e){if(e.getEntity() instanceof ServerPlayer p)disarm(p);}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){remove(e);}
     @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent e){remove(e);}

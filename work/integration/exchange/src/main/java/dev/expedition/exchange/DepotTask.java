@@ -22,10 +22,13 @@ record DepotTask(Purpose purpose,int rounds,String colour,StationTrip trip) {
         FRAME(Job.SHOP,"build frame","展示框"),
         STUDY(Job.SHOP,"build study","书房"),
         WINDOW(Job.SHOP,"build window","玻璃窗"),
+        CHART(Job.SHOP,"build chart","空地图"),
+        SCRIBE(Job.SHOP,"build scribe","书与笔"),
         TRIP(Job.TRIP,"trip","远征");
         final Job job;
         final String command,title;
         Purpose(Job job,String command,String title){this.job=job;this.command=command;this.title=title;}
+        boolean atlas(){return this==CHART || this==SCRIBE;}
         boolean coloured(){return this==ROOM || this==BED || this==CARPET;}
         boolean order(){return command.startsWith("order ");}
         String profession(){

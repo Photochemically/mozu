@@ -30,6 +30,10 @@ public final class CareerOrders {
         String profession=BuiltInRegistries.VILLAGER_PROFESSION.getKey(data.getProfession()).toString();
         var catalog=Exchange.catalog();
         boolean pocket=resident(villager);
+        if(AtlasTrades.requested(player,profession) && villager.getClass()==Villager.class){
+            WorkshopPrices.expect(player,villager);
+            return;
+        }
         if(!WorkshopPrices.enabled(catalog,profession,pocket))return;
         if(!pocket){
             // No offer creation or inventory inspection outside the designated pocket residents.

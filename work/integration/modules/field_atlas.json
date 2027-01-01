@@ -1,0 +1,45 @@
+{
+  "id": "field_atlas",
+  "title": "测绘手记、接图与归途纪要",
+  "requires": [
+    "expedition_exchange",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/atlas.json": {
+      "schema": 1,
+      "atlas": [
+        {
+          "points": 8
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:filled_map": [
+      "主手单拿当前区域的普通地图，输入 /mozu atlas 查看图幅和着色较少的方向。着色不等于探索进度。",
+      "副手拿一本全新的书与笔，预览并确认即可写下图幅。与制图师完成纸张、指南针或地图等交易后，可在手记查看相邻图心，双手持图还能比对接缝。"
+    ],
+    "immersiveengineering:survey_tools": [
+      "制作工具时请另备空白书与笔，写过的草稿请先收好。用工具实地采样，再把它放进快捷栏。",
+      "主手拿覆盖采样地的普通地图，输入 /mozu atlas survey。只摘录图内已测位置，不会揭示矿脉中心。"
+    ],
+    "minecraft:written_book": [
+      "手持成书输入 /mozu atlas 可查抄本代数限制。签名前检查坐标，抄录请在工作台放入成书和全新的书与笔。",
+      "与图书管理员完成纸、书或墨囊等交易后，如已启用远征记录，可将最近一次归途整理为手记。"
+    ],
+    "minecraft:ink_sac": [
+      "一本普通书、一份墨囊和一根羽毛可做一本书与笔。手持纸与制图师或图书管理员交易，可按实际报价查看余料能换几次。",
+      "备料建议会先留一图一册的用料。原版交易仍可取用背包里的书与笔，请把写过的手记另存。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:filled_map": [
+      "/mozu atlas · 查看图幅、记录实测点和接图方向。"
+    ],
+    "immersiveengineering:survey_tools": [
+      "在快捷栏保留一件，主手拿已绘地图，输入 /mozu atlas survey。"
+    ]
+  }
+}

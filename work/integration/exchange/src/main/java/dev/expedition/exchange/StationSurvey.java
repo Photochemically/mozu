@@ -99,6 +99,7 @@ final class StationSurvey {
     static boolean tasksEnabled(){return enabled() && loaded.taskMinutes()>0;}
     static boolean available(DepotTask task){
         if(!tasksEnabled())return false;
+        if(task.purpose().atlas())return AtlasDesk.enabled();
         if(task.purpose().order())return FarmOrders.enabled(loaded.catalog());
         return task.purpose()!=DepotTask.Purpose.TRIP || TripCrew.enabled();
     }
@@ -107,6 +108,8 @@ final class StationSurvey {
     private static java.util.function.BiConsumer<DepotTask,StationPlan> evaluator(ServerPlayer p,List<DepotTask> tasks){
         var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
         var bench=new Workshop(p);
+        var manual=tasks.stream().anyMatch(t->t.purpose().atlas())
+            ?AtlasCraft.routes(p.level()):Set.<AtlasCraft.Manual>of();
         var herds=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.HERD)
             ?PastureDesk.nearby(p,loaded.stations().radius()):null;
         var journey=tasks.stream().map(DepotTask::trip).filter(t->t.mode()!=null).findFirst().orElse(null);
@@ -118,6 +121,7 @@ final class StationSurvey {
             var job=task.purpose().job;
             if(task.purpose().order())task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
             else if(job==Job.FARM)plan.farm(herds,c->valid(p,c));
+            else if(task.purpose().atlas())AtlasCraft.plan(plan,task.purpose(),manual,bench);
             else if(job==Job.SHOP){
                 plan.build(task.pieces(task.palette(plan)),bench);
                 var row=plan.rows.get(0);

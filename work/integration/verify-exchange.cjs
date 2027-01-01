@@ -241,6 +241,18 @@ function inspect(config=cfg) {
   contains('StationSurvey',['TaskParcels','TaskStock','DepotTask','StationPlan','preview']);
   contains('DepotDesk',['TaskDesk']);
   contains('DepotTransfer',['TaskDesk']);
+  contains('FieldAtlas',['veinData','dimension','adjacent','headline']);
+  contains('FieldAtlas$Pending',['claim','forget','reset']);
+  contains('AtlasDesk',['FieldAtlas','TravelRecord','AtlasDesk$Reading','manuscript','claim','AtlasDesk$Notice']);
+  contains('AtlasTrades',['AtlasTrades$Deal','learnedFrom','opened','reserve']);
+  contains('AtlasCraft$Manual',['ShapedRecipe','ShapelessRecipe','BenchPlan','fluffy_feather']);
+  contains('AtlasCraft',['BookBinding','pulp','prepare']);
+  contains('StationSurvey',['AtlasCraft']);
+  contains('TradeReceipt',['AtlasTrades']);
+  contains('WorkshopPrices',['AtlasTrades']);
+  contains('Exchange',['AtlasDesk']);
+  contains('Catalog',['FieldAtlas','atlas']);
+  if(config.modules.field_atlas)assert.deepEqual(payload('expedition_exchange/atlas'),{schema:1,atlas:[{points:8}]});
   contains('BookBinding$Route',['BenchPlan','ShapelessRecipe','library_cloth','farm_paper','library_hemp','library_flax']);
   contains('BookBinding$Press',['CompactingRecipe','getFluidIngredients','getRequiredAmount','matchesFluid']);
   contains('StationPlan',['BookBinding','prepare']);

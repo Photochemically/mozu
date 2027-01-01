@@ -1,5 +1,5 @@
 {
-  "version": "0.72.0",
+  "version": "0.73.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -122,6 +122,8 @@
     "station_demand": true,
     "task_lists": true,
     "batch_lists": true,
-    "scriptorium": true
+    "scriptorium": true,
+    "chart_press": true,
+    "field_atlas": true
   }
 }

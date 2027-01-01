@@ -84,6 +84,15 @@ final class BookBinding {
         int sheets=missing*3;
         int onHand=Math.min(plan.left(PAPER),sheets);
         int deficit=sheets-onHand;
+        int paper=onHand+pulp(plan,row,deficit,routes,bill);
+        if(paper>0)bill.put(PAPER,paper);
+        plan.option(row,BOOK,missing,bill);
+        row.notes.add("或先备纸和封面，再装订 "+missing+" 本普通书。每本三张纸配一份封面，麻布需冲压。");
+        return ready;
+    }
+
+    // A conditional option, not a credit. Both charts and binding share the same pool of fibres.
+    static int pulp(StationPlan plan,StationPlan.Row row,int deficit,Set<Route> routes,Map<String,Integer> bill){
         int runs=0;
         var pulp=new ArrayList<String>();
         for(var route:PULP)if(routes.contains(route) && deficit>0){
@@ -96,10 +105,6 @@ final class BookBinding {
         }
         if(runs>0)row.notes.add("若另供水 "+runs*1000+" mB，可先分批冲压"+String.join("、",pulp)+
             "，共得纸 "+runs*2+" 张"+(deficit<0?"，余 1 张":"")+"。未计成品。");
-        int paper=onHand+Math.max(0,deficit);
-        if(paper>0)bill.put(PAPER,paper);
-        plan.option(row,BOOK,missing,bill);
-        row.notes.add("或先备纸和封面，再装订 "+missing+" 本普通书。每本三张纸配一份封面，麻布需冲压。");
-        return ready;
+        return Math.max(0,deficit);
     }
 }

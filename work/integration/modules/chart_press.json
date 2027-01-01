@@ -1,0 +1,173 @@
+{
+  "id": "chart_press",
+  "title": "地图冲压、羽笔装订与发光陈列",
+  "requires": [
+    "create",
+    "silentgear"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "atlas_map": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:paper"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:compass"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:map",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ]
+    },
+    "atlas_quill": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:book"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:ink_sac"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:feather"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:writable_book",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ]
+    },
+    "atlas_plume": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:book"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:ink_sac"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "silentgear:fluffy_feather"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:writable_book",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ]
+    },
+    "atlas_frame": {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:item_frame"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:glow_ink_sac"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:glow_item_frame",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "silentgear"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "silentgear:fluffy_feather": [
+      "寂静装备的蓬松羽毛可换一根普通羽毛，也可直接和普通书、墨囊一起在工作盆冲压成书与笔。",
+      "原料请用无附加数据的普通物品。空地图用八张纸和一枚普通指南针冲压。"
+    ],
+    "minecraft:glow_item_frame": [
+      "把普通物品展示框放上置物台，用机械手装上荧光墨囊。发光展示框适合在暗处拼挂地图。",
+      "用鼓风机让气流穿过灵魂火，可把普通墨囊加工为荧光墨囊。给书与笔留些普通墨囊。"
+    ]
+  }
+}
