@@ -9,6 +9,20 @@ import static org.junit.jupiter.api.Assertions.*;
 import static dev.expedition.exchange.FieldPath.BASE;
 
 class FieldPathTest {
+    @Test void compactListShowsOneStartedGoalAndFullModeKeepsAll(){
+        var finished=task("hearth",2);
+        var unstarted=task("harvest",2,"plot","eat");
+        var trade=task("fair",2,"trade");
+        var paths=List.of(finished,unstarted,trade);
+        assertEquals(List.of(trade),FieldPath.visible(paths,false));
+        assertEquals(paths,FieldPath.visible(paths,true));
+        assertEquals(List.of(unstarted),FieldPath.visible(List.of(finished,unstarted),false));
+        assertTrue(FieldPath.visible(List.of(finished),false).isEmpty());
+    }
+    @Test void absentOrEmptyPathsDoNotBecomeNextActions(){
+        assertTrue(FieldPath.visible(List.of(),false).isEmpty());
+        assertTrue(FieldPath.visible(List.of(task("hearth",0)),false).isEmpty());
+    }
     private static Trail.Route task(String id,int total,String... todo) {
         return new Trail.Route(BASE+id,total,Arrays.stream(todo).map(List::of).toList());
     }

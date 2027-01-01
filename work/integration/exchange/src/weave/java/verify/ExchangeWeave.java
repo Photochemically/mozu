@@ -324,6 +324,11 @@ public final class ExchangeWeave extends P2Weave {
         provider.sequence(root+"inventory.ResultSlot","checkTakeAchievements","ForgeEventFactory.firePlayerCraftingEvent");
         provider.sequence(root+"inventory.ResultSlot","onTake","checkTakeAchievements","getRemainingItemsFor","removeItem");
         provider.sequence(root+"inventory.ResultSlot","onQuickCraft","checkTakeAchievements");
+        provider.sequence(root+"inventory.FurnaceResultSlot","onTake","checkTakeAchievements");
+        provider.sequence(root+"inventory.FurnaceResultSlot","onQuickCraft","checkTakeAchievements");
+        provider.sequence(root+"inventory.FurnaceResultSlot","checkTakeAchievements","onCraftedBy","ForgeEventFactory.firePlayerSmeltedEvent");
+        provider.sequence("net.minecraft.server.PlayerAdvancements","award","AdvancementProgress.grantProgress","ForgeEventFactory.onAdvancementProgressedEvent");
+        provider.sequence("net.minecraft.server.PlayerAdvancements","revoke","AdvancementProgress.revokeProgress","ForgeEventFactory.onAdvancementProgressedEvent");
         provider.sequence(root+"inventory.MerchantResultSlot","onTake","take","notifyTrade");
         provider.sequence(root+"item.trading.MerchantOffer","take","satisfiedBy","getCostA","shrink","getCostB","shrink");
         provider.sequence(root+"entity.npc.AbstractVillager","notifyTrade","increaseUses","TradeWithVillagerEvent.<init>","post");

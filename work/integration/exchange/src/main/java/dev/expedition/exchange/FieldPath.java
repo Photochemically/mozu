@@ -97,16 +97,26 @@ final class FieldPath {
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,help)));
     }
 
-    static int show(ServerPlayer player) {
+    static List<Trail.Route> visible(List<Trail.Route> paths,boolean all){
+        if(all)return paths;
+        var first=preferred(paths,null);
+        if(first!=null)return List.of(first);
+        return paths.stream().filter(r->r.total()>0 && !r.finished()).limit(1).toList();
+    }
+    static int show(ServerPlayer player) {return show(player,false);}
+    static int show(ServerPlayer player,boolean all) {
         var paths=read(player);
         if(paths.isEmpty()){
             player.sendSystemMessage(Component.literal("当前未启用生活手记。").append(Exchange.action("全部工具","menu")));
             return 0;
         }
         long complete=paths.stream().filter(Trail.Route::finished).count();
-        player.sendSystemMessage(Component.literal("生活手记 "+complete+"/"+paths.size()+" · 顺序不限，悬停看做法")
-            .withStyle(ChatFormatting.GOLD));
-        for(var task:paths) {
+        var visible=visible(paths,all);
+        var head=Component.literal("生活手记 "+complete+"/"+paths.size()).withStyle(ChatFormatting.GOLD);
+        if(all)head.append(" · 顺序不限，悬停看做法").append(Exchange.action("只看下一项","path"));
+        else head.append(visible.isEmpty()?" · 都已完成":" · 可以先试试").append(Exchange.action("全部手记","path all"));
+        player.sendSystemMessage(head);
+        for(var task:visible) {
             var line=describe(player,task);
             switch(task.id().substring(BASE.length())){
                 case "fair" -> { if(Exchange.loaded.marketMinutes()>0)line.append(Exchange.action("问价","market")); }
@@ -119,8 +129,12 @@ final class FieldPath {
                 case "survey" -> { if(Exchange.loaded.departure().enabled())line.append(Exchange.action("出发","trip")); }
             }
             player.sendSystemMessage(line);
+            if(!all && !task.pending().isEmpty()){
+                var first=new Trail.Route(task.id(),task.total(),List.of(task.pending().get(0)));
+                for(String tip:tips(first))player.sendSystemMessage(Component.literal(tip).withStyle(ChatFormatting.GRAY));
+            }
         }
-        var footer=Component.literal("物品可分次取得，吃饭和交易需亲自完成。");
+        var footer=Component.literal(all?"物品可分次取得，吃饭和交易需亲自完成。":"");
         if(MidDesk.available(player))footer.append(Exchange.action("中期路线","path mid"));
         if(MasterDesk.available(player))footer.append(Exchange.action("高阶研习","path master"));
         player.sendSystemMessage(footer.append(Exchange.action("全部工具","menu")));

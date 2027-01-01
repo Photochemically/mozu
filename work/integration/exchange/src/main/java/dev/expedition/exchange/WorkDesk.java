@@ -11,13 +11,53 @@ import dev.expedition.exchange.WorkFloor.Level;
 final class WorkDesk {
     private WorkDesk(){}
     static MutableComponent link(SupplyJob job){return action("下一步",job.command()+" next");}
+    private static String instruction(WorkOrder.Action step){
+        if(!step.gap().isEmpty())return "先备料";
+        return switch(step.site().level()){
+            case READY -> "下一步";
+            case VERIFY -> "先确认";
+            case ADJUST -> "先调整";
+            case PLACE -> "先摆放";
+            case FIND -> "找工位";
+        };
+    }
+
+    // A follow-up stays on one suggestion. Recipe quantities and warnings are still accessible.
+    static MutableComponent brief(SupplyJob job,WorkOrder order,SourceBill quote){
+        var a=order.best();
+        if(a==null){
+            if(!job.forge() && order.pending().isEmpty())
+                return Component.literal("本次研习条件已齐").append(action("查看补给","rewards master"));
+            String why=!quote.missing().isEmpty()?"仍缺 "+quote.missing().size()+" 种材料":
+                    quote.manual()>0?"还需手动选料":"暂无待加工批次";
+            return Component.literal(why).append(SourceDesk.link(job));
+        }
+        if(a.held())return Component.literal("待登记 · ").append(name(a.product()))
+                .append("，请重新拿入背包").append(link(job));
+        var site=a.site();
+        var row=Component.literal(instruction(a)+" · ");
+        if(!a.gap().isEmpty())row.append(bill(a.gap()));
+        else row.append(site.station()+(site.pos()==null?"":"（"+site.pos().directions()+"）"));
+        row.append(" → ").append(name(a.product())).append(" ×"+a.units());
+        var tip=Component.literal(a.inputs().isEmpty()?"核对书架原料格":"每批放 ");
+        if(!a.inputs().isEmpty())tip.append(bill(a.inputs()));
+        if(!site.reason().isEmpty())tip.append("\n"+site.reason());
+        if(!a.note().isEmpty())tip.append("\n"+a.note());
+        tip.append("\n未查机内物品、占用或后续供能。");
+        return row.withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,tip)))
+                .append(action("明细",job.command()+" next"));
+    }
+
     static void show(ServerPlayer p,SupplyJob job,WorkOrder order,SourceBill quote){
         show(p,job,order,quote,false);
     }
     static void show(ServerPlayer p,SupplyJob job,WorkOrder order,SourceBill quote,boolean inList){
         var step=order.best();
         var nav=action("重查",job.command()+" next");
-        if(!inList)nav.append(SourceDesk.link(job));
+        if(!inList){
+            nav.append(SourceDesk.link(job));
+            if(step!=null)nav.append(SourceDesk.followLink(p,job));
+        }
         if(quote.missing().containsKey(ForgePlan.MECHANISM) && job.forge())
             nav.append(action("查装配",SupplyJob.forge(job.scope(),job.extra()).path()+" assembly"));
         if(step==null){
@@ -36,13 +76,7 @@ final class WorkDesk {
         var site=step.site();
         boolean missing=!step.gap().isEmpty();
         boolean ready=!missing && site.level()==Level.READY;
-        String instruction=missing?"先备料":switch(site.level()){
-            case READY -> "下一步";
-            case VERIFY -> "先确认";
-            case ADJUST -> "先调整";
-            case PLACE -> "先摆放";
-            case FIND -> "找工位";
-        };
+        String instruction=instruction(step);
         var tip=Component.literal("按本次背包和周围各方向 4 格内的已加载工位估算。\n未查机内物品、占用或后续供能。");
         if(!step.inputs().isEmpty())tip.append("\n每批 ").append(bill(step.inputs()));
         var row=Component.literal(instruction+" · "+site.station()+(site.pos()==null?"":"（"+site.pos().directions()+"）"))

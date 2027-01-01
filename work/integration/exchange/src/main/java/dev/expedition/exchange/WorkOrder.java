@@ -8,6 +8,9 @@ import static dev.expedition.exchange.MasterGoods.*;
 /** One feasible batch against allocated, physical inputs only. Never forward simulated output. */
 final class WorkOrder {
     final WorkFloor floor;
+    private Set<String> pending=Set.of();
+    void track(Set<String> goals){pending=Set.copyOf(goals);}
+    Set<String> pending(){return pending;}
     private final List<Action> candidates=new ArrayList<>();
     WorkOrder(WorkFloor floor){this.floor=floor;}
     record Action(String product,int units,int batches,Map<String,Integer> inputs,Map<String,Integer> gap,

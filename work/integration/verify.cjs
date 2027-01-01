@@ -776,6 +776,23 @@ test('高阶工序沿用现有指南页，按个人行程开关显示重查命�
   assert(page.includes('下一步'));
   assert.equal(page.includes('/mozu trip next'),!!(m.field_departure && m.field_journey));
 });
+test('取件后核对只在可记目标的版本出现，保留原有领取和进度数据',()=>{
+  const m=config.modules;
+  if(!m.field_guide)return;
+  const page=built.book.pages.map(require('./guide.cjs').plain).find(p=>p.startsWith('三条高阶路线\n'))||'';
+  assert.equal(page.includes('取件后自动核对'),!!(m.field_guide&&m.progression&&m.field_path&&m.milestone_choices&&m.field_departure&&m.field_journey));
+  if(!m.field_path || !m.progression || !m.milestone_choices)return;
+  const data='kubejs/data/expedition/';
+  const defs=JSON.parse(built.files.get(data+'expedition_exchange/choices.json').content);
+  assert.equal(defs.nodes.filter(x=>x.id==='master').length,1);
+  for(const id of ['mysticism','resonance']){
+    const path=data+'advancements/progression/'+id+'.json';
+    const row=built.files.get(path);
+    if(!row)continue;
+    const a=JSON.parse(row.content);
+    assert.deepEqual(a.requirements,Object.keys(a.criteria).map(k=>[k]));
+  }
+});
 test('交易引用和节点来源完整，组件数据没有缺失物品、悬空成就或空奖励',()=>{
   const file=name=>JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/'+name+'.json').content);
   const vanilla=new Set('iron_ingot gold_ingot copper_ingot copper_block quartz slime_ball shield cobblestone oak_planks leather redstone coal glass string'.split(' ').map(id=>'minecraft:'+id));

@@ -66,6 +66,7 @@ final class MasterDesk {
     }
     static Plan additional(ServerPlayer p,String track,Map<String,Integer> committed,Set<String> projected,WorkOrder order){
         var goals=targets(p,track);
+        if(order!=null)order.track(goals);
         var overlap=shared(goals,projected);
         if(order!=null)for(String id:overlap.values())if(committed.getOrDefault(id,0)>0)order.register(id);
         goals.removeAll(overlap.keySet());

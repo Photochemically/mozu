@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="work-receipt-0840"></a>
+[0.84.0 工坊取件核对与手记简版](work/integration/EXCHANGE.md#work-receipt-0840)使用同版联动包与 `expedition-exchange-0.84.0.jar`，组件 2,520,662 字节，SHA-256 `82ae87c6f991319843c1fae9222a9a116e301b5c79b21ebfab9b3e8461e417a6`。未增加运行时依赖。离线核对沿用 Forge 1.20.1-47.4.10 原件，增加熔炉普通取件、快速取件、取件通知及个人进度授予和撤销的调用顺序检查。
+
 <a id="next-work-0830"></a>
 [0.83.0 工坊下一步](work/integration/EXCHANGE.md#next-work-0830)使用同版联动包和 `expedition-exchange-0.83.0.jar`，组件 2,497,770 字节，SHA-256 `48f0c3ea005330844c65826b3661d01b69a352ef202e57555eee4d3382b6ba69`。编译动力工位检查时需解析机械动力基类继承的 Ponder 接口。构建任务先核对已锁定的 Create 6.0.8 原件指纹，再从内置依赖中取用 Ponder 1.0.91，仅加入编译路径。未新增运行时模组，未将依赖打入组件或提交原件。
 

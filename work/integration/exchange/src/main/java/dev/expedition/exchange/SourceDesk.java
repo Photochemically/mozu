@@ -30,11 +30,11 @@ final class SourceDesk {
             var p=c.getSource().getPlayerOrException();
             try{
                 var job=SupplyJob.read(ledger(p),p.getUUID());
-                if(job!=null)return run(p,job,"next");
+                if(job!=null)return run(p,job,"next",true);
             }catch(IllegalArgumentException changed){return fail(p,"个人材料目标待核，请查看 /mozu trip source。");}
-            p.sendSystemMessage(Component.literal("先选目标，点「记为目标」后可随时查下一步。").append(action("选目标","trip source")));
+            p.sendSystemMessage(Component.literal("先选目标，点「记为目标」开启取件核对。").append(action("选目标","trip source")));
             return 1;
-        });
+        }).then(literal("pause").executes(c->WorkFollow.pause(c.getSource().getPlayerOrException())));
     }
     static LiteralArgumentBuilder<CommandSourceStack> hub(){
         return literal("source").executes(c->resume(c.getSource().getPlayerOrException(),false))
@@ -43,6 +43,14 @@ final class SourceDesk {
     private static Component confirm(String label,String command){
         return Component.literal(" ["+label+"]").withStyle(s->s.withColor(ChatFormatting.AQUA)
                 .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,"/mozu "+command)));
+    }
+    static Component followLink(ServerPlayer p,SupplyJob job){
+        if(!JourneyLog.enabled())return Component.empty();
+        try{
+            if(job.equals(SupplyJob.read(ledger(p),p.getUUID())))
+                return WorkFollow.tracking(p,job)?action("暂停核对","trip next pause"):action("继续核对","trip next");
+            return confirm("记为目标",job.command()+" pin");
+        }catch(IllegalArgumentException invalid){return action("查看目标","trip source");}
     }
     static Component current(ServerPlayer p){
         var data=ledger(p);
@@ -74,6 +82,7 @@ final class SourceDesk {
             if(clear){
                 if(!JourneyLog.eligible(p) || !JourneyDesk.clearHands(p))return fail(p,"请关好菜单再取消目标。");
                 if(job!=null)root.remove(SupplyJob.KEY);
+                WorkFollow.clear(p);
                 DepotTransfer.cancel(p);
                 p.sendSystemMessage(Component.literal("已取消材料目标和本次木桶申请。"));
                 return 1;
@@ -88,6 +97,9 @@ final class SourceDesk {
         }catch(IllegalArgumentException changed){return fail(p,"材料目标记录异常，已保留原记录。");}
     }
     private static int run(ServerPlayer p,SupplyJob job,String op){
+        return run(p,job,op,false);
+    }
+    private static int run(ServerPlayer p,SupplyJob job,String op,boolean follow){
         boolean barrel=op.equals("check") || op.equals("take");
         if(barrel)DepotTransfer.cancel(p);
         if(!JourneyDesk.clearHands(p) || p.isSpectator() || !p.isAlive())return fail(p,"请收好物品并关闭菜单。");
@@ -102,10 +114,13 @@ final class SourceDesk {
                 DepotTransfer.cancel(p);
                 root.put(SupplyJob.KEY,job.write(p.getUUID()));
                 JourneyLog.attach(p,root);
-                p.sendSystemMessage(Component.literal("已替换个人材料目标。只记录选择，不自动取货。")
+                p.sendSystemMessage(Component.literal("已记下目标 · "+job.title()+"，不会自动取料。")
                     .append(confirm("取消目标","trip source clear")));
             }
+            if(follow || op.equals("pin"))WorkFollow.begin(p,job,order);
+            else if(op.equals("next"))WorkFollow.refresh(p,job,order);
             if(op.equals("next"))WorkDesk.show(p,job,order,quote);
+            else if(op.equals("pin"))p.sendSystemMessage(WorkDesk.brief(job,order,quote));
             else display(p,job,quote,order);
             return 1;
         }catch(RuntimeException|LinkageError changed){
@@ -118,7 +133,7 @@ final class SourceDesk {
         var title=Component.literal(job.title()+" · 现货以外").withStyle(ChatFormatting.GOLD)
             .append(action("用料明细",job.detail()));
         if(job.forge() && !job.research())title.append(action(job.parts()?"改查加工料":"改查现成件",job.components(!job.parts()).command()));
-        if(JourneyLog.enabled())title.append(confirm("记为目标",job.command()+" pin"));
+        if(JourneyLog.enabled())title.append(followLink(p,job));
         p.sendSystemMessage(title);
         WorkDesk.show(p,job,order,quote,true);
         MasterReturn.show(p,quote.applied(),Map.of());

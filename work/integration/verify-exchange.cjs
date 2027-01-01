@@ -717,6 +717,13 @@ function inspect(config=cfg) {
   contains('WorkScan',['m_7131_','WorkFloor','WorkScan$Create']);
   contains('WorkScan$Create',['KineticBlockEntity','getSpeed','isSpeedRequirementFulfilled','getHeatLevelOf','testBlazeBurner']);
   contains('WorkDesk',['WorkOrder','WorkFloor','SourceDesk','assembly']);
+  contains('WorkFollow',['WorkReceipt$Baseline','ItemCraftedEvent','ItemSmeltedEvent','AdvancementProgressEvent','PlayerChangedDimensionEvent','PlayerLoggedOutEvent','PlayerTickEvent','SupplyJob','WorkScan','SourceProbe','JourneyDesk','WorkDesk']);
+  contains('WorkReceipt$Baseline',['compare','addedStock','relevant']);
+  contains('WorkDesk',['brief']);
+  contains('WorkOrder',['track','pending']);
+  contains('Exchange',['WorkFollow']);
+  contains('SourceDesk',['WorkFollow','pause']);
+  contains('FieldPath',['path all','visible']);
   contains('WorkOrder',['MasterPlan','ForgeSupply','ForgePlan','WorkFloor']);
   contains('SourceDesk',['WorkDesk','WorkScan','WorkOrder']);
   contains('ForgeDesk',['WorkOrder','WorkDesk']);

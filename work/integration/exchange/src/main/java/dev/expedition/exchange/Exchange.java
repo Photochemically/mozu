@@ -63,6 +63,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(DepotTransfer.class);
         MinecraftForge.EVENT_BUS.register(CampMeal.class);
         MinecraftForge.EVENT_BUS.register(RepairWatch.class);
+        MinecraftForge.EVENT_BUS.register(WorkFollow.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
         MinecraftForge.EVENT_BUS.register(LimboTrial.class);
     }
@@ -77,6 +78,7 @@ public final class Exchange {
                     name->manager.getResource(ResourceLocation.parse("expedition:expedition_exchange/"+name+".json")).isPresent(),
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
                 RepairWatch.stop();
+                WorkFollow.reset();
                 FieldSurvey.stop();
                 MarketDesk.reset();
                 TripCrew.reset();
@@ -104,6 +106,7 @@ public final class Exchange {
         TripCrew.reset();
         SupplyRefill.reset();
         RepairWatch.stop();
+        WorkFollow.reset();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }
 
@@ -141,7 +144,9 @@ public final class Exchange {
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(literal("menu").executes(c->menu(c.getSource().getPlayerOrException())))
-            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException())).then(MidDesk.commands()).then(MasterDesk.commands()))
+            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException()))
+                .then(literal("all").executes(c->FieldPath.show(c.getSource().getPlayerOrException(),true)))
+                .then(MidDesk.commands()).then(MasterDesk.commands()))
             .then(gear)
             .then(RationShelf.commands())
             .then(FindShelf.commands())
@@ -345,10 +350,13 @@ public final class Exchange {
         }
         var paths=FieldPath.read(player);
         var task=FieldPath.preferred(paths,suggestion);
+        var work=WorkFollow.summary(player);
         player.sendSystemMessage(header);
         if(choice!=null) {
             player.sendSystemMessage(Component.literal(choice.title()+" · 点击后回车确认 ")
                 .append(button(choice,"gear",true)).append(" ").append(button(choice,"materials",true)));
+        } else if(work!=null) {
+            player.sendSystemMessage(work);
         } else if(task!=null) {
             player.sendSystemMessage(Component.literal("可先试试  ").append(FieldPath.describe(player,task)));
         } else if(next!=null) {
@@ -365,7 +373,7 @@ public final class Exchange {
         if(loaded.departure().enabled()){
             shortcuts.append(action("出发清单","trip"));
             var personal=ledger(player);
-            if(personal!=null && personal.contains(SupplyJob.KEY))shortcuts.append(action("工坊下一步","trip next"));
+            if((work==null || choice!=null) && personal!=null && personal.contains(SupplyJob.KEY))shortcuts.append(action("工坊下一步","trip next"));
         }
         shortcuts.append(action("全部工具","menu"));
         player.sendSystemMessage(shortcuts);

@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.83.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.84.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.84.0 工坊取件核对与手记简版](work/integration/EXCHANGE.md#work-receipt-0840)沿用个人材料目标。确认保存或主动恢复后，WorkFollow 临时跟进当前玩家的一道工序。WorkReceipt 对照随身净增、用料变化、本人取件事件和实际进度。只有目标物资变化或对应研习通知才触发工位重查。结果没有发奖、取料或代加工权限，退出不持久化核对过程。生活手记默认展示一项建议，全部内容仍可查看。
 
 [0.83.0 工坊下一步](work/integration/EXCHANGE.md#next-work-0830)把本人正在准备的装备、研习或附加目标转成一批具体操作。WorkScan 只在查询时读取附近已加载区域，WorkFloor 核对相对位置、工作盆、热度和转速。MasterPlan 保留每步的原配方，WorkOrder 复用已有备料分配，用一批的实际投入筛选候选，WorkDesk 负责方向、数量和重查入口。仅提供建议，不开机、不代取、不新增进度或后台任务。
 

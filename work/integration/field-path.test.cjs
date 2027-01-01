@@ -304,6 +304,41 @@ test('compact recipe guidance stays in the existing book and hides the bookmark 
     assert(!page(off(key)).includes('/mozu trip next'));
   assert(page(off('base_depot')).includes('/mozu trip next'));
 });
+test('follow-up is private, bounded, and waits for a settled inventory and a live bookmark',()=>{
+  const follow=java('WorkFollow'),source=java('SourceDesk'),root=java('Exchange');
+  assert.match(source,/if\(follow \|\| op.equals\("pin"\)\)WorkFollow.begin/);
+  assert.match(source,/root.remove\(SupplyJob.KEY\);[\s\S]*WorkFollow.clear/);
+  assert.match(source,/literal\("pause"\).*WorkFollow.pause/);
+  assert.match(source,/return confirm\("记为目标",job.command\(\)\+" pin"\)/);
+  assert.match(java('WorkDesk'),/if\(step!=null\)nav.append\(SourceDesk.followLink/);
+  assert.match(root,/EVENT_BUS.register\(WorkFollow.class\)/);
+  assert.equal(root.match(/WorkFollow.reset\(\)/g).length,2);
+  for(const e of ['PlayerLoggedOutEvent','PlayerChangedDimensionEvent','PlayerEvent.Clone','ItemSmeltedEvent',
+    'ItemCraftedEvent','AdvancementProgressEvent.ProgressType.REVOKE','TickEvent.Phase.END'])assert(follow.includes(e));
+  assert.match(follow,/Map<UUID,Watch> ACTIVE/);
+  assert.match(follow,/JourneyLog.eligible\(p\)[\s\S]*w.window.valid[\s\S]*JourneyDesk.clearHands\(p\)[\s\S]*baseline.addedStock[\s\S]*SupplyJob.read[\s\S]*advance\(p,w,current,take\)/);
+  assert.match(follow,/getContainerSize\(\)[\s\S]*standard\(s\)[\s\S]*isSameItemSameTags\(product,s\)/);
+  assert.match(follow,/WorkScan.inspect\(p\)[\s\S]*SourceProbe.read[\s\S]*baseline.compare[\s\S]*order.pending\(\)/);
+  assert.match(java('MasterDesk'),/order.track\(goals\);[\s\S]*goals.removeAll\(overlap.keySet\(\)\)/);
+  const hooks=follow.slice(follow.indexOf('private static void taken'),follow.indexOf('private static void advance'));
+  assert.doesNotMatch(hooks,/WorkScan|SourceProbe|WorkDesk.show|\.award\(/);
+  assert.doesNotMatch(follow+java('WorkReceipt'),/DepotTransfer|\.give\(|\.award\(|\.deliver\(|\.shrink\(|\.grow\(|setItem\(|setChanged\(|getPersistentData|\.extractItem\(|\.insertItem\(|getCapability\(|getChunk\(|getBlockEntity\(/);
+});
+test('short path and full path use the same tasks, with available rewards still first',()=>{
+  const src=java('Exchange'),path=java('FieldPath');
+  assert.match(src,/literal\("all"\).*FieldPath.show\(.*true\)/);
+  assert.match(src,/if\(choice!=null\)[\s\S]*else if\(work!=null\)[\s\S]*else if\(task!=null\)/);
+  assert.match(path,/visible\(paths,all\)[\s\S]*"全部手记","path all"[\s\S]*for\(var task:visible\)/);
+  assert.match(path,/if\(all\)return paths;/);
+});
+test('follow-up guidance fits the same book page with disabled components',()=>{
+  for(const b of [current,off('relic_forging'),off('field_departure'),off('field_journey'),off('base_depot'),off('precision_supply')]){
+    const page=b.book.pages.map(plain).find(p=>p.startsWith('三条高阶路线\n'));
+    assert.equal(page.includes('取件后自动核对'),page.includes('/mozu trip next'));
+    const height=page.split('\n').reduce((n,row)=>n+Math.max(1,Math.ceil([...row].reduce((sum,k)=>sum+(k.charCodeAt(0)<128?6:10),0)/110)),0);
+    assert(height<=14,page+' lines '+height);
+  }
+});
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');
   const menu=src.slice(src.indexOf('private static int menu('),src.indexOf('static MutableComponent profession('));
