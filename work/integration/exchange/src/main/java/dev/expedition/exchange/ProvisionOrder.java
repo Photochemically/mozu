@@ -72,7 +72,13 @@ final class ProvisionOrder {
     }
 
     record Routes(Set<Lamp> lamps,Set<String> deploy,boolean hand,boolean hot,
-                  int spout,boolean bottle,List<FieldFind.Supply> mills){}
+                  int spout,boolean bottle,List<FieldFind.Supply> mills,CoastPlan.Routes coast){
+        Routes(Set<Lamp> lamps,Set<String> deploy,boolean hand,boolean hot,int spout,boolean bottle,List<FieldFind.Supply> mills){
+            this(lamps,deploy,hand,hot,spout,bottle,mills,null);
+        }
+    }
+    final CoastPlan.Plan shore;
+    int prepared(){return food.total()+shore.local();}
     final Split lights,meals,powders;
     final LightPlan lamps;
     final FieldRation.Batch food;
@@ -147,7 +153,9 @@ final class ProvisionOrder {
         take(r.hand,food.hand());
         take(r.basin,food.mix());
         take(WRAP,food.hand()+food.mix());
-        missingMeals=Math.max(0,meals.produce-food.total());
+        shore=CoastPlan.ready(dive?routes.coast:null,stock,meals.produce-food.total());
+        shore.held.forEach(this::take);
+        missingMeals=Math.max(0,meals.produce-prepared());
 
         // Reserve a second, explicitly conditional batch only if all dry inputs exist.
         // The chocolate press has no item input. No fluid in a tank is ever assumed to be present.

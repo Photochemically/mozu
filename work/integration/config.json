@@ -1,5 +1,5 @@
 {
-  "version": "0.76.0",
+  "version": "0.77.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -130,6 +130,8 @@
     "honey_processing": true,
     "field_care": true,
     "field_market": true,
-    "wandering_barter": true
+    "wandering_barter": true,
+    "field_coast": true,
+    "coast_processing": true
   }
 }

@@ -21,7 +21,7 @@ record ResupplyPlan(Mode mode,Stock target,Stock ready,ProvisionOrder.Routes rou
         }
         var food=FieldRation.valueOf(mode.name());
         var cooking=Set.of(food.food,food.hand,food.basin,FieldRation.WRAP);
-        inputs.forEach((id,n)->planner.hold(id,n,cooking.contains(id)?Reason.MEAL:Reason.LIGHT));
+        inputs.forEach((id,n)->planner.hold(id,n,cooking.contains(id) || order.shore.held.containsKey(id)?Reason.MEAL:Reason.LIGHT));
         order.afterFluid.get(0).forEach((id,n)->planner.hold(id,n,Reason.FLUID));
         return new ResupplyPlan(mode,target,ready,routes,order);
     }
@@ -33,7 +33,7 @@ record ResupplyPlan(Mode mode,Stock target,Stock ready,ProvisionOrder.Routes rou
         return parts.length()==0?"无":parts.toString();
     }
     Stock make(){
-        return new Stock(order.lamps.added(mode==Mode.DIVE),order.food.total(),order.powderOutput());
+        return new Stock(order.lamps.added(mode==Mode.DIVE),order.prepared(),order.powderOutput());
     }
     Stock gaps(boolean full){
         var need=target.missing(ready);

@@ -44,6 +44,8 @@ public final class MarketDesk {
                 var p=c.getSource().getPlayerOrException();visits.leave(p);
                 p.sendSystemMessage(Component.literal("已收起问价单。"));return 1;
             }));
+        root.then(route("pond",Goal.stocking()));
+        root.then(route("coast",Goal.shore(false)).then(route("long",Goal.shore(true))));
         root.then(route("kit",new Goal(null,false,false,false))
             .then(route("long",new Goal(null,true,false,false))));
         for(var med:Medicine.values()){
@@ -72,9 +74,11 @@ public final class MarketDesk {
         if(goal!=null)line.append(action("重算",goal.key())).append(action("收起","market off"));
         line.append("\n").append(action("三瓶底料","market kit")).append(action("长途底料","market kit long"))
             .append(action("选剂量","brew"));
+        if(loaded.coast())line.append("\n").append(action("沿海行粮","market coast")).append(action("长途鱼餐","market coast long")).append(action("活鱼放养","market pond"));
         for(var med:Medicine.values())line.append(action(med.title,"market "+med.key()));
         p.sendSystemMessage(line);
         p.sendSystemMessage(Component.literal("农民收庄稼，大师可能出售金胡萝卜和闪烁的西瓜片。牧师收空瓶和下界疣，也卖红石和萤石。流浪商人偶有药草。"));
+        if(loaded.coast())p.sendSystemMessage(Component.literal("去渔夫处看本次收鱼和代煮的实价。散装河豚能酿药或做行粮，两张单选一张，活鱼另计。"));
         if(FarmOrders.enabled(catalog()))p.sendSystemMessage(Component.literal("多余的蜜脾也能搭配曲奇，交给职业房皮肤商。")
             .append(action("查农产委托","orders farm")));
         if(loaded.wandering())p.sendSystemMessage(Component.literal("流浪商人另带一单。两颗绿宝石和两份蜜脾换一条河豚，或一颗绿宝石和一瓶蜂蜜换两份发酵蛛眼。每人带一种，共两次。蜂蜜连瓶交付。"));
@@ -86,19 +90,27 @@ public final class MarketDesk {
         visits.leave(p);
         try{
             var supply=prepare(p,goal);
-            var quote=supply.list.reserve(supply.bag);
-            visits.select(p,goal,p.server.getTickCount(),loaded.marketMinutes());
             var title=Component.literal("问价 · "+goal.label()).withStyle(ChatFormatting.GOLD);
             title.append(action("换单","market")).append(action("收起","market off"));
             p.sendSystemMessage(title);
-            details(p,supply,quote);
-            p.sendSystemMessage(Component.literal("接下来 "+loaded.marketMinutes()+" 分钟内打开农民、牧师或流浪商人的菜单查看实价。每次单独重算，按游戏时间计，离线或重新加载数据后清除。"));
+            if(goal.pond())pond(p,supply.pond());
+            else details(p,supply,supply.list.reserve(supply.bag));
+            visits.select(p,goal,p.server.getTickCount(),loaded.marketMinutes());
+            p.sendSystemMessage(Component.literal("接下来 "+loaded.marketMinutes()+" 分钟内打开农民、牧师、"+(loaded.coast()?"渔夫、":"")+"流浪商人的菜单查看实价。按游戏时间计，离线或重新加载数据后清除。"));
             return 1;
         }catch(RuntimeException|LinkageError unavailable){
-            return fail(p,"无法核实所选路线，已收起旧单。请先查备药配方。");
+            visits.leave(p);
+            return fail(p,"无法核实所选路线，已收起旧单。请用 /mozu check 核对组件和配方。");
         }
     }
-    private record Supply(ListForTrip list,Map<String,Integer> bag){}
+    private record Supply(ListForTrip list,Map<String,Integer> bag,Map<String,Integer> live){
+        CoastPond pond(){
+            // Count containers for capture only after reserving empty pails for the care kit.
+            int milk=Math.max(0,list.milk()-bag.getOrDefault(CarePlan.MILK,0));
+            return new CoastPond(live,bag.getOrDefault("minecraft:water_bucket",0),
+                Math.max(0,bag.getOrDefault(CarePlan.BUCKET,0)-milk),bag.getOrDefault(EM,0));
+        }
+    }
     private static boolean plain(ItemStack s){
         return !s.isEmpty() && !s.hasTag() && s.getCount()<=s.getMaxStackSize() && s.getMaxStackSize()<=64
             && !s.save(new net.minecraft.nbt.CompoundTag()).contains("ForgeCaps") && ItemStack.isSameItemSameTags(s,sample(id(s)));
@@ -115,13 +127,33 @@ public final class MarketDesk {
                 throw new IllegalArgumentException("Changed brew");
             bill=BrewPlan.plan(med,stock,target,goal.plus(),goal.plant());
         }
+        CoastPlan.Request coast=null;
+        if(goal.pond()){
+            if(!loaded.coast())throw new IllegalArgumentException("Disabled pond");
+            bill=new BrewPlan.Bill(0,0,0,0,0,List.of(),Map.of());
+        }
+        if(goal.coast()){
+            var pack=DepartureBag.supplies(p);
+            int count=loaded.departure().target(FieldKits.Mode.DIVE,goal.longer()).meals();
+            coast=new CoastPlan.Request(count,pack.food(FieldRation.DIVE)+pack.bottles(FieldRation.DIVE),CoastRoutes.live(p));
+            bill=new BrewPlan.Bill(0,0,0,0,0,List.of(),Map.of());
+        }
         var bag=new HashMap<String,Integer>();
+        var live=new TreeMap<String,Integer>();
         // Trade auto-fill looks only at the 36 main slots. Do not sell supplies held in the off hand.
-        for(var s:p.getInventory().items)if(!s.isEmpty() && id(s).startsWith("minecraft:") && plain(s))
-            bag.merge(id(s),s.getCount(),Integer::sum);
+        for(var s:p.getInventory().items){
+            if(s.isEmpty())continue;
+            String key=id(s);
+            if(CoastPlan.LIVE.contains(key)){
+                if(loaded.coast() && s.getCount()==1)live.merge(key,1,Integer::sum);
+            }else if((key.startsWith("minecraft:") || coast!=null && CoastPlan.IMPORTS.contains(key)) && plain(s))
+                bag.merge(key,s.getCount(),Integer::sum);
+        }
+        var off=p.getOffhandItem();
+        if(loaded.coast() && off.getCount()==1 && CoastPlan.LIVE.contains(id(off)))live.merge(id(off),1,Integer::sum);
         var rule=loaded.care();
-        var routes=MarketRoutes.live(p,bill,goal.plant());
-        return new Supply(new ListForTrip(bill,routes,rule.bottles(goal.longer()),rule.milk()),bag);
+        var routes=goal.pond() || goal.coast()?new Routes(Set.of(),false,false,0,0):MarketRoutes.live(p,bill,goal.plant());
+        return new Supply(new ListForTrip(bill,routes,rule.bottles(goal.longer()),rule.milk(),coast),bag,live);
     }
     private static MutableComponent amount(String key,int n){
         return Component.empty().append(sample(key).getHoverName()).append(" ×"+n);
@@ -134,7 +166,34 @@ public final class MarketDesk {
         }
         return text;
     }
+    private static void pond(ServerPlayer p,CoastPond pond){
+        var msg=Component.literal("放养备忘 · 四种活鱼各带一桶。只看随身物品，含副手活鱼，重复花色按同种算。");
+        if(!pond.live().isEmpty())msg.append("\n已带 ").append(names(pond.live()));
+        if(pond.absent().isEmpty())msg.append("\n四种已齐。");
+        else{
+            msg.append("\n还缺 ").append(names(pond.absent()));
+            msg.append("\n自行捕捉 · 主背包有水桶 "+pond.water()+" 个，留出挤奶用桶后，还可装水 "+pond.toFill()+" 桶。");
+            if(pond.toMake()>0)msg.append("另备水桶 "+pond.toMake()+" 个。");
+            msg.append("\n也可问渔夫和流浪商人，按缺种单独算采购费。原版鲑鱼要自己捞。");
+        }
+        p.sendSystemMessage(msg.append(action("改备行粮","market coast")));
+    }
     private static void details(ServerPlayer p,Supply s,Basket b){
+        var coast=s.list.coast();
+        if(coast!=null){
+            var plan=coast.plan(s.bag);
+            var msg=Component.literal("潜水行粮和水下呼吸药水已带 "+coast.packed()+"/"+coast.target()+" 份。");
+            if(coast.need()>0)msg.append("补齐原料后可做 · "+plan.instructions()+"。生鱼和鲜海带需烟熏，干海带块需拆开。");
+            if(plan.cod+plan.salmon>0){
+                msg.append("\n每包用熟鱼一条、干海带两片、甜浆果、散装河豚和麻纤维各一份。");
+                if(coast.routes().cod() && coast.routes().salmon())msg.append("熟鳕鱼与熟鲑鱼可互换。");
+            }
+            String ext=coast.target()==loaded.departure().target(FieldKits.Mode.DIVE,true).meals()?" long":"";
+            p.sendSystemMessage(msg.append("\n与备药单二选一。").append(action("改备药","market dive"+ext))
+                .append(action("查供气","trip dive"+ext)).append(action("查放养","market pond")));
+        }
+        if(!s.live.isEmpty())p.sendSystemMessage(Component.literal("单独携带 · ").append(names(s.live))
+            .append("。只报种类和桶数，含命名活鱼，不计食材、药材或空桶。"));
         var held=new TreeMap<String,Integer>();
         s.bag.forEach((id,n)->{int used=n-b.free().getOrDefault(id,0);if(used>0)held.put(id,used);});
         var line=Component.literal("随身预留 · "+(held.isEmpty()?"暂无":"")).append(names(held));
@@ -155,6 +214,7 @@ public final class MarketDesk {
         if(v.getClass()==WanderingTrader.class)return Shop.ROAD;
         if(v.getClass()!=Villager.class)return null;
         var job=((Villager)v).getVillagerData().getProfession();
+        if(loaded.coast() && job==VillagerProfession.FISHERMAN)return Shop.PIER;
         return job==VillagerProfession.FARMER?Shop.FARM:job==VillagerProfession.CLERIC?Shop.TEMPLE:null;
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
@@ -186,11 +246,11 @@ public final class MarketDesk {
         offers.add(new MerchantOffer(new ItemStack(Items.EMERALD,row.cost),input,output,Swap.LIMIT,0,0.0f));
         tag.putBoolean(STAMP,true);
     }
-    private static boolean protect(MerchantOffer o,int level){
+    private static boolean protect(MerchantOffer o,int level,Shop shop){
         if(o.getClass()!=MerchantOffer.class || o.getSpecialPriceDiff()>=0 || !o.getCostB().isEmpty())return false;
         var a=o.getBaseCostA();var out=o.getResult();
         if(!plain(a) || !plain(out))return false;
-        int diff=adjust(Shop.TEMPLE,level,id(a),a.getCount(),true,id(out),out.getCount(),
+        int diff=adjust(shop,level,id(a),a.getCount(),true,id(out),out.getCount(),
             o.getMaxUses(),o.getXp(),o.getPriceMultiplier(),o.getSpecialPriceDiff());
         if(diff==o.getSpecialPriceDiff())return false;
         o.setSpecialPriceDiff(diff);
@@ -204,6 +264,9 @@ public final class MarketDesk {
         return new Offer(slot,id(a),base.getCount(),a.getCount(),b.isEmpty()?"":id(b),b.getCount(),id(out),
             out.getCount(),o.getMaxUses()-o.getUses(),o.getMaxUses());
     }
+    private static boolean visible(Offer o,Shop shop){
+        return o!=null && (loaded.coast() || !o.displayOnly()) && o.known(shop);
+    }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void opening(PlayerContainerEvent.Open e){
         if(!(e.getEntity() instanceof ServerPlayer p))return;
@@ -214,11 +277,11 @@ public final class MarketDesk {
         try{
             if(shop==Shop.ROAD && loaded.wandering())addStock(v,menu);
             if(loaded.marketMinutes()==0)return;
-            if(shop==Shop.TEMPLE){
+            if(shop==Shop.TEMPLE || shop==Shop.PIER){
                 int level=((Villager)v).getVillagerData().getLevel();
                 boolean limited=false;
-                for(var o:menu.getOffers())limited|=protect(o,level);
-                if(limited)p.displayClientMessage(Component.literal("空瓶收购折扣已到下限，每颗绿宝石至少五瓶。"),true);
+                for(var o:menu.getOffers())limited|=protect(o,level,shop);
+                if(limited)p.displayClientMessage(Component.literal(shop==Shop.PIER?"渔获折扣下限 · 鳕鱼桶至少两颗绿宝石，收鳕鱼至少三条。":"空瓶收购折扣已到下限，每颗绿宝石至少五瓶。"),true);
             }
             var goal=visits.current(p,p.server.getTickCount());
             if(goal==null || menu.getOffers().size()>100)return;
@@ -227,10 +290,11 @@ public final class MarketDesk {
             int slot=0;
             for(var raw:menu.getOffers()){
                 var o=readOffer(raw,++slot);
-                if(o!=null && o.known(shop))offers.add(o);
+                if(visible(o,shop) && (!goal.pond() || CoastPond.relevant(shop,o)))offers.add(o);
             }
             if(offers.size()>10)p.sendSystemMessage(Component.literal("本次只统计窗口里前十笔可核实的相关报价。"));
-            var q=quote(supply.list,supply.bag,shop,offers.stream().limit(10).toList());
+            var visible=offers.stream().limit(10).toList();
+            var q=goal.pond()?supply.pond().quote(shop,visible):quote(supply.list,supply.bag,shop,visible);
             visits.start(p,menu,v,shop,goal);
             display(p,shop,goal,q);
         }catch(RuntimeException|LinkageError invalid){
@@ -252,10 +316,15 @@ public final class MarketDesk {
             if(o.left()==0)row.append(" · 售罄");
             else{
                 row.append(" · 余 "+o.left()+"/"+o.max());
-                if(l.suggested()>0)row.append(" · "+(o.earns()?"可交 ":"补缺 ")+l.suggested()+" 次");
+                if(goal.pond() && !q.start().shortfall().containsKey(o.result()))row.append(" · 已带此种");
+                else if(goal.pond() && l.suggested()==0 && l.possible()>0)row.append(" · 前项已分配，未计入");
+                else if(l.suggested()>0)row.append(" · "+(o.earns()?"可交 ":"补缺 ")+l.suggested()+" 次");
                 else if(l.possible()==0)row.append(" · 预留后缺 ").append(names(o.missing(q.start().free())));
                 else row.append(" · 单看可做 "+l.possible()+" 次");
             }
+            if(o.cooks())row.append(" · 代煮与交鱼二选一，未计入合计");
+            if(!goal.pond() && CoastPlan.LIVE.contains(o.result()))row.append(" · 活鱼，仅供放养参考");
+            if(o.result().equals(CoastPlan.KELP))row.append(" · 可留种，未计入采购");
             if(o.result().equals(GLOW) && l.suggested()>0)row.append(" · 需另行粉碎");
             if(o.first().equals(BrewPlan.BOTTLE))row.append(" · 先留酿药和采蜜用瓶");
             if(o.second().equals(CarePlan.HONEY))row.append(" · 连瓶交付");
@@ -263,7 +332,7 @@ public final class MarketDesk {
         }
         line.append("\n本店按顺序合计可收 "+q.income()+"、补缺需付 "+q.spent()+" 颗绿宝石。卖款不会提前抵扣。");
         if(!q.released().isEmpty())line.append("\n买成品可省下自有材料 ").append(names(q.released()));
-        if(q.spent()>0 && !q.after().shortfall().isEmpty())line.append("\n按建议采购后还缺 ").append(names(q.after().shortfall()));
+        if((q.spent()>0 || goal.pond()) && !q.after().shortfall().isEmpty())line.append("\n按建议采购后还缺 ").append(names(q.after().shortfall()));
         line.append(shop==Shop.ROAD?"\n流浪商人不补货。":"\n村民补货可能调价，重开再查。");
         p.sendSystemMessage(line.append("自动填充仍会取用预留品，成交前核对两格。"));
     }
@@ -278,7 +347,7 @@ public final class MarketDesk {
             int slot=m.getOffers().indexOf(raw)+1;
             if(slot<=0 || m.getOffers().get(slot-1)!=raw)return;
             var o=readOffer(raw,slot);
-            if(o!=null)visits.trade(p,m,v,role(v),o,StockQuote.after(o.base(),raw.getBaseCostA().getMaxStackSize(),
+            if(visible(o,role(v)))visits.trade(p,m,v,role(v),o,StockQuote.after(o.base(),raw.getBaseCostA().getMaxStackSize(),
                 raw.getUses(),raw.getMaxUses(),raw.getDemand(),raw.getSpecialPriceDiff(),raw.getPriceMultiplier()));
         }catch(RuntimeException|LinkageError ignored){ /* Keep the real transaction. */ }
     }

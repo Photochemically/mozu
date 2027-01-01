@@ -5,13 +5,19 @@ import static dev.expedition.exchange.MarketGoods.*;
 
 /** A timed intention is bound to the exact player session. A receipt is bound to one open menu. */
 final class MarketVisits<P,M,V> {
-    record Goal(BrewPlan.Medicine medicine,boolean longer,boolean plus,boolean plant){
+    record Goal(BrewPlan.Medicine medicine,boolean longer,boolean plus,boolean plant,Selection selection){
+        enum Selection { BREW, SHORE, POND }
+        boolean coast(){return selection==Selection.SHORE;}
+        boolean pond(){return selection==Selection.POND;}
+        static Goal stocking(){return new Goal(null,false,false,false,Selection.POND);}
+        Goal(BrewPlan.Medicine medicine,boolean longer,boolean plus,boolean plant){this(medicine,longer,plus,plant,Selection.BREW);}
+        static Goal shore(boolean longer){return new Goal(null,longer,false,false,Selection.SHORE);}
         String key(){
-            return "market "+(medicine==null?"kit":medicine.key())+(longer?" long":"")
+            return "market "+(pond()?"pond":coast()?"coast":medicine==null?"kit":medicine.key())+(longer?" long":"")
                 +(plus?" plus":"")+(plant?" plant":"");
         }
         String label(){
-            return (longer?"长途 · ":"")+(medicine==null?"酿造底料":medicine.label(plus)+(plant?" · 工业":" · 酿造台"));
+            return (longer?"长途 · ":"")+(pond()?"活鱼放养":coast()?"沿海行粮":medicine==null?"酿造底料":medicine.label(plus)+(plant?" · 工业":" · 酿造台"));
         }
     }
     private record Ticket(Goal goal,int tick,int duration){}
@@ -55,7 +61,7 @@ final class MarketVisits<P,M,V> {
     }
     void trade(P p,M menu,V vendor,Shop shop,Offer o,StockQuote next){
         var v=shops.get(p);
-        if(v!=null && v.menu==menu && v.vendor==vendor && v.shop==shop && o.known(shop) && o.left()<o.max())
+        if(v!=null && v.menu==menu && v.vendor==vendor && v.shop==shop && (v.goal.pond()?CoastPond.relevant(shop,o):o.known(shop)) && o.left()<o.max())
             v.receipt.record(o,shop==Shop.ROAD?null:next);
     }
     Visit<M,V> close(P p,M menu){

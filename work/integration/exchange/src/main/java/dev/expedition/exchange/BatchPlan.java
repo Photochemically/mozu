@@ -23,6 +23,8 @@ record BatchPlan(List<DepotTask> tasks){
         if(tasks.size()>LIMIT)throw new IllegalArgumentException("清单最多四项。");
         var seen=EnumSet.noneOf(Purpose.class);
         for(var task:tasks)if(!seen.add(task.purpose()))throw new IllegalArgumentException("重复任务。订单可直接选择两单。");
+        if(seen.contains(Purpose.COAST) && tasks.stream().anyMatch(t->t.trip().mode()==FieldKits.Mode.DIVE))
+            throw new IllegalArgumentException("潜水清单已含沿海行粮。请选择备餐或潜水。");
         if(seen.contains(Purpose.ROOM) && !Collections.disjoint(seen,List.of(Purpose.BED,Purpose.CARPET,Purpose.FRAME,Purpose.CANDLE)))
             throw new IllegalArgumentException("新屋已含床、地毯、展示框和蜡烛。请选整套或单件。");
     }

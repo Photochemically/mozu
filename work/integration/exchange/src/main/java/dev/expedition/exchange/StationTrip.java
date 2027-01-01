@@ -50,6 +50,11 @@ record StationTrip(Mode mode,boolean extended) {
             row.make("手作 "+order.food.hand()+" / 热搅拌 "+order.food.mix(),ration.item,
                 order.food.total(),Math.max(0,order.food.total()-meals));
         }
+        if(order.shore.local()>0){
+            order.shore.processes(row);
+            row.make("沿海加热搅拌",ration.item,order.shore.local(),0);
+            row.notes.add(order.shore.instructions()+"。");
+        }
         int powder=0;
         for(var grind:order.grind){
             int excess=Math.max(0,powder+grind.output()-powders);

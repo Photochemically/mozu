@@ -1,0 +1,148 @@
+{
+  "id": "field_coast",
+  "title": "渔夫问价与沿海潜水行粮",
+  "requires": [
+    "expedition_exchange",
+    "create",
+    "immersiveengineering",
+    "kubejs"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/coast.json": {
+      "schema": 1,
+      "coast": [
+        {
+          "cod": 3,
+          "bucket": 2,
+          "kelp": 2
+        }
+      ]
+    }
+  },
+  "recipes": {
+    "coast_wrap_cod": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:cooked_cod"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:sweet_berries"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:pufferfish"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:hemp_fiber"
+        }
+      ],
+      "results": [
+        {
+          "item": "kubejs:expedition_ration_dive",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "coast_wrap_salmon": {
+      "type": "create:mixing",
+      "heatRequirement": "heated",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:cooked_salmon"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:dried_kelp"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:sweet_berries"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:pufferfish"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:hemp_fiber"
+        }
+      ],
+      "results": [
+        {
+          "item": "kubejs:expedition_ration_dive",
+          "count": 1
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:cod": [
+      "整批交给渔夫前，先用 /mozu market coast 看还要留几条。生鳕鱼可用烟熏炉加工。",
+      "渔夫也可能收一颗绿宝石和六条生鳕鱼，代煮成六条熟鳕鱼。折扣和余量以窗口为准。"
+    ],
+    "minecraft:salmon": [
+      "鲑鱼和鳕鱼都能做潜潮莓果。渔夫代煮一次要六条同种生鱼，少量渔获可以自己烟熏。",
+      "长途打捞前用 /mozu market coast long 查余量，换成备药单时会重新留料。"
+    ],
+    "minecraft:cooked_cod": [
+      "工作盆加热搅拌一条熟鳕鱼、两片干海带、甜浆果、河豚和麻纤维各一份，包成一份潜潮莓果。",
+      "用熟鲑鱼也可以。用酿造台备药时，同一条河豚可供一批水下呼吸药水。"
+    ],
+    "minecraft:cooked_salmon": [
+      "加热搅拌时，熟鲑鱼能代替熟鳕鱼。每份还需干海带两片、甜浆果、河豚和麻纤维各一份。",
+      "输入 /mozu trip dive 核对备用行粮、药水和随身供气。"
+    ],
+    "minecraft:cod_bucket": [
+      "渔夫可能出售活鳕鱼。放养后再看空桶余量，桶里的鱼不算厨房现货。",
+      "原版鳕鱼桶折后至少两颗绿宝石。原价十五条生鳕鱼的收购折后至少交三条。"
+    ],
+    "minecraft:salmon_bucket": [
+      "桶里是活鲑鱼。取鱼入桶不等于获得食材，做行粮请准备物品形态的鱼。"
+    ],
+    "minecraft:pufferfish_bucket": [
+      "这桶活鱼不能直接酿药或包行粮。流浪商人偶尔卖桶装河豚，认清图标再付款。"
+    ],
+    "minecraft:tropical_fish_bucket": [
+      "活鱼桶单独登记，不当成空桶、食材或散装热带鱼。放养时请留意花色。"
+    ]
+  }
+}

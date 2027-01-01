@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.76.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.77.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[渔业、沿海备餐与活鱼放养](work/integration/EXCHANGE.md#coast-0770)复用潜水行程和市集。CoastRoutes 校验现用配方，CoastPlan 统一分配熟鱼、可烟熏的生鱼、海带与行粮原料。ProvisionOrder 先分配成品，再分配各人能提供的材料，最后单列尚待供液的替代方案。厨房和远征共用站点库存，CoastPond 单独核对活鱼，仅读取鱼种和数量。
 
 [市集问价与流浪商人换货](work/integration/EXCHANGE.md#market-0760)从 `/mozu market`、解毒和备药页进入。MarketPlan 复用酿造用量和现场工艺，顺序分配本人余货与绿宝石。MarketDesk 在原版菜单打开后核对交易对象、落实牧师空瓶折扣限制。MarketVisits 暂存当次问价和成交。流浪商人换货单独开关，次数随原版商品保存。
 

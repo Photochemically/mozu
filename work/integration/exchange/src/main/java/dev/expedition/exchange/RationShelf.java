@@ -119,9 +119,19 @@ final class RationShelf {
         }
         if(stock.handValid())p.sendSystemMessage(Component.literal("随身合成 · 上排放食材和配料，左下放纤维，右下留空。")
             .withStyle(ChatFormatting.GRAY));
+        if(r==DIVE && Exchange.loaded.coast()){
+            var sea=CoastRoutes.live(p);
+            if(sea.cod() || sea.salmon()){
+                var fish=sea.cod() && sea.salmon()?"熟鳕鱼或熟鲑鱼":sea.cod()?"熟鳕鱼":"熟鲑鱼";
+                var line=Component.literal("沿海热搅拌 · "+fish+"一条、干海带两片、甜浆果、河豚、工业大麻纤维各一份 → 一包")
+                    .append(action("留鱼问价","market coast"));
+                if(StationSurvey.tasksEnabled())line.append(action("厨房备餐","depot plan build coast"));
+                p.sendSystemMessage(line);
+            }
+        }
         upstream(p,r,stock);
         var batches=stock.maximum(wraps);
-        p.sendSystemMessage(Component.literal("按现成食材只做这一种最多 "+batches.total()+" 包（搅拌 "+batches.mix()+" 批，手作 "+batches.hand()+" 次）。"));
+        p.sendSystemMessage(Component.literal("按原有手作和搅拌配方最多 "+batches.total()+" 包（搅拌 "+batches.mix()+" 批，手作 "+batches.hand()+" 次）。"));
         p.sendSystemMessage(Component.literal("随身/单批需用 · 查背包和副手的普通原料，不含附加数据。设备与热源另备。")
             .withStyle(ChatFormatting.GRAY).append(action("看全部","food")));
         return 1;

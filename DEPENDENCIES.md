@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.77.0 渔业、沿海备餐与活鱼放养](work/integration/EXCHANGE.md#coast-0770)使用同版联动包和 `expedition-exchange-0.77.0.jar`。沿用现有模组和指南。关闭 `field_coast` 或缺少行粮、出发清单、市集、解毒备品、酿造任一模块时，沿海行粮、渔夫规则和对应 JEI 说明一同停用。独立的 `coast_processing` 控制沉浸工程海带种植与机械动力鱼肥加工，流浪商人原版活鱼仍沿用原生菜单。
+
 [0.76.0 市集问价与流浪商人换货](work/integration/EXCHANGE.md#market-0760)使用同版联动包与 `expedition-exchange-0.76.0.jar`。沿用原有 Forge、机械动力与沉浸工程版本，无新增依赖。`field_market` 需要同时启用 `field_care` 和 `field_brewing` 才会生成规则与 JEI 说明。`wandering_barter` 可单独关闭，已生成商品留在商人存档中。
 
 [0.75.0 蜂蜜、牛奶与远征解毒备品](work/integration/EXCHANGE.md#care-0750)使用同版联动包与 `expedition-exchange-0.75.0.jar`。沿用 Forge 47.4.10、机械动力 6.0.8 和沉浸工程 10.2.0-183，无新增依赖。`honey_processing` 单独控制两条加热搅拌配方。`field_care` 控制提示、盘点和行程计次，工坊清单与饮用记录分别依赖原有任务、行程开关。已有饮用计次的行程回退旧版时请使用升级前副本。

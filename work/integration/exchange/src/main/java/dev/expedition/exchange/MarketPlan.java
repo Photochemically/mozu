@@ -51,7 +51,8 @@ final class MarketPlan {
         if(use*rate>=lack)shortfall.remove(result);
         else shortfall.put(result,lack-use*rate);
     }
-    record ListForTrip(Bill brew,Routes routes,int honey,int milk){
+    record ListForTrip(Bill brew,Routes routes,int honey,int milk,CoastPlan.Request coast){
+        ListForTrip(Bill brew,Routes routes,int honey,int milk){this(brew,routes,honey,milk,null);}
         static Bill starter(){
             return new Bill(3,0,3,0,0,List.of(),Map.of(BOTTLE,3,WART,1,FUEL,1));
         }
@@ -71,6 +72,12 @@ final class MarketPlan {
             supply.take().forEach((id,n)->require(hold(free,id,n)==0,"Double allocation"));
             var missing=new HashMap<>(supply.missing());
             var convert=new HashMap<String,Integer>();
+            if(coast!=null){
+                var order=coast.plan(free);
+                order.held.forEach((id,n)->require(hold(free,id,n)==0,"Double use of catch"));
+                order.missing.forEach((id,n)->missing.merge(id,n,Integer::sum));
+                convert.putAll(order.convert);
+            }
             if(routes.gold)substitute(free,missing,convert,GOLD,NUGGET,9);
             if(routes.sugar)substitute(free,missing,convert,CarePlan.HONEY,
                 routes.manual.contains(Part.SUGAR)?MC+"sugar_cane":MC+"sugar",3);
@@ -100,7 +107,7 @@ final class MarketPlan {
                 o.charge(spare,selected);
                 o.charge(trial,selected);
                 gain+=selected*o.count();
-            }else{
+            }else if(!o.displayOnly()){
                 // Charge the original balance only. Test whole purchases against the outstanding bill.
                 // Re-evaluate after each lot, e.g. a finished spider eye can supersede missing mushrooms.
                 int limit=Math.min(o.left(),o.possible(spare));

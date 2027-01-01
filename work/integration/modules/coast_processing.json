@@ -1,0 +1,70 @@
+{
+  "id": "coast_processing",
+  "title": "沿海温室与鱼肥",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "coast_kelp": {
+      "type": "immersiveengineering:cloche",
+      "input": {
+        "item": "minecraft:kelp"
+      },
+      "render": {
+        "type": "stacking",
+        "block": "minecraft:kelp"
+      },
+      "results": [
+        {
+          "item": "minecraft:kelp"
+        }
+      ],
+      "soil": {
+        "tag": "forge:sand"
+      },
+      "time": 640,
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "coast_fertilizer": {
+      "type": "create:milling",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:tropical_fish"
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:bone_meal",
+          "count": 1
+        }
+      ],
+      "processingTime": 200,
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:kelp": [
+      "留一株给园艺玻璃罩。以沙为底，供水供电后每轮收一株海带。",
+      "现有海带可放进烟熏炉制成干海带。"
+    ],
+    "minecraft:dried_kelp": [
+      "九片压成一块，可拆回九片。用来做燃料前，别忘了厨房、传送带和职业委托也会消耗干海带。"
+    ],
+    "minecraft:tropical_fish": [
+      "散装热带鱼可以交给渔夫，或在机械动力的磨石里磨成一份骨粉供农田使用。活鱼桶不进磨石。"
+    ]
+  }
+}

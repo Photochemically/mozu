@@ -37,6 +37,11 @@ function assemble(config = defaults) {
       delete mod.jeiInfo;
       delete mod.tooltips;
     }
+    if(id==='field_coast' && !(config.modules.field_rations && config.modules.field_departure && config.modules.field_market && config.modules.field_care && config.modules.field_brewing)){
+      delete mod.resources;
+      delete mod.recipes;
+      delete mod.jeiInfo;
+    }
     if(id==='field_market' && (!config.modules.field_brewing || !config.modules.field_care)){
       delete mod.resources;
       delete mod.jeiInfo;

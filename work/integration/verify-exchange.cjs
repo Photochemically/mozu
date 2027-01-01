@@ -246,6 +246,16 @@ function inspect(config=cfg) {
   contains('MarketDesk',['MarketRoutes','MarketPlan','MarketVisits','TradeWithVillagerEvent','MerchantMenu','expedition_exchange:travelling_stock']);
   contains('MarketRoutes$Crusher',['CrusherRecipe','immersiveengineering:crusher/glowstone']);
   contains('MarketRoutes$Wheel',['CrushingRecipe','create:crushing/glowstone']);
+  contains('CoastPond',['MarketGoods','quote','absent']);
+  contains('Exchange',['coast mix=','CoastRoutes']);
+  contains('Catalog',['CoastPlan','coast']);
+  contains('MarketDesk',['MarketGoods$Shop','CoastRoutes','market coast']);
+  contains('CoastRoutes',['ForgeMachines','RationRecipes','coast_wrap_','SmokingRecipe']);
+  contains('CoastPlan',['minecraft:cod_bucket','minecraft:pufferfish_bucket','minecraft:salmon_bucket','minecraft:tropical_fish_bucket']);
+  contains('ProvisionOrder',['CoastPlan','ready']);
+  contains('StationSurvey',['CoastPlan','kitchen']);
+  if(config.modules.field_rations && config.modules.field_departure && config.modules.field_market && config.modules.field_care && config.modules.field_brewing && config.modules.field_coast)
+    assert.deepEqual(payload('expedition_exchange/coast'),{"schema":1,"coast":[{"cod":3,"bucket":2,"kelp":2}]});
   contains('Catalog',['MarketPlan','MarketGoods','market','wandering']);
   if(config.modules.field_market && config.modules.field_brewing && config.modules.field_care)
     assert.deepEqual(payload('expedition_exchange/market'),{"schema":1,"market":[{"minutes":10,"bottles":5}]});

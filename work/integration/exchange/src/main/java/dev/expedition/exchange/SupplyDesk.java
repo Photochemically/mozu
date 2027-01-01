@@ -35,7 +35,8 @@ final class SupplyDesk {
         for(var id:List.of(COAL,CHARCOAL))if(deploy(p,id))deploy.add(id);
         return new Routes(DepartureLights.routes(p),deploy,
             food && RationRecipes.valid(p,r,Route.HAND),food && RationRecipes.valid(p,r,Route.MIX),
-            food?RationRecipes.amount(p,r):0,food && bottle(p,r),mills);
+            food?RationRecipes.amount(p,r):0,food && bottle(p,r),mills,
+            mode==Mode.DIVE && food && loaded.coast()?CoastRoutes.live(p):null);
     }
 
     static int report(ServerPlayer p,Mode mode,boolean extended,List<ServerPlayer> members){
@@ -88,7 +89,7 @@ final class SupplyDesk {
 
         var mine=order.assigned.get(self);
         if(!mine.isEmpty()){
-            var line=Component.literal(count==1?"投料合计":"你负责备料").withStyle(ChatFormatting.AQUA);
+            var line=Component.literal((count==1?"备料合计":"你负责备料")+(order.shore.seed>0?"（全队共留一株海带）":"")).withStyle(ChatFormatting.AQUA);
             mine.forEach((id,n)->add(line,id,n));
             p.sendSystemMessage(line);
         }else if(count>1 && order.afterFluid.get(self).isEmpty())send(p,"你无需提供加工原料。请按上方提示调剂成品。");
@@ -127,8 +128,13 @@ final class SupplyDesk {
 
     private static void kitchen(ServerPlayer p,ProvisionOrder order,FieldRation r,Routes routes){
         if(order.meals.produce()==0)return;
+        if(order.shore.local()>0){
+            var shore=order.shore;
+            send(p,"沿海备餐 · "+shore.instructions()+"。生鱼和鲜海带先烟熏，干海带块拆开。留种量不下锅。");
+        }
         if(!routes.hand() && !routes.hot()){
-            send(p,"行粮加工未启用或未核实。另备 "+r.label+"饮用药水 ×"+order.meals.produce());
+            if(order.missingMeals==0)return;
+            send(p,"其余行粮缺料或配方未核实。另备 "+r.label+"饮用药水 ×"+order.missingMeals);
             return;
         }
         var batch=order.food;

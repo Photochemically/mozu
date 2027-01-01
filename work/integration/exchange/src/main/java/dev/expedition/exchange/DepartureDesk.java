@@ -82,7 +82,7 @@ final class DepartureDesk {
             var notes=new ArrayList<Note>();
             if(selected==Mode.DIVE)breathing(bag.air,notes);
             var light=lighting(p,bag,selected,target,notes);
-            food(p,bag,selected,target,notes);
+            food(p,bag,selected,target,extended,notes);
             int reserve=selected==Mode.DIVE?light.reserved():0;
             if(Exchange.loaded.finds())powder(p,bag,selected,target,reserve,notes);
             tools(p,bag,selected,notes);
@@ -155,20 +155,29 @@ final class DepartureDesk {
         return bill.toString();
     }
 
-    private static void food(ServerPlayer p,DepartureBag bag,Mode m,Target target,List<Note> notes){
+    private static void food(ServerPlayer p,DepartureBag bag,Mode m,Target target,boolean extended,List<Note> notes){
         var r=FieldRation.valueOf(m.name());
         int ready=bag.food(r),potions=bag.bottles(r);
         int need=Math.max(0,target.meals()-ready-potions);
         var batch=Exchange.loaded.rations() && need>0
             ?cook(bag.ingredients(p,r),bag.raw(FieldRation.WRAP),need):new FieldRation.Batch(0,0);
+        int local=0;
+        if(m==Mode.DIVE && Exchange.loaded.coast() && batch.total()<need && RationRecipes.food(p,r)){
+            var free=new HashMap<>(bag.pack(m).raw());
+            free.merge(r.hand,-batch.hand(),Integer::sum);
+            free.merge(FieldRation.WRAP,-batch.hand()-batch.mix(),Integer::sum);
+            local=CoastPlan.ready(CoastRoutes.live(p),free,need-batch.total()).local();
+        }
         String status=r.label+(m==Mode.DIVE?"备用 ":" ")+(ready+potions)+"/"+target.meals()+" · ";
-        var row=note(notes,batch.total()<need?0:need>0?1:2,status);
+        var row=note(notes,batch.total()+local<need?0:need>0?1:2,status);
         if(Exchange.loaded.rations())row.append(label(r.item)).append(" ×"+ready+"，");
         row.append("饮用药水 ×"+potions);
         if(batch.hand()>0)row.append(" · 手作 "+batch.hand());
         if(batch.mix()>0)row.append(" · 热搅拌 "+batch.mix()+" 批（每批 2 包）");
-        if(batch.total()<need)row.append(" · 仍缺 "+(need-batch.total()));
+        if(local>0)row.append(" · 沿海可做 "+local+" 包");
+        if(batch.total()+local<need)row.append(" · 仍缺 "+(need-batch.total()-local));
         if(Exchange.loaded.rations())row.append(action("备料","food "+m.key()));
+        if(m==Mode.DIVE && Exchange.loaded.coast())row.append(action("沿海备餐","market coast"+(extended?" long":"")));
         var effect=BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(r.effect));
         var current=effect==null?null:p.getEffect(effect);
         var active=new StringJoiner(" · ");
