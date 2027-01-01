@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.82.0'
+version = '0.83.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
@@ -26,7 +26,29 @@ def verifyInputs={ inputs,expected ->
             throw new GradleException('Wrong or missing pinned input '+fixture.name)
     }
 }
+// Create's KineticBlockEntity inherits a Ponder interface. Use only the archive bundled in the pinned mod.
+def createPin=nativeApis.find { it.file.startsWith('create-1.20.1-') }
+def ponderName='Ponder-Forge-1.20.1-1.0.91.jar'
+def ponderApi=layout.buildDirectory.file("native-api/"+ponderName)
+def unpackPonder=tasks.register('unpackPonderApi') {
+    inputs.file(original(createPin))
+    inputs.property('createHash',createPin.sha256)
+    outputs.file(ponderApi)
+    doLast {
+        verifyInputs([createPin],1)
+        new java.util.zip.ZipFile(original(createPin)).withCloseable { zip ->
+            def entry=zip.getEntry('META-INF/jarjar/'+ponderName)
+            if(entry==null) throw new GradleException('Missing embedded Ponder interface')
+            def target=ponderApi.get().asFile
+            target.parentFile.mkdirs()
+            zip.getInputStream(entry).withCloseable { stream ->
+                target.withOutputStream { output -> output << stream }
+            }
+        }
+    }
+}
 dependencies {
+    compileOnly files(ponderApi).builtBy(unpackPonder)
     // Calls the same output functions as the native menu. Never embed mod classes.
     compileOnly files((nativeApis+gearApis+fieldApis).collect(original))
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'

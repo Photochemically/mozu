@@ -12,8 +12,7 @@ import static dev.expedition.exchange.MidGoods.*;
 
 final class MasterProbe {
     private MasterProbe(){}
-    static MasterPlan.Stock read(ServerPlayer p){return read(p,Map.of());}
-    static MasterPlan.Stock read(ServerPlayer p,Map<String,Integer> committed){
+    static MasterPlan.Stock read(ServerPlayer p,Map<String,Integer> committed,WorkFloor floor){
         var blocked=new HashMap<>(committed);
         var methods=EnumSet.noneOf(MasterCraft.class);
         for(var method:values())if(verified(p,method))methods.add(method);
@@ -32,12 +31,10 @@ final class MasterProbe {
             if(!machines.isEmpty())alloys.put(step.product(),String.join("或",machines.stream().map(ForgeSupply.Machine::label).toList()));
         }
         var held=new HashMap<String,Integer>();
-        var devices=new HashSet<String>();
-        MidProbe.around(p,devices);
+        var devices=floor.equipment();
         for(var s:p.getInventory().items){
             if(!WorkshopPrices.plain(s) || s.getCount()>s.getMaxStackSize())continue;
             String id=CareerOrders.id(s);
-            if(EQUIPMENT.contains(id))devices.add(id);
             if(!ItemStack.isSameItemSameTags(s,ForgeGuide.sample(id)))continue;
             int count=MasterPlan.remaining(blocked,id,s.getCount());
             if(count==0)continue;
@@ -52,6 +49,18 @@ final class MasterProbe {
             }
         }
         return new MasterPlan.Stock(held,methods,devices,alloys,MidDesk.commonPending(p));
+    }
+    static boolean sheetReady(ServerPlayer p,Map<String,Integer> committed){
+        if(!verified(p,STURDY))return false;
+        var blocked=new HashMap<>(committed);
+        var powder=TagKey.create(Registries.ITEM,ResourceLocation.parse(MasterGoods.POWDER.substring(1)));
+        for(var s:p.getInventory().items){
+            if(!WorkshopPrices.plain(s) || s.getCount()>s.getMaxStackSize() || !s.is(powder))continue;
+            String id=CareerOrders.id(s);
+            if(ItemStack.isSameItemSameTags(s,ForgeGuide.sample(id))
+                    && MasterPlan.remaining(blocked,id,s.getCount())>0)return true;
+        }
+        return false;
     }
     private static boolean product(ItemStack s,String id,int n){
         return !s.isEmpty() && s.getCount()==n && ItemStack.isSameItemSameTags(s,ForgeGuide.sample(id));

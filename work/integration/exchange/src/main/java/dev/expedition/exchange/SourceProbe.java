@@ -10,9 +10,12 @@ import net.minecraft.world.item.crafting.*;
 final class SourceProbe {
     private SourceProbe(){}
     static SourceBill read(ServerPlayer p,SupplyJob goal){
-        if(goal.forge())return ForgeDesk.source(p,goal);
-        var plan=MasterDesk.additional(p,goal.track(),Map.of(),Set.of());
-        return price(p,Map.of(),List.of(),plan,Map.of());
+        return read(p,goal,null);
+    }
+    static SourceBill read(ServerPlayer p,SupplyJob goal,WorkOrder order){
+        if(goal.forge())return ForgeDesk.source(p,goal,order);
+        var plan=MasterDesk.additional(p,goal.track(),Map.of(),Set.of(),order);
+        return price(p,Map.of(),List.of(),plan,Map.of(),order);
     }
     private static boolean accepts(ServerPlayer p,SourceBill.Metal metal,boolean blast){
         var recipe=p.server.getRecipeManager().byKey(ResourceLocation.parse(metal.recipe(blast))).orElse(null);
@@ -23,7 +26,8 @@ final class SourceProbe {
         return result.getCount()==1 && ItemStack.isSameItemSameTags(result,ForgeGuide.sample(metal.ingot()));
     }
     static SourceBill price(ServerPlayer p,Map<String,Integer> forge,List<Ingredient> extra,
-                            MasterPlan.Plan research,Map<String,Integer> spent){
+                            MasterPlan.Plan research,Map<String,Integer> spent,WorkOrder order){
+        if(research!=null && order!=null)order.research(research);
         var side=new HashMap<String,Integer>();
         int manual=0;
         for(var cell:extra){
@@ -40,13 +44,19 @@ final class SourceProbe {
         var available=new TreeMap<String,Integer>();
         for(var metal:SourceBill.METALS){
             if(!forge.containsKey(metal.ingot()) && !side.containsKey(metal.ingot()) && (research==null || !research.missing().containsKey(metal.ingot())))continue;
-            if(!accepts(p,metal,false) && !accepts(p,metal,true))continue;
+            boolean oven=accepts(p,metal,false),blast=accepts(p,metal,true);
+            if(!oven && !blast)continue;
             var sample=ForgeGuide.sample(metal.raw());
             int quantity=-spent.getOrDefault(metal.raw(),0);
             for(var s:p.getInventory().items)
                 if(!s.isEmpty() && s.getCount()<=Math.min(64,s.getMaxStackSize())
                         && ItemStack.isSameItemSameTags(s,sample))quantity+=s.getCount();
-            if(quantity>0)available.put(metal.raw(),quantity);
+            if(quantity>0){
+                available.put(metal.raw(),quantity);
+                int gap=forge.getOrDefault(metal.ingot(),0)+side.getOrDefault(metal.ingot(),0)
+                        +(research==null?0:research.missing().getOrDefault(metal.ingot(),0));
+                if(order!=null)order.smelt(metal,Math.min(gap,quantity),oven,blast);
+            }
         }
         return SourceBill.price(forge,side,manual,research,available)
             .withWorkshop(spent).protect(research!=null && MidDesk.commonPending(p));

@@ -362,7 +362,11 @@ public final class Exchange {
         if((stage==Catalog.Stage.MID || stage==Catalog.Stage.LATE) && MasterDesk.available(player))
             shortcuts.append(action("高阶研习","path master"));
         if(DepotDesk.enabled())shortcuts.append(action("基地配送","depot"));
-        if(loaded.departure().enabled())shortcuts.append(action("出发清单","trip"));
+        if(loaded.departure().enabled()){
+            shortcuts.append(action("出发清单","trip"));
+            var personal=ledger(player);
+            if(personal!=null && personal.contains(SupplyJob.KEY))shortcuts.append(action("工坊下一步","trip next"));
+        }
         shortcuts.append(action("全部工具","menu"));
         player.sendSystemMessage(shortcuts);
         return 1;

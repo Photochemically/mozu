@@ -236,9 +236,9 @@ test('guide exposes only enabled supply channels and keeps the master choice opt
   assert(!page(off('precision_supply')).includes('机械师供货'));
   for(const b of [off('field_path'),off('milestone_choices')])assert(!page(b).includes('/mozu path master'));
 });
-test('route planning preserves all shipped 0.81 recipes, trades, goals and payouts',()=>{
+test('workshop advice preserves all shipped 0.82 recipes, trades, goals and payouts',()=>{
   const {createHash}=require('node:crypto');
-  const prior=require('../../outputs/联动试用版-v0.81.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
+  const prior=require('../../outputs/联动试用版-v0.82.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
   const paths=[...current.files.keys()].filter(k=>k.startsWith('kubejs/data/'));
   assert.equal(paths.length,prior.length);
   for(const row of prior)
@@ -281,6 +281,28 @@ test('source book and trip preview do not trigger a transfer, route change or au
   assert.match(tr,/TravelRecord.ACTIVE/);
   assert.match(java('DepotTickets'),/MATERIAL_BARREL="工坊备料"/);
   assert.match(java('MaterialRun'),/RefillPlan.apply\(slots,edits\)/);
+});
+test('next action refresh is a read-only request with no background workshop scan',()=>{
+  const scan=java('WorkScan');
+  const work=['WorkDesk','WorkOrder','WorkFloor','WorkScan'].map(java).join('\n');
+  assert.match(scan,/RANGE=4;/);
+  assert.match(scan,/getChunkNow\(cx,cz\)[\s\S]*if\(chunk==null\)continue/);
+  assert.match(scan,/getBlockEntities\(\).get\(cursor\)/);
+  assert.match(scan,/getSpeed\(\)[\s\S]+isSpeedRequirementFulfilled\(\)/);
+  assert.match(scan,/getHeatLevelOf\(under\)[\s\S]*SUPERHEATED.testBlazeBurner/);
+  assert.doesNotMatch(work,/getChunk\(|getBlockEntity\(|getCapability\(|setItem\(|setChanged\(|\.apply\(access\)|getPersistentData|\.award\(|\.give\(|SubscribeEvent|TickEvent|\.deliver\(|\.shrink\(|\.grow\(|RUN_COMMAND|\.insertItem\(|\.extractItem\(|DepotTransfer/);
+  assert.match(java('SourceDesk'),/if\(op.equals\("next"\)\)WorkDesk.show/);
+  assert.match(java('Exchange'),/personal.contains\(SupplyJob.KEY\).*"trip next"/);
+  assert.match(java('JourneyDesk'),/SourceDesk.next\(\)/);
+  for(const file of ['MasterDesk','ForgeDesk','SourceDesk'])assert.match(java(file),/WorkDesk.link/);
+});
+test('compact recipe guidance stays in the existing book and hides the bookmark command when unavailable',()=>{
+  const page=b=>b.book.pages.map(plain).find(p=>p.startsWith('三条高阶路线\n'))??'';
+  assert.match(page(current),/下一步[\s\S]*\/mozu trip next/);
+  assert.equal(current.book.pages.length,99);
+  for(const key of ['field_path','field_journey','field_departure','milestone_choices'])
+    assert(!page(off(key)).includes('/mozu trip next'));
+  assert(page(off('base_depot')).includes('/mozu trip next'));
 });
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');

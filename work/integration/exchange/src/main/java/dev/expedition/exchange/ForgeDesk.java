@@ -137,7 +137,7 @@ final class ForgeDesk {
         }
         return spent;
     }
-    static SourceBill source(ServerPlayer p,SupplyJob goal){
+    static SourceBill source(ServerPlayer p,SupplyJob goal,WorkOrder order){
         var q=quote(p,goal.scope(),goal.extra(),false);
         if(q==null || q.partial())throw new IllegalArgumentException("Partial workshop quote");
         var side=q.options().routes().get(q.safe().route());
@@ -145,8 +145,16 @@ final class ForgeDesk {
         var allocation=goal.parts()?ForgeSupply.allocate(q.safe(),q.bag().stock(),step->List.of())
                 :allocate(p,q.bag(),other,q.safe());
         var used=committed(q.bag(),side,allocation);
-        var plan=goal.research()?MasterDesk.additional(p,goal.track(),used,SupplyChoice.planned(allocation.estimate())):null;
-        return SourceProbe.price(p,SupplyChoice.shortages(allocation.estimate()),side.bill().deficits(),plan,used);
+        if(order!=null){
+            order.forge(q.safe(),allocation);
+            ForgeProjects.next(order,q.safe(),side);
+        }
+        var plan=goal.research()?MasterDesk.additional(p,goal.track(),used,SupplyChoice.planned(allocation.estimate()),order):null;
+        var cost=SourceProbe.price(p,SupplyChoice.shortages(allocation.estimate()),side.bill().deficits(),plan,used,order);
+        if(order!=null && !goal.parts() && cost.missing().containsKey(MasterGoods.SHEET)
+                && (plan==null || !plan.needs(MasterGoods.POWDER)) && MasterProbe.sheetReady(p,used))
+            order.sheet(1);
+        return cost;
     }
     private static int show(ServerPlayer p,String scope,String extra,String view,WorkshopQuote.Offer offer){
         boolean arm=view.equals("arm");
@@ -182,7 +190,7 @@ final class ForgeDesk {
             var other=remaining(bag,side);
             var allocation=allocate(p,bag,other,safe);
             if(view.equals("study")){
-                p.sendSystemMessage(SourceDesk.link(SupplyJob.forge(scope,extra).study()));
+                p.sendSystemMessage(WorkDesk.link(SupplyJob.forge(scope,extra).study()).append(SourceDesk.link(SupplyJob.forge(scope,extra).study())));
                 return MasterDesk.study(p,path,allocation.estimate(),committed(bag,side,allocation));
             }
             MasterSupply.compare(p,path,safe,allocation,other,offer);
@@ -200,7 +208,8 @@ final class ForgeDesk {
                 p.sendSystemMessage(Component.literal("边狱首胜待选 · ").append(name(reward.reward().item()))
                         .append(" ×"+reward.reward().count()+" · 制作与维修缺 "+safe.missing()+" → "+reward.missing()
                                 +" 份，用法石 "+reward.stones()+" 枚，未入账").append(action("查看","limbo")));
-            p.sendSystemMessage(action("返回本组合",path).append(SourceDesk.link(SupplyJob.forge(scope,extra))));
+            p.sendSystemMessage(WorkDesk.link(SupplyJob.forge(scope,extra)).append(action("返回本组合",path))
+                    .append(SourceDesk.link(SupplyJob.forge(scope,extra))));
             return 1;
         }
         if(!view.isEmpty()){
@@ -273,7 +282,9 @@ final class ForgeDesk {
         if(options.eye() && options.sight())links.append(action("两者","forge "+scope+" both"));
         if(!extra.isEmpty())links.append(action("去掉目标","forge "+scope));
         if(!links.getSiblings().isEmpty())p.sendSystemMessage(links);
-        var more=Component.literal("仅主背包普通材料，不锁料。").append(action("分配明细",path+" stock"));
+        var more=Component.literal("仅主背包普通材料，不锁料。");
+        if(!partial)more.append(WorkDesk.link(SupplyJob.forge(scope,extra)));
+        more.append(action("分配明细",path+" stock"));
         if(!jobs.isEmpty() || !extra.isEmpty())more.append(action("只算制作",path+" craft"));
         more.append(action("加工补料",path+" supply"));
         if(!partial)more.append(action("比较来源",path+" routes"));

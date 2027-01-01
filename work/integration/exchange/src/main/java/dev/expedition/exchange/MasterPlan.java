@@ -19,7 +19,7 @@ final class MasterPlan {
             return count(id)-(id.equals(THREAD)?reserve().threads():id.equals(FABRIC_ID)?reserve().fabric():0);
         }
     }
-    record Step(String product,int units,String station){}
+    record Step(String product,int units,String station,MasterCraft recipe){}
     record Plan(Map<String,Integer> input,Map<String,Integer> missing,Set<String> equipment,
                 List<Step> steps,Map<String,Integer> leftover,Set<String> pending,Set<String> held,
                 Set<String> direct,boolean shareFiber,int lava) {
@@ -63,7 +63,7 @@ final class MasterPlan {
             for(var key:recipe.cells)if(!key.isEmpty())add(key,runs);
             int produced=recipe.units*runs;
             if(produced>need)left.put(recipe.product,produced-need);
-            var step=new Step(recipe.product,produced,recipe.label());
+            var step=new Step(recipe.product,produced,recipe.label(),recipe);
             if(before)steps.add(0,step);else steps.add(step);
             if(recipe==STURDY){
                 lava=500*runs;device(RAM);device("create:spout");
@@ -84,7 +84,7 @@ final class MasterPlan {
             if(GOALS.get("alloy").contains(product) && s.alloys.containsKey(product)){
                 var batch=ForgeSupply.STEPS.stream().filter(a->a.product().equals(product)).findFirst().orElseThrow();
                 batch.feeds().forEach(f->add(f.id(),f.count()));
-                steps.add(new Step(product,1,s.alloys.get(product)));
+                steps.add(new Step(product,1,s.alloys.get(product),null));
             }else if(key.equals("focus") && product.equals(FIBER))focus=true;
             else{add(product,1);direct.add(product);}
         }

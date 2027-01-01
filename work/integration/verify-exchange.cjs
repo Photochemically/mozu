@@ -713,6 +713,14 @@ function inspect(config=cfg) {
   contains('Exchange',['FieldPath','path','menu','preferred','MidDesk']);
   contains('FieldPath',['path mid']);
   contains('Exchange',['MasterDesk']);
+  assert(!jar.names.some(n=>/\.jar$/i.test(n)),'embedded dependency');
+  contains('WorkScan',['m_7131_','WorkFloor','WorkScan$Create']);
+  contains('WorkScan$Create',['KineticBlockEntity','getSpeed','isSpeedRequirementFulfilled','getHeatLevelOf','testBlazeBurner']);
+  contains('WorkDesk',['WorkOrder','WorkFloor','SourceDesk','assembly']);
+  contains('WorkOrder',['MasterPlan','ForgeSupply','ForgePlan','WorkFloor']);
+  contains('SourceDesk',['WorkDesk','WorkScan','WorkOrder']);
+  contains('ForgeDesk',['WorkOrder','WorkDesk']);
+  contains('MasterDesk',['WorkOrder','WorkDesk']);
   contains('SourceDesk',['SourceProbe','SourceMap','SUGGEST_COMMAND','SupplyJob','DepotTransfer','JourneyLog','PackingDesk']);
   contains('SourceProbe',['ForgeDesk','MasterDesk','SourceBill','MidProbe']);
   contains('DepotTransfer',['SourceBill','MaterialRun','DepotTickets$Material','SourceProbe']);

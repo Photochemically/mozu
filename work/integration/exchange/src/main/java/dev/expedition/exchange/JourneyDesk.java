@@ -28,7 +28,7 @@ final class JourneyDesk {
     }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
         root.then(HaulDesk.commands());
-        root.then(SourceDesk.hub());
+        root.then(SourceDesk.hub()).then(SourceDesk.next());
         root.then(TravelDesk.commands());
         root.then(literal("status").executes(c->view(c.getSource().getPlayerOrException(),false,1)));
         root.then(literal("log").executes(c->view(c.getSource().getPlayerOrException(),true,1))

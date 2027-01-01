@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.82.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.83.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.83.0 工坊下一步](work/integration/EXCHANGE.md#next-work-0830)把本人正在准备的装备、研习或附加目标转成一批具体操作。WorkScan 只在查询时读取附近已加载区域，WorkFloor 核对相对位置、工作盆、热度和转速。MasterPlan 保留每步的原配方，WorkOrder 复用已有备料分配，用一批的实际投入筛选候选，WorkDesk 负责方向、数量和重查入口。仅提供建议，不开机、不代取、不新增进度或后台任务。
 
 [0.82.0 缺料去处与工坊补料](work/integration/EXCHANGE.md#sourcing-0820)复用 ForgeDesk 和 MasterDesk 的现货分配。SupplyJob 只记个人目标，SourceProbe 重新检查配方及物品，SourceBill 把现货、可熔粗矿、补料缺口分开，SourceMap 按可同路寻找的物资种类推荐目的地。SourceDesk 串起行装、回程和专用木桶。DepotTickets 区分只读盘点、向外配送和按缺口取料，MaterialRun 通过 RefillPlan 校验并提交槽位变更。没有后台搬运和跨区块仓库扫描。
 

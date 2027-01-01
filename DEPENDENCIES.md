@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="next-work-0830"></a>
+[0.83.0 工坊下一步](work/integration/EXCHANGE.md#next-work-0830)使用同版联动包和 `expedition-exchange-0.83.0.jar`，组件 2,497,770 字节，SHA-256 `48f0c3ea005330844c65826b3661d01b69a352ef202e57555eee4d3382b6ba69`。编译动力工位检查时需解析机械动力基类继承的 Ponder 接口。构建任务先核对已锁定的 Create 6.0.8 原件指纹，再从内置依赖中取用 Ponder 1.0.91，仅加入编译路径。未新增运行时模组，未将依赖打入组件或提交原件。
+
 <a id="sourcing-0820"></a>
 [0.82.0 缺料去处与工坊补料](work/integration/EXCHANGE.md#sourcing-0820)使用同版联动包和 `expedition-exchange-0.82.0.jar`，组件 2,464,115 字节，SHA-256 `0477db619669dd14a463769cb5e467e665d4c3fe56277db159e642e1734090bc`。未增加运行时依赖。离线配方测试从六份锁定原件扩至七份，新增核对 Silent Gear 3.6.7 的下界、末地矿物分布与粗矿熔炼配方。继续使用原有依赖清单，不入库模组原件、构建产物或个人存档。
 

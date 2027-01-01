@@ -64,10 +64,12 @@ final class MasterDesk {
         }
         return goals;
     }
-    static Plan additional(ServerPlayer p,String track,Map<String,Integer> committed,Set<String> projected){
+    static Plan additional(ServerPlayer p,String track,Map<String,Integer> committed,Set<String> projected,WorkOrder order){
         var goals=targets(p,track);
-        goals.removeAll(shared(goals,projected).keySet());
-        return choices(MasterProbe.read(p,committed),goals).get(0);
+        var overlap=shared(goals,projected);
+        if(order!=null)for(String id:overlap.values())if(committed.getOrDefault(id,0)>0)order.register(id);
+        goals.removeAll(overlap.keySet());
+        return choices(MasterProbe.read(p,committed,order==null?WorkScan.inspect(p):order.floor),goals).get(0);
     }
     static int study(ServerPlayer p,String path,ForgeSupply.Estimate prep,Map<String,Integer> committed){
         Set<String> goals;
@@ -84,7 +86,7 @@ final class MasterDesk {
         }
         if(goals.isEmpty())p.sendSystemMessage(Component.literal("无需再为所查路线额外备料。"));
         else {
-            var stock=MasterProbe.read(p,committed);
+            var stock=MasterProbe.read(p,committed,WorkScan.inspect(p));
             detail(p,choices(stock,goals),stock,false);
         }
         p.sendSystemMessage(Component.literal("各路线任选一条即可，以上均为试算。").append(action("分开看",ROOT)));
@@ -102,21 +104,21 @@ final class MasterDesk {
     }
     private static MutableComponent state(Plan plan){
         if(plan.done())return Component.literal("已登记").withStyle(ChatFormatting.GREEN);
-        if(plan.gaps()==0)return Component.literal(plan.steps().isEmpty()?"重新拿取":"物料齐，待加工").withStyle(ChatFormatting.AQUA);
-        return Component.literal("缺 "+plan.missing().size()+" 种材料 · 未见 "+plan.equipment().size()+" 种设备").withStyle(ChatFormatting.YELLOW);
+        if(plan.gaps()==0)return Component.literal(plan.steps().isEmpty()?"重新拿取":"物料齐，查工况").withStyle(ChatFormatting.AQUA);
+        return Component.literal("缺 "+plan.missing().size()+" 种材料 · 待核 "+plan.equipment().size()+" 种设备").withStyle(ChatFormatting.YELLOW);
     }
     private static MutableComponent describe(Plan plan,boolean all){
         var out=Component.empty();
         if(all && !plan.input().isEmpty())out.append("合计 ").append(bill(plan.input())).append("\n");
         if(!plan.missing().isEmpty())out.append("还缺 ").append(bill(plan.missing())).append("\n");
         if(!plan.equipment().isEmpty()){
-            out.append("未见");
+            out.append("需核对工位 ");
             for(String id:new TreeSet<>(plan.equipment()))out.append(" ").append(MidDesk.name(id));
             out.append("\n");
         }
         for(var row:plan.steps())out.append(row.station()+" → ").append(MidDesk.name(row.product())).append(" ×"+row.units()+"\n");
         if(plan.lava()>0)out.append("另备熔岩 "+plan.lava()+" mB，未查储罐。\n");
-        return out.append("设备只核部分工位。动力、热源和供能需另查。");
+        return out.append("未核库存、供电与设备占用。");
     }
     private static Component tip(MutableComponent label,Component hint){
         return label.withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hint)));
@@ -134,31 +136,50 @@ final class MasterDesk {
             return Exchange.fail(p,"该路线未启用，请查当前奖励条件。");
         var master=Exchange.catalog().nodes().stream().filter(n->n.id().equals("master")).findFirst().orElseThrow();
         boolean ready=master.unlocked(id->Exchange.done(p,id));
-        var stock=MasterProbe.read(p);
+        var floor=WorkScan.inspect(p);
+        var stock=MasterProbe.read(p,Map.of(),floor);
         var title=Component.literal(ready?"已解锁高阶研习 · 其余可选":"高阶研习 · 各路线任选一条").withStyle(ChatFormatting.GOLD)
                 .append(action("全部条件","rewards master")).append(action("中期","path mid"));
         p.sendSystemMessage(title);
         if(which.isEmpty()){
             Track best=null;
             Plan current=null;
+            WorkOrder selected=null;
+            SourceBill bill=null;
             for(var t:tracks){
                 var plan=choices(stock,todo.get(t)).get(0);
-                if(current==null || ORDER.compare(plan,current)<0){best=t;current=plan;}
+                if(!ready && !plan.done()){
+                    var order=new WorkOrder(floor);
+                    var cost=SourceProbe.price(p,Map.of(),List.of(),plan,Map.of(),order);
+                    int diff=selected==null?-1:WorkOrder.progress(order.best())-WorkOrder.progress(selected.best());
+                    if(diff<0 || diff==0 && ORDER.compare(plan,current)<0){
+                        best=t;current=plan;selected=order;bill=cost;
+                    }
+                }
                 var row=Component.empty().append(action(t.title,ROOT+" "+t.command()))
                         .append(" "+(3-plan.pending().size())+"/3 · ").append(state(plan));
+                if(!plan.done())row.append(WorkDesk.link(SupplyJob.master(t.command())));
                 if(plan.lava()>0)row.append(" · 另需熔岩");
                 p.sendSystemMessage(tip(row,describe(plan,true)));
             }
-            if(!ready && tracks.size()>1)p.sendSystemMessage(Component.literal("两条备料路线中建议先看").append(action(best.title,ROOT+" "+best.command()))
-                    .append("。优先看缺项，未折算市价。"));
+            if(selected!=null){
+                p.sendSystemMessage(Component.literal("建议先看").append(action(best.title,ROOT+" "+best.command()))
+                        .append(" · 优先登记和能开工的批次，再比缺口。"));
+                WorkDesk.show(p,SupplyJob.master(best.command()),selected,bill);
+            }
             if(tracks.size()>1)p.sendSystemMessage(Component.literal("两边都想做可共用星纤维。补给仍只有一份。")
                     .append(action("合并清单",ROOT+" both")));
         }else{
             var goals=new TreeSet<String>();
             for(var t:tracks)if(both || which.equals(t.command()))goals.addAll(todo.get(t));
             var plans=choices(stock,goals);
+            var q=plans.get(0);
+            if(!q.done()){
+                var order=new WorkOrder(floor);
+                var quote=SourceProbe.price(p,Map.of(),List.of(),q,Map.of(),order);
+                WorkDesk.show(p,SupplyJob.master(which),order,quote);
+            }
             detail(p,plans,stock,true);
-            if(!plans.get(0).missing().isEmpty())p.sendSystemMessage(SourceDesk.link(SupplyJob.master(which)));
         }
         var more=Component.empty().append(action("路线比较",ROOT));
         if(ForgeGuide.available(p))more.append(action("以太与维修","forge fill routes")).append(action("组合备料","forge fill"));
@@ -170,7 +191,7 @@ final class MasterDesk {
     private static void detail(ServerPlayer p,List<Plan> plans,Stock stock,boolean trip){
         var q=plans.get(0);
         if(q.done()){p.sendSystemMessage(Component.literal("所查目标已经登记，无需重做。"));return;}
-        if(!q.held().isEmpty()){
+        if(!trip && !q.held().isEmpty()){
             var line=Component.literal("已有未登记物品，重新拿到背包");
             for(String item:new TreeSet<>(q.held()))line.append(" ").append(MidDesk.name(item));
             p.sendSystemMessage(line);

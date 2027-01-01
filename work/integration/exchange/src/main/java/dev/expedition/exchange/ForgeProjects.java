@@ -18,7 +18,22 @@ final class ForgeProjects {
         CRIMSON, "minecraft:ender_eye", CRIMSON,
         "minecraft:gold_nugget", MECHANISM, "minecraft:gold_nugget"
     };
-    record Side(String name,Route route,BenchPlan.Bill<Ingredient> bill){}
+    record Side(String name,Route route,BenchPlan.Bill<Ingredient> bill,String first,List<Ingredient> grid){}
+    static void next(WorkOrder order,Plan plan,Side side){
+        if(side.first.isEmpty() || !side.bill.ready())return;
+        for(var entry:side.route.shared().entrySet()){
+            var use=plan.use().get(entry.getKey());
+            if(use==null || use.stock()-use.care()-use.buffer()<entry.getValue())return;
+        }
+        var inputs=new TreeMap<String,Integer>();
+        for(var cell:side.grid)if(!cell.isEmpty()){
+            var examples=cell.getItems();
+            // A shelf may contain potions or alternative tag stacks. Never substitute the first icon.
+            if(examples.length!=1 || examples[0].hasTag()){inputs.clear();break;}
+            inputs.merge(CareerOrders.id(examples[0]),1,Integer::sum);
+        }
+        order.side(side.first,inputs);
+    }
     private static boolean exact(Ingredient cell,String key){
         if(key.isEmpty())return cell.isEmpty();
         var item=sample(key);
@@ -42,7 +57,8 @@ final class ForgeProjects {
         return true;
     }
     // Reserve the shared pool before solving the rest. Reject changed tags that span both pools.
-    private static Side quote(String name,List<Ingredient> grid,List<ItemStack> other,Map<String,ItemStack> shared){
+    private static Side quote(String name,List<Ingredient> grid,List<ItemStack> other,Map<String,ItemStack> shared,
+                              String first,List<Ingredient> firstGrid){
         var counts=new TreeMap<String,Integer>();
         var ordinary=new ArrayList<Ingredient>();
         for(var cell:grid){
@@ -56,7 +72,7 @@ final class ForgeProjects {
             if(!split)ordinary.add(cell);
         }
         var bill=BenchPlan.project(ordinary,other,ItemStack::getCount,Ingredient::test);
-        return new Side(name,new Route(counts,bill.missing().size()),bill);
+        return new Side(name,new Route(counts,bill.missing().size()),bill,first,List.copyOf(firstGrid));
     }
     record Options(List<Side> routes,boolean eye,boolean sight){}
     static Options options(ServerPlayer player,boolean withEye,boolean withSight,List<ItemStack> other,
@@ -69,7 +85,7 @@ final class ForgeProjects {
         var routes=new ArrayList<Side>();
         var start=withEye?eye:List.<Ingredient>of();
         String prefix=withEye?"超维之眼":"";
-        if(!withSight)routes.add(quote(prefix,start,other,shared));
+        if(!withSight)routes.add(quote(prefix,start,other,shared,withEye?EYE:"",start));
         // If a base shelf is in stock, use exactly one instead of charging its nine ingredients again.
         else{
             if(withEye)prefix+=" ＋ ";
@@ -83,7 +99,9 @@ final class ForgeProjects {
                     if(haveBase)all.addAll(finalGrid);
                     else all.addAll(BenchPlan.expand(finalGrid,4,first?base.industrial():base.original()));
                     var title=prefix+"精湛视界 · "+(haveBase?"已有前置":first?"工业":"原方")+" → "+(upgrade?"工业":"原方");
-                    routes.add(quote(title,all,other,shared));
+                    routes.add(quote(title,all,other,shared,
+                            withEye?EYE:haveBase?"apotheosis:sightshelf_t2":"apotheosis:sightshelf",
+                            withEye?eye:haveBase?finalGrid:first?base.industrial():base.original()));
                 }
             }
         }
