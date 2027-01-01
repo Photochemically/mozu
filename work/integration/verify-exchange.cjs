@@ -242,7 +242,15 @@ function inspect(config=cfg) {
   contains('DepotDesk',['TaskDesk']);
   contains('DepotTransfer',['TaskDesk']);
   contains('StationSurvey',['BrewPlan','BrewRoutes']);
-  contains('Exchange',['CareDesk']);
+  contains('Exchange',['CareDesk','MarketDesk']);
+  contains('MarketDesk',['MarketRoutes','MarketPlan','MarketVisits','TradeWithVillagerEvent','MerchantMenu','expedition_exchange:travelling_stock']);
+  contains('MarketRoutes$Crusher',['CrusherRecipe','immersiveengineering:crusher/glowstone']);
+  contains('MarketRoutes$Wheel',['CrushingRecipe','create:crushing/glowstone']);
+  contains('Catalog',['MarketPlan','MarketGoods','market','wandering']);
+  if(config.modules.field_market && config.modules.field_brewing && config.modules.field_care)
+    assert.deepEqual(payload('expedition_exchange/market'),{"schema":1,"market":[{"minutes":10,"bottles":5}]});
+  if(config.modules.wandering_barter)
+    assert.deepEqual(payload('expedition_exchange/wandering'),{"schema":1,"wandering":[{"emeralds":2,"input":"minecraft:honeycomb","units":2,"output":"minecraft:pufferfish","count":1,"uses":2},{"emeralds":1,"input":"minecraft:honey_bottle","units":1,"output":"minecraft:fermented_spider_eye","count":2,"uses":2}]});
   contains('CareDesk',['MobEffectInstance','CareProcessing','CarePlan','LivingEntityUseItemEvent$Start']);
   contains('CareProcessing$Factory',['EmptyingRecipe','MixingRecipe','getFluidIngredients']);
   contains('CareProcessing$Engineering',['FermenterRecipe','LineCost']);

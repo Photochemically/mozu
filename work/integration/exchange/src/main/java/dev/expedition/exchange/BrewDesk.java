@@ -66,7 +66,7 @@ final class BrewDesk {
         }
         p.sendSystemMessage(Component.literal("长途增加备货数量。延时或加强只算对应成品，不拿行粮凑数。只查个人背包与副手。"));
     }
-    private static Stock inventory(ServerPlayer p,DepartureBag bag,Medicine med){
+    static Stock inventory(ServerPlayer p,DepartureBag bag,Medicine med){
         int regular=0,upgraded=0,clean=0,awkward=0,water=0;
         for(var items:List.of(p.getInventory().items,p.getInventory().offhand))for(var s:items){
             if(!s.is(Items.POTION) || s.getCount()!=1 || !RepairWatch.safe(s))continue;
@@ -100,6 +100,7 @@ final class BrewDesk {
         title.append(action(med.label(!plus),path+(plus?"":" plus")));
         if(expedition)title.append(action(longer?"短途":"长途",key+(longer?"":" long")+(plus?" plus":"")));
         title.append(action("药圃","brew garden")).append(action("换药","brew"));
+        if(loaded.marketMinutes()>0)title.append(MarketDesk.link(med,longer,plus,false));
         p.sendSystemMessage(title);
         var base=Component.literal("普通 "+s.ordinary()+" 瓶 · "+(med==Medicine.HEAL?"加强 ":"延时 ")+s.upgraded()+" 瓶");
         if(med.ration!=null)base.append(" · 行粮 "+s.meals()+" 包");
@@ -139,6 +140,7 @@ final class BrewDesk {
             var msg=Component.literal(choices).withStyle(ChatFormatting.AQUA);
             msg.append("\n清水起做 "+plant.waterMB()+" mB · 每步 "+plant.batches()+" 批，灌 "+plant.need()+
                 " 瓶，余 "+plant.surplus()+" mB。分步出料，按原厂分别存放。");
+            if(loaded.marketMinutes()>0)msg.append(MarketDesk.link(med,longer,plus,true));
             send(p,msg,plant,raw,routes);
         }else p.sendSystemMessage(Component.literal("未核实整条工业调配与灌装路线。"));
         if(med==Medicine.HIDE)p.sendSystemMessage(Component.literal("先酿夜视，再加发酵蛛眼。随身的夜视药水为下矿保留。"));

@@ -58,6 +58,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(TripCrew.class);
         MinecraftForge.EVENT_BUS.register(JourneyLog.class);
         MinecraftForge.EVENT_BUS.register(CareDesk.class);
+        MinecraftForge.EVENT_BUS.register(MarketDesk.class);
         MinecraftForge.EVENT_BUS.register(SupplyRefill.class);
         MinecraftForge.EVENT_BUS.register(DepotTransfer.class);
         MinecraftForge.EVENT_BUS.register(CampMeal.class);
@@ -77,6 +78,7 @@ public final class Exchange {
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
                 RepairWatch.stop();
                 FieldSurvey.stop();
+                MarketDesk.reset();
                 TripCrew.reset();
                 SupplyRefill.reset();
                 GoalSurvey.reload(manager);
@@ -98,6 +100,7 @@ public final class Exchange {
         LimboTrial.stop();
         GoalSurvey.reset();
         FieldSurvey.stop();
+        MarketDesk.reset();
         TripCrew.reset();
         SupplyRefill.reset();
         RepairWatch.stop();
@@ -152,6 +155,7 @@ public final class Exchange {
             .then(AtlasDesk.commands())
             .then(BrewDesk.commands())
             .then(CareDesk.commands())
+            .then(MarketDesk.commands())
             .then(DepotDesk.commands())
             .then(literal("yield").executes(c->YieldPreview.inspect(c.getSource().getPlayerOrException())))
             .then(RepairDesk.commands())
@@ -338,6 +342,7 @@ public final class Exchange {
         if(GearPlanMenu.enabled())links.append(action("维修或换装","gear plan"));
         if(loaded.roster())links.append(action("整套备料","service set"));
         if(loaded.care().enabled())links.append(action("解毒备品","care"));
+        if(loaded.marketMinutes()>0)links.append(action("问价","market"));
         if(BrewDesk.enabled())links.append(action("备药","brew"));
         if(AtlasDesk.enabled())links.append(action("测绘手记","atlas"));
         if(DepotDesk.enabled())links.append(action("基地配送","depot"));

@@ -1,0 +1,37 @@
+{
+  "id": "field_market",
+  "title": "牧师、农民与远征药材问价",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/market.json": {
+      "schema": 1,
+      "market": [
+        {
+          "minutes": 10,
+          "bottles": 5
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:carrot": [
+      "先留一根作种。金胡萝卜可以酿夜视药水，也是隐身的底料。缺金粒时可以去农民那里看看。",
+      "输入 /mozu market mine 可带着备药单向农民、牧师和流浪商人问价。"
+    ],
+    "minecraft:gold_ingot": [
+      "一个金锭可拆九粒。先给金胡萝卜或闪烁的西瓜片留足金粒，再考虑卖给牧师。",
+      "给正在准备的药水留料，请从 /mozu brew 点「带单问价」。"
+    ],
+    "minecraft:redstone": [
+      "延长夜视、水下呼吸等药效会多用红石。牧师可能出售。选过加长药效后再查报价。",
+      "牧师也可能收下界疣和空瓶。原版九瓶换一颗绿宝石的收购，折扣后最低收五瓶。"
+    ],
+    "minecraft:glowstone": [
+      "强化治疗需要萤石粉。牧师和流浪商人卖的是萤石块。",
+      "机械动力粉碎一块保底三份粉，沉浸工程粉碎一块得四份。按现用配方核算，用电和设备另备。"
+    ]
+  }
+}

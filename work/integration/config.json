@@ -1,5 +1,5 @@
 {
-  "version": "0.75.0",
+  "version": "0.76.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -128,6 +128,8 @@
     "herbal_workshop": true,
     "field_brewing": true,
     "honey_processing": true,
-    "field_care": true
+    "field_care": true,
+    "field_market": true,
+    "wandering_barter": true
   }
 }

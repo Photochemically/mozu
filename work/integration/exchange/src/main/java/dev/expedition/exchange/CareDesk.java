@@ -124,6 +124,7 @@ public final class CareDesk {
                 .append(action(works?"查背包":"余料加工",key+(works?"":" works")))
                 .append(action("查蜂场与牧场","care farm"));
             if(loaded.brewBatch()>0)header.append(action("备药","brew"));
+            if(loaded.marketMinutes()>0)header.append(action("市集","market"));
             p.sendSystemMessage(header);
             if(works)CareProcessing.show(p,pack,stock);
             else{

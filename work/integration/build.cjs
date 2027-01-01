@@ -37,6 +37,10 @@ function assemble(config = defaults) {
       delete mod.jeiInfo;
       delete mod.tooltips;
     }
+    if(id==='field_market' && (!config.modules.field_brewing || !config.modules.field_care)){
+      delete mod.resources;
+      delete mod.jeiInfo;
+    }
     if(id==='scriptorium')require('./scriptorium.cjs').expand(mod);
     if(id==='batch_lists' && (!config.modules.task_lists || !config.modules.base_depot || !config.modules.station_demand)){
       delete mod.jeiInfo;

@@ -1,0 +1,41 @@
+{
+  "id": "wandering_barter",
+  "title": "蜂场换货与行商药材",
+  "requires": [
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/wandering.json": {
+      "schema": 1,
+      "wandering": [
+        {
+          "emeralds": 2,
+          "input": "minecraft:honeycomb",
+          "units": 2,
+          "output": "minecraft:pufferfish",
+          "count": 1,
+          "uses": 2
+        },
+        {
+          "emeralds": 1,
+          "input": "minecraft:honey_bottle",
+          "units": 1,
+          "output": "minecraft:fermented_spider_eye",
+          "count": 2,
+          "uses": 2
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:honeycomb": [
+      "流浪商人可能收两份蜜脾和两颗绿宝石，换一条河豚。另一种行商收一瓶蜂蜜和一颗绿宝石，换两份发酵蛛眼。",
+      "每位只带一种，限两笔，售罄不补。拿去换药材之前，想想还要不要封蜡、做蜡烛或留给皮肤商。"
+    ],
+    "minecraft:pufferfish": [
+      "可用于酿水下呼吸药水，也可留给潜水行粮。流浪商人的蜜脾换货交付河豚本身，装在桶里的活鱼不能直接投进酿造台。",
+      "选蜂蜜换发酵蛛眼时，玻璃瓶随蜂蜜一起交给商人。"
+    ]
+  }
+}
