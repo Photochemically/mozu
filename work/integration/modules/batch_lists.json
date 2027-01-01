@@ -1,0 +1,31 @@
+{
+  "id": "batch_lists",
+  "title": "基地合并备料与优先顺序",
+  "requires": [
+    "create",
+    "expedition_exchange"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/batches.json": {
+      "schema": 1,
+      "batches": [
+        {
+          "limit": 4
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:name_tag": [
+      "看向「基地分拣」木桶，输入 /mozu depot batch。选最多四项，把最急的一项置顶，点盘点再开桶。单站任务也能用本站桶。",
+      "例子 /mozu depot batch herd engineer.2 study dive.long",
+      "散货依次分，已标收件站的封包只供本站试算。拆包或补料后复查，不会自动发货。"
+    ]
+  },
+  "tooltips": {
+    "minecraft:name_tag": [
+      "/mozu depot batch · 合并订单、建造和远征，一次核对一桶。"
+    ]
+  }
+}

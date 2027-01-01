@@ -56,8 +56,17 @@ final class StationSurvey {
         private final ServerPlayer player;
         private final Map<RoomPlan.Piece,List<RoomPlan.Cell>> cells=new HashMap<>();
         private final Map<String,ItemStack> examples=new HashMap<>();
+        private Set<BookBinding.Route> bindings;
         Workshop(ServerPlayer p){player=p;}
+        public Set<BookBinding.Route> bindings(){
+            if(bindings==null){
+                bindings=EnumSet.noneOf(BookBinding.Route.class);
+                for(var route:BookBinding.Route.values())if(route.active(player.level()))bindings.add(route);
+            }
+            return bindings;
+        }
         public boolean known(RoomPlan.Piece piece){
+            if(cells.containsKey(piece))return true;
             var grid=new ArrayList<RoomPlan.Cell>();
             if(!RoomPlan.read(player,piece,grid))return false;
             cells.put(piece,grid);
@@ -94,6 +103,46 @@ final class StationSurvey {
         return task.purpose()!=DepotTask.Purpose.TRIP || TripCrew.enabled();
     }
 
+    // Capture expensive inputs once for both the loose and unpacked variants of the same request.
+    private static java.util.function.BiConsumer<DepotTask,StationPlan> evaluator(ServerPlayer p,List<DepotTask> tasks){
+        var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
+        var bench=new Workshop(p);
+        var herds=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.HERD)
+            ?PastureDesk.nearby(p,loaded.stations().radius()):null;
+        var journey=tasks.stream().map(DepotTask::trip).filter(t->t.mode()!=null).findFirst().orElse(null);
+        var mode=journey==null?null:journey.mode();
+        var goal=mode==null?null:JourneyLog.target(mode,journey.extended());
+        var carried=mode==null?null:JourneyLog.stock(DepartureBag.supplies(p),mode);
+        var routes=mode==null?null:SupplyDesk.routes(p,mode);
+        return (task,plan)->{
+            var job=task.purpose().job;
+            if(task.purpose().order())task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
+            else if(job==Job.FARM)plan.farm(herds,c->valid(p,c));
+            else if(job==Job.SHOP){
+                plan.build(task.pieces(task.palette(plan)),bench);
+                var row=plan.rows.get(0);
+                row.title=task.title();
+                if(task.purpose().coloured())row.notes.add("本次选色 · "+task.colour()+"，复查沿用此色。");
+            }else task.trip().apply(plan,goal,carried,routes,loaded.rations());
+        };
+    }
+
+    record BatchReport(BatchPlan.Bill current,BatchPlan.Bill forecast,TaskStock shipments,int extraSlots){}
+    static BatchReport batch(ServerPlayer p,ChestMenu menu,String address,BatchPlan list){
+        if(!BatchDesk.available(list) || !list.accepts(address))throw new IllegalArgumentException();
+        var shelf=shelf(p,menu);
+        var jobs=list.jobs();
+        var found=TaskParcels.scan(p,menu,jobs);
+        var parcels=TaskStock.count(jobs,found);
+        var dedicated=new EnumMap<Job,Map<String,Integer>>(Job.class);
+        for(var job:jobs)dedicated.put(job,TaskStock.count(job,found).sealed());
+        var compute=evaluator(p,list.tasks());
+        var after=parcels.sealed().isEmpty()?null:list.run(shelf.loose(),dedicated,compute);
+        var actual=(after==null?list:after.resolved()).run(shelf.loose(),Map.of(),compute);
+        return new BatchReport(actual,after,parcels,
+            parcels.extraSlots(shelf.empty(),shelf.merge(),id->sample(id).getMaxStackSize()));
+    }
+
     record Report(StationPlan current,StationPlan forecast,TaskStock shipments,DepotTask selection,int extraSlots){}
     static Report task(ServerPlayer p,ChestMenu menu,String address,DepotTask task){
         var job=task.purpose().job;
@@ -104,31 +153,10 @@ final class StationSurvey {
         var actual=new StationPlan(stock);
         var after=shipments.sealed().isEmpty()?null:StationPlan.preview(shipments.after(stock));
         var selection=task;
-        var plans=after==null?List.of(actual):List.of(actual,after);
-        if(task.purpose().order()){
-            var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
-            for(var plan:plans)task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
-        }else if(job==Job.FARM){
-            var herds=PastureDesk.nearby(p,loaded.stations().radius());
-            for(var plan:plans)plan.farm(herds,c->valid(p,c));
-        }else if(job==Job.SHOP){
-            var bench=new Workshop(p);
-            // Fix one colour for both scenarios so that their deficits are comparable.
-            String colour=task.palette(after==null?actual:after);
-            if(task.purpose().coloured())selection=new DepotTask(task.purpose(),1,colour,StationTrip.AUTO);
-            for(var plan:plans){
-                plan.build(task.pieces(colour),bench);
-                var row=plan.rows.get(0);
-                row.title=task.title();
-                if(task.purpose().coloured())row.notes.add("可在建造指令末尾指定颜色，例如 red。");
-            }
-        }else{
-            var mode=task.trip().mode();
-            var goal=JourneyLog.target(mode,task.trip().extended());
-            var carried=JourneyLog.stock(DepartureBag.supplies(p),mode);
-            var routes=SupplyDesk.routes(p,mode);
-            for(var plan:plans)task.trip().apply(plan,goal,carried,routes,loaded.rations());
-        }
+        if(task.purpose().coloured())selection=new DepotTask(task.purpose(),1,task.palette(after==null?actual:after),StationTrip.AUTO);
+        var compute=evaluator(p,List.of(selection));
+        compute.accept(selection,actual);
+        if(after!=null)compute.accept(selection,after);
         return new Report(actual,after,shipments,selection,
             shipments.extraSlots(shelf.empty(),shelf.merge(),id->sample(id).getMaxStackSize()));
     }

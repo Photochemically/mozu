@@ -59,7 +59,7 @@ final class StationDesk {
         tip(line,forecast?"拆包后可做":"可加工",works,ChatFormatting.GREEN);
         quantities(line,"还缺",row.missing,ChatFormatting.YELLOW);
         var notes=new ArrayList<>(row.notes);
-        if(!row.alternative.isEmpty()){
+        if(!row.replaces.isEmpty()){
             quantities(line,"或补原料",row.alternative,ChatFormatting.AQUA);
             quantities(line,"可替代的缺货",row.replaces,ChatFormatting.AQUA);
             notes.add("原料方案与对应缺货二选一，别重复补。");

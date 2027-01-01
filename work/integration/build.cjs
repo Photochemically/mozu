@@ -37,6 +37,11 @@ function assemble(config = defaults) {
       delete mod.jeiInfo;
       delete mod.tooltips;
     }
+    if(id==='scriptorium')require('./scriptorium.cjs').expand(mod);
+    if(id==='batch_lists' && (!config.modules.task_lists || !config.modules.base_depot || !config.modules.station_demand)){
+      delete mod.jeiInfo;
+      delete mod.tooltips;
+    }
     if(id==='task_lists' && (!config.modules.base_depot || !config.modules.station_demand)){
       delete mod.jeiInfo;
       delete mod.tooltips;

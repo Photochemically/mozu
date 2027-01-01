@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.72.0 合并备料与书房加工](work/integration/EXCHANGE.md#batch-0720)使用同版联动包与 `expedition-exchange-0.72.0.jar`。`batch_lists` 需启用 `base_depot`、`station_demand` 和 `task_lists`。batches.json 的 limit 限 2 至 4，默认 4。关闭不影响单项清单。`scriptorium` 独立提供七条加工路线，沿用机械动力 6.0.8、沉浸工程 10.2.0-183 和寂静装备 3.6.7，无新增依赖。木屑造纸沿用 `home_supplies`，停用时书房按实际可用路线计算。
+
 [0.71.0 单项生产清单与分批补料](work/integration/EXCHANGE.md#tasks-0710)使用同版联动包和 `expedition-exchange-0.71.0.jar`。新开关 `task_lists` 依赖已启用的 `base_depot` 和 `station_demand`。沿用机械动力 6.0.8、Forge 47.4.10 与现有职业房、行程模块。tasks.json 的 minutes 限 1 至 10，只控制个人对照时间。普通四站盘点与发货无需本模块。未引入外部依赖。
 
 [0.70.0 四站现货与生产需求](work/integration/EXCHANGE.md#stations-0700)使用同版联动包和 `expedition-exchange-0.70.0.jar`。复用上一版依赖，未增加外部模组。盘点要求 `base_depot` 和 `station_demand`。厨房订单依赖 `farm_orders` 与原职业收购，远征排产依赖 `field_departure` 与 `field_logistics`，自动识别进行中的远征另需 `field_journey`。原件核验使用本地锁定版本、Forge 47.4.10 和 JDK 17。

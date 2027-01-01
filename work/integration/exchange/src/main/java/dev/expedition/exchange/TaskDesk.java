@@ -16,8 +16,8 @@ import static dev.expedition.exchange.StationDesk.quantities;
 final class TaskDesk {
     private TaskDesk(){}
     private static final TaskStock.History history=new TaskStock.History();
-    static void reset(){history.reset();}
-    static void forget(ServerPlayer p){history.clear(p.getUUID());}
+    static void reset(){history.reset();BatchDesk.history.reset();}
+    static void forget(ServerPlayer p){history.clear(p.getUUID());BatchDesk.history.clear(p.getUUID());}
 
     private static int request(ServerPlayer p,DepotTask task){
         try{return DepotTransfer.inspect(p,task.trip(),task);}
@@ -77,13 +77,13 @@ final class TaskDesk {
         p.sendSystemMessage(Component.literal("自动选色。指定颜色可输入 /mozu depot plan build room red"));
         return 1;
     }
-    private static void changes(ServerPlayer p,TaskStock.Delta d){
+    static void changes(ServerPlayer p,TaskStock.Delta d,String raw){
         if(d==null)return;
         var line=Component.literal("与上次相比 · 散货缺口");
         quantities(line,"少缺",d.fewer(),ChatFormatting.GREEN);
         quantities(line,"多缺",d.more(),ChatFormatting.YELLOW);
-        quantities(line,"替代料少缺",d.rawFewer(),ChatFormatting.GREEN);
-        quantities(line,"替代料多缺",d.rawMore(),ChatFormatting.YELLOW);
+        quantities(line,raw+"少缺",d.rawFewer(),ChatFormatting.GREEN);
+        quantities(line,raw+"多缺",d.rawMore(),ChatFormatting.YELLOW);
         if(line.getSiblings().isEmpty())line.append("未变");
         p.sendSystemMessage(line);
     }
@@ -114,7 +114,7 @@ final class TaskDesk {
             StationDesk.detail(p,next,"全部拆入后预计",true);
             quote=later;
         }
-        changes(p,delta);
+        changes(p,delta,"替代料");
         var finalRow=quote.rows.get(0);
         if(finalRow.missing.isEmpty())p.sendSystemMessage(Component.literal(
             (later==null?"现有散货":"预计拆包后")+" · 无列出的补货缺口。请核对加工和另备条件。"));

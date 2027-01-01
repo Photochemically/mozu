@@ -33,7 +33,7 @@ final class TaskParcels {
         for(String k:List.of("OrderId","LinkIndex","Index"))if(!f.contains(k,Tag.TAG_INT))throw new IllegalArgumentException();
         return new Part(f.getInt("OrderId"),f.getInt("LinkIndex"),f.getInt("Index"));
     }
-    private static Parcel parcel(int slot,ItemStack stack,StationPlan.Job job,ServerPlayer p,DepotTransfer.Goods goods){
+    private static Parcel parcel(int slot,ItemStack stack,Set<StationPlan.Job> jobs,ServerPlayer p,DepotTransfer.Goods goods){
         String address="";
         Part part=null;
         try{
@@ -41,7 +41,7 @@ final class TaskParcels {
             if(data!=null){
                 part=key(data);
                 address=PackageItem.getAddress(stack);
-                if(stack.getCount()==1 && job.address.equals(address) && plainManifest(data.getCompound("Items"))){
+                for(var job:jobs)if(stack.getCount()==1 && job.address.equals(address) && plainManifest(data.getCompound("Items"))){
                     var contents=PackageItem.getContents(stack.copy());
                     if(contents.getSlots()!=SIZE)throw new IllegalArgumentException();
                     var items=new LinkedHashMap<String,Integer>();
@@ -64,14 +64,17 @@ final class TaskParcels {
         return new Parcel(slot,address,part,Map.of());
     }
     static TaskStock collect(ServerPlayer p,ChestMenu menu,StationPlan.Job job){
+        return count(job,scan(p,menu,Set.of(job)));
+    }
+    static List<Parcel> scan(ServerPlayer p,ChestMenu menu,Set<StationPlan.Job> jobs){
         var found=new ArrayList<Parcel>();
         var goods=new DepotTransfer.Goods(List.of());
         for(int slot=0;slot<SLOTS*2;slot++){
             var cell=menu.getSlot(slot);
             if(!cell.mayPickup(p))continue;
             var stack=cell.getItem();
-            if(!stack.isEmpty() && PackageItem.isPackage(stack))found.add(parcel(slot,stack,job,p,goods));
+            if(!stack.isEmpty() && PackageItem.isPackage(stack))found.add(parcel(slot,stack,jobs,p,goods));
         }
-        return count(job,found);
+        return found;
     }
 }

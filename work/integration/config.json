@@ -1,5 +1,5 @@
 {
-  "version": "0.71.0",
+  "version": "0.72.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,
@@ -120,6 +120,8 @@
     "depot_lines": true,
     "depot_conveyors": true,
     "station_demand": true,
-    "task_lists": true
+    "task_lists": true,
+    "batch_lists": true,
+    "scriptorium": true
   }
 }

@@ -21,6 +21,9 @@ record TaskStock(Map<String,Integer> sealed,int barrel,int carried,int ignored,i
         }
     }
     static TaskStock count(StationPlan.Job receiver,List<Parcel> parcels){
+        return count(Set.of(receiver),parcels);
+    }
+    static TaskStock count(Set<StationPlan.Job> receivers,List<Parcel> parcels){
         var seen=new HashSet<Integer>();
         var copies=new HashMap<Part,Integer>();
         for(var box:parcels){
@@ -31,7 +34,7 @@ record TaskStock(Map<String,Integer> sealed,int barrel,int carried,int ignored,i
         int here=0,bag=0,ignored=0,conflicts=0;
         for(var box:parcels){
             if(box.part()!=null && copies.get(box.part())>1){conflicts++;continue;}
-            if(!receiver.address.equals(box.address()) || box.items().isEmpty()){ignored++;continue;}
+            if(receivers.stream().noneMatch(job->job.address.equals(box.address())) || box.items().isEmpty()){ignored++;continue;}
             if(box.slot()<SLOTS)here++;else bag++;
             box.items().forEach((id,n)->goods.merge(id,n,Integer::sum));
         }
@@ -69,16 +72,20 @@ record TaskStock(Map<String,Integer> sealed,int barrel,int carried,int ignored,i
     record Delta(Map<String,Integer> fewer,Map<String,Integer> more,Map<String,Integer> rawFewer,Map<String,Integer> rawMore){}
     // At most one short-lived comparison point per online player, never a source of inventory.
     static final class History {
-        private record Prior(DepotTickets.Target target,DepotTask task,long expires,Map<String,Integer> needs,Map<String,Integer> raw){}
+        private record Prior(DepotTickets.Target target,BatchPlan tasks,long expires,Map<String,Integer> needs,Map<String,Integer> raw){}
         private final Map<UUID,Prior> prior=new HashMap<>();
         void reset(){prior.clear();}
         void clear(UUID id){prior.remove(id);}
         Delta compare(UUID id,DepotTickets.Target target,DepotTask task,long now,int minutes,StationPlan.Row row){
             if(minutes<1 || minutes>10 || task.purpose().job!=row.job || !row.job.covers(target.name()))throw new IllegalArgumentException();
-            var last=prior.put(id,new Prior(target,task,now+minutes*60_000L,Map.copyOf(row.missing),Map.copyOf(row.alternative)));
-            if(last==null || last.expires()<=now || !last.target().matches(target) || !task.equals(last.task()))return null;
-            return new Delta(difference(last.needs(),row.missing),difference(row.missing,last.needs()),
-                difference(last.raw(),row.alternative),difference(row.alternative,last.raw()));
+            return compare(id,target,new BatchPlan(List.of(task)),now,minutes,row.missing,row.alternative);
+        }
+        Delta compare(UUID id,DepotTickets.Target target,BatchPlan tasks,long now,int minutes,Map<String,Integer> needs,Map<String,Integer> raw){
+            if(minutes<1 || minutes>10 || !tasks.accepts(target.name()))throw new IllegalArgumentException();
+            var last=prior.put(id,new Prior(target,tasks,now+minutes*60_000L,Map.copyOf(needs),Map.copyOf(raw)));
+            if(last==null || last.expires()<=now || !last.target().matches(target) || !tasks.equals(last.tasks()))return null;
+            return new Delta(difference(last.needs(),needs),difference(needs,last.needs()),
+                difference(last.raw(),raw),difference(raw,last.raw()));
         }
     }
 }

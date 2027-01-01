@@ -241,6 +241,18 @@ function inspect(config=cfg) {
   contains('StationSurvey',['TaskParcels','TaskStock','DepotTask','StationPlan','preview']);
   contains('DepotDesk',['TaskDesk']);
   contains('DepotTransfer',['TaskDesk']);
+  contains('BookBinding$Route',['BenchPlan','ShapelessRecipe','library_cloth','farm_paper','library_hemp','library_flax']);
+  contains('BookBinding$Press',['CompactingRecipe','getFluidIngredients','getRequiredAmount','matchesFluid']);
+  contains('StationPlan',['BookBinding','prepare']);
+  contains('BatchDesk',['TaskStock$History','DepotTransfer','StationDesk','inspect','topUp','batchLimit']);
+  contains('BatchPlan',['StationPlan','DepotTask','parseOne','palette']);
+  contains('BatchPlan$Bill',['topUp','edits','needs','delivered']);
+  contains('StationSurvey',['BatchPlan','TaskParcels','scan','BatchReport']);
+  contains('DepotTickets$Inspection',['BatchPlan','accepts']);
+  contains('DepotDesk',['BatchDesk']);
+  contains('DepotTransfer',['BatchDesk']);
+  contains('Catalog',['BatchPlan','batches']);
+  if(config.modules.batch_lists)assert.deepEqual(payload('expedition_exchange/batches'),{schema:1,batches:[{limit:4}]});
   if(config.modules.task_lists)assert.deepEqual(payload('expedition_exchange/tasks'),{schema:1,tasks:[{minutes:10}]});
   contains('StationPlan',['PasturePlan','FarmOrders','KitchenPrep','BenchPlan','RoomPlan','topUp']);
   contains('StationSurvey',['StationPlan','PastureDesk','StationTrip','SupplyDesk','DepartureBag','JourneyBook','CampMeal']);
@@ -251,7 +263,7 @@ function inspect(config=cfg) {
   contains('DepotTransfer',['StationDesk','StationTrip']);
   contains('Catalog',['StationRules','stations']);
   if(config.modules.station_demand)assert.deepEqual(payload('expedition_exchange/stations'),{schema:1,stations:[{radius:8,baskets:1}]});
-  for(const cls of ['StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip','TaskStock','TaskStock$History','TaskParcels','TaskDesk','DepotTask']){
+  for(const cls of ['BookBinding','BookBinding$Route','BookBinding$Press','BatchPlan','BatchPlan$Bill','BatchDesk','StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip','TaskStock','TaskStock$History','TaskParcels','TaskDesk','DepotTask']){
     const bytes=jar.read(prefix+cls+'.class').toString('latin1');
     assert(!/TickEvent|insertItem|extractItem|getCapability|setBlockAndUpdate|removeBlock|addFreshEntity/.test(bytes));
   }

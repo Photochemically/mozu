@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.71.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.72.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+
+[合并备料与书房加工](work/integration/EXCHANGE.md#batch-0720)完成基地物流的本轮离线开发。BatchDesk 把任务顺序写进聊天按钮，DepotTickets 绑定一次原桶核验。StationSurvey 共用一次现场读取和配方缓存，BatchPlan 区分分站封包与共用散货，逐项扣减现货、留种和手补空间。BookBinding 核对实际手作与冲压配方，供水单列。scriptorium 增加造纸、装订、蓝图纸、讲台和制图台加工。清单没有全服预订或后台调度。
 
 [单项生产清单与分批补料](work/integration/EXCHANGE.md#tasks-0710)在开桶凭据中绑定 DepotTask。StationSurvey 按单一目标复用配方、分料与远征计算。TaskParcels 只读同一次菜单中的机械动力包裹，TaskStock 按地址和分包身份排重，分别计算散货和拆包后的清单。TaskDesk 显示收货空间及短时缺口对照。对照不参与计算，既有四站盘点、过滤器和交货入口保持独立，无新存档字段或逐刻扫描。
 

@@ -55,6 +55,9 @@ public final class DepotTransfer {
     }
     static int inspect(ServerPlayer p,StationTrip selected){return inspect(p,selected,null);}
     static int inspect(ServerPlayer p,StationTrip selected,DepotTask task){
+        return inspect(p,selected,task,null);
+    }
+    static int inspect(ServerPlayer p,StationTrip selected,DepotTask task,BatchPlan batch){
         cancel(p);
         if(!canInspect(p) || !JourneyDesk.clearHands(p))
             return fail(p,"请先取消补货并关好菜单，在生存或冒险模式下盘点。");
@@ -69,7 +72,11 @@ public final class DepotTransfer {
             if(!task.purpose().job.covers(barrel.name()))return fail(p,"请对准「基地分拣」或「"+task.purpose().job.address+"」。");
             p.sendSystemMessage(Component.literal("生产目标 · "+task.title()));
         }
-        tickets.inspect(p.getUUID(),barrel,now(),seconds,selected,task);
+        if(batch!=null){
+            if(!BatchDesk.available(batch))return fail(p,"合并清单中有未启用的任务。");
+            if(!batch.accepts(barrel.name()))return fail(p,"多站任务请对准「基地分拣」，单站也可用对应桶。");
+        }
+        tickets.inspect(p.getUUID(),barrel,now(),seconds,selected,task,batch);
         p.sendSystemMessage(Component.literal("只读盘点「"+barrel.name()+"」 · "+seconds+" 秒内打开此桶，关箱后看聊天记录。")
             .append(action("取消","depot cancel")));
         return 1;
@@ -116,6 +123,10 @@ public final class DepotTransfer {
                 var cells=new ArrayList<Cell>();
                 for(int i=0;i<SLOTS*2;i++)cells.add(reader.read(i));
                 var audit=DepotInventory.inspect(loaded,target.name(),loaded.depot().capacity(),cells);
+                if(inspection.batch()!=null){
+                    BatchDesk.show(p,menu,target,inspection.batch(),audit,cells,now());
+                    return;
+                }
                 if(inspection.task()!=null){
                     TaskDesk.show(p,menu,target,inspection.task(),audit,cells,now());
                     return;

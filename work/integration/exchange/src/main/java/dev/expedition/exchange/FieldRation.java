@@ -75,7 +75,8 @@ enum FieldRation {
             require(amount>0 && amount<=1000 && (required==1 || required==2),"Invalid upstream amount");
             return amount*required;
         }
-        boolean matchesFluid(JsonObject data,int amount){
+        boolean matchesFluid(JsonObject data,int amount){return matchesFluid(data,amount,fluid);}
+        static boolean matchesFluid(JsonObject data,int amount,String fluid){
             boolean tag=fluid.startsWith("#");
             String key=tag?"fluidTag":"fluid";
             if(!data.has(key) || data.has(tag?"fluid":"fluidTag") || amount<=0 || amount>1000

@@ -39,9 +39,15 @@ final class StationPlan {
 
     final List<Row> rows=new ArrayList<>();
     private final Map<String,Integer> free=new LinkedHashMap<>();
-    StationPlan(Map<String,Integer> stock){this(stock,27);}
-    static StationPlan preview(Map<String,Integer> stock){return new StationPlan(stock,TaskStock.MAX_TYPES);}
-    private StationPlan(Map<String,Integer> stock,int slots){
+    private final Map<String,Integer> previous;
+    static StationPlan batch(Map<String,Integer> stock,Map<String,Integer> previous){
+        return new StationPlan(stock,TaskStock.MAX_TYPES,Map.copyOf(previous));
+    }
+    int reserveDue(String id){return Math.max(0,FarmOrders.reserve(id)-previous.getOrDefault(id,0));}
+    StationPlan(Map<String,Integer> stock){this(stock,27,Map.of());}
+    static StationPlan preview(Map<String,Integer> stock){return new StationPlan(stock,TaskStock.MAX_TYPES,Map.of());}
+    private StationPlan(Map<String,Integer> stock,int slots,Map<String,Integer> previous){
+        this.previous=previous;
         if(stock.size()>slots)throw new IllegalArgumentException();
         int total=0;
         for(var e:stock.entrySet()){
@@ -74,7 +80,7 @@ final class StationPlan {
     }
     private int reserveGap(String id){
         int prior=rows.stream().mapToInt(line->line.held.getOrDefault(id,0)).sum();
-        return Math.max(0,PasturePlan.keep(id)-prior);
+        return Math.max(0,PasturePlan.keep(id)-prior-previous.getOrDefault(id,0));
     }
     private void keep(Row r,String id){
         draw(r,id,reserveGap(id));
@@ -98,7 +104,7 @@ final class StationPlan {
 
     void farm(Map<Herd,Group> herds,Predicate<Conversion> active){
         var r=row(Job.FARM);
-        var feed=PasturePlan.allocate(herds,this::left);
+        var feed=PasturePlan.allocate(herds,id->left(id)+previous.getOrDefault(id,0));
         for(var h:Herd.values())for(var id:h.foods)keep(r,id);
         feed.taken().forEach((id,n)->hold(r,id,n));
         int pending=0,grain=0,seeds=0;
@@ -131,8 +137,8 @@ final class StationPlan {
         }
         if(!r.missing.isEmpty())r.notes.add("鸡可换其他普通种子，猪兔可用留种后的胡萝卜。");
     }
-    private static int seedShortage(Row r,String seed){
-        return Math.max(0,PasturePlan.keep(seed)-r.held.getOrDefault(seed,0));
+    private int seedShortage(Row r,String seed){
+        return Math.max(0,PasturePlan.keep(seed)-previous.getOrDefault(seed,0)-r.held.getOrDefault(seed,0));
     }
     private int convert(Row row,Conversion c,int need,Predicate<Conversion> active){
         if(need==0 || left(c.input)==0 || !active.test(c))return need;
@@ -165,7 +171,7 @@ final class StationPlan {
         var started=EnumSet.noneOf(KitchenPrep.Route.class);
         for(var goal:demand.entrySet()){
             String id=goal.getKey();
-            int target=goal.getValue()+FarmOrders.reserve(id);
+            int target=goal.getValue()+reserveDue(id);
             r.targets.put(id,target);
             int need=draw(r,id,target);
             for(var route:KitchenPrep.Route.values()){
@@ -270,6 +276,7 @@ final class StationPlan {
 
     interface Craft {
         boolean known(RoomPlan.Piece piece);
+        default Set<BookBinding.Route> bindings(){return Set.of();}
         boolean accepts(RoomPlan.Piece piece,int index,String item);
     }
     record Requirement(RoomPlan.Piece piece,int index){
@@ -298,7 +305,11 @@ final class StationPlan {
         var bill=BenchPlan.preview(inputs,ids,this::left,(slot,id)->craft.accepts(slot.piece(),slot.index(),id));
         for(int i=0;i<ids.size();i++)hold(r,ids.get(i),bill.used().get(i));
         var incomplete=new HashSet<RoomPlan.Piece>();
-        for(var cell:bill.deficits()){
+        var deficits=bill.deficits();
+        int books=(int)deficits.stream().filter(c->c.example().equals(BookBinding.BOOK)).count();
+        int bound=books==0?0:BookBinding.prepare(this,r,books,craft.bindings());
+        for(var cell:deficits){
+            if(bound>0 && cell.example().equals(BookBinding.BOOK)){bound--;continue;}
             if(cell.example().equals(HIDE.product()) && left(MC+"rabbit_hide")>=4 && craft.known(HIDE)){
                 hold(r,MC+"rabbit_hide",4);
                 r.make("先拼皮",HIDE.product(),1,0);

@@ -29,6 +29,7 @@ final class DepotDesk {
                 .then(literal("long").executes(c->inspect(c.getSource().getPlayerOrException(),mode,true))));
         root.then(check);
         root.then(TaskDesk.commands());
+        root.then(BatchDesk.commands());
         root.then(literal("cancel").executes(c->{
             var p=c.getSource().getPlayerOrException();
             DepotTransfer.cancel(p);
@@ -85,6 +86,7 @@ final class DepotDesk {
                 var list=Component.literal("基地分拣 · 选一线看余量与地址");
                 for(var l:Lane.values())list.append(action(l.label,"depot "+l.key));
                 list.append(action("盘点面前木桶","depot check"));
+                if(BatchDesk.enabled())list.append(action("合并备料","depot batch"));
                 if(StationSurvey.tasksEnabled())list.append(action("按任务备料","depot plan"));
                 p.sendSystemMessage(list);
                 if(StationSurvey.enabled() && TripCrew.enabled())

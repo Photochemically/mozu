@@ -72,7 +72,7 @@ record DepotTask(Purpose purpose,int rounds,String colour,StationTrip trip) {
                 var r=plan.row(purpose.job);
                 var input=service.input();
                 String id=input.item();
-                int keep=FarmOrders.reserve(id);
+                int keep=plan.reserveDue(id);
                 int amount=input.count()*rounds;
                 r.gap(id,plan.draw(r,id,amount+keep));
                 r.gap(CURRENCY,plan.draw(r,CURRENCY,service.emeralds()*rounds));
