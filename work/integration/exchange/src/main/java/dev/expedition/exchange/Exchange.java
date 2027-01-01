@@ -37,6 +37,7 @@ import static net.minecraft.commands.Commands.literal;
 @Mod("expedition_exchange")
 public final class Exchange {
     static volatile Catalog.Load loaded = new Catalog.Load(Catalog.EMPTY,java.util.List.of());
+    private static final RewardInbox notices=new RewardInbox();
     static Catalog catalog() { return loaded.catalog(); }
     private static final String ROOT = "mozu";
     private static final String PATH = "/mozu rewards ";
@@ -79,6 +80,7 @@ public final class Exchange {
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
                 RepairWatch.stop();
                 WorkFollow.reset();
+                notices.reset();
                 FieldSurvey.stop();
                 MarketDesk.reset();
                 TripCrew.reset();
@@ -107,6 +109,7 @@ public final class Exchange {
         SupplyRefill.reset();
         RepairWatch.stop();
         WorkFollow.reset();
+        notices.reset();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }
 
@@ -121,7 +124,8 @@ public final class Exchange {
     @SubscribeEvent public static void register(RegisterCommandsEvent event) {
         var node=argument("node",StringArgumentType.word())
             .suggests((c,b)-> SharedSuggestionProvider.suggest(catalog().nodes().stream().map(Catalog.Node::id),b))
-            .executes(c->details(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"node")));
+            .executes(c->details(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"node"),false))
+            .then(literal("all").executes(c->details(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"node"),true)));
         for (String variant : new String[]{"gear","materials"}) {
             node.then(literal(variant).then(literal("confirm").executes(c->
                 claim(c.getSource(),StringArgumentType.getString(c,"node"),variant))));
@@ -190,28 +194,72 @@ public final class Exchange {
         return data==null ? Claims.Status.INVALID : Claims.status(data,node,id->done(player,id));
     }
 
+    static Catalog.Node reward(String id){
+        return catalog().nodes().stream().filter(n->n.id().equals(id)).findFirst().orElse(null);
+    }
+    static Claims.Status rewardState(ServerPlayer p,String id){
+        var node=reward(id);
+        return node==null?null:status(p,node);
+    }
+    private static void seen(ServerPlayer p,String key){
+        notices.seen(p.getUUID(),key);
+    }
+    // Only acknowledge a concrete choice presented to this player, never a generic link.
+    static MutableComponent rewardLink(ServerPlayer p,String id){
+        var state=rewardState(p,id);
+        if(state==null)return Component.empty();
+        if(state==Claims.Status.READY)seen(p,id);
+        return action(Growth.label(state),"rewards "+id);
+    }
+    static MutableComponent researchReceipt(ServerPlayer p,boolean complete){
+        var state=rewardState(p,"master");
+        if(state==null)return Component.empty();
+        if(state==Claims.Status.READY && !notices.known(p.getUUID(),"master"))return rewardLink(p,"master");
+        if(!complete)return Component.empty();
+        // A previous prompt can still be used. Keep this receipt focused on the newly registered items.
+        return state==Claims.Status.READY?action("进度","rewards master"):rewardLink(p,"master");
+    }
+    private static boolean uses(Catalog.Node node,String key){
+        return node.requirements().stream().anyMatch(group->group.contains(key));
+    }
     @SubscribeEvent public static void earned(AdvancementEvent.AdvancementEarnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         String key=event.getAdvancement().getId().toString();
         if (key.startsWith(Discovery.PREFIX)) { DiscoveryDesk.found(player,key); return; }
-        if (!key.startsWith("expedition:progression/")) return;
-        for (var node : catalog().nodes()) {
-            if (node.requirements().stream().anyMatch(group->group.contains(key))
-                    && status(player,node)==Claims.Status.READY) { remind(player); return; }
-        }
+        if (!key.startsWith(FieldPath.BASE))return;
+        for(var n:catalog().nodes())if(uses(n,key))
+            notices.queue(player.getUUID(),player.server.getTickCount(),n.id());
+    }
+    @SubscribeEvent public static void revoked(AdvancementEvent.AdvancementProgressEvent event){
+        if(event.getProgressType()!=AdvancementEvent.AdvancementProgressEvent.ProgressType.REVOKE ||
+                !(event.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer)return;
+        String key=event.getAdvancement().getId().toString();
+        if(!key.startsWith(FieldPath.BASE))return;
+        for(var n:catalog().nodes())if(uses(n,key) && status(p,n)==Claims.Status.LOCKED)
+            notices.locked(p.getUUID(),n.id());
     }
     @SubscribeEvent public static void leaveWorkshop(PlayerEvent.PlayerLoggedOutEvent event) {
-        if(event.getEntity() instanceof ServerPlayer p && net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))
-            PlantMeter.logout(p);
+        if(event.getEntity() instanceof ServerPlayer p){
+            notices.leave(p.getUUID());
+            if(net.minecraftforge.fml.ModList.get().isLoaded("immersiveengineering"))PlantMeter.logout(p);
+        }
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && !(player instanceof FakePlayer)
-                && catalog().nodes().stream().anyMatch(n->status(player,n)==Claims.Status.READY)) remind(player);
+        if(event.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer))
+            for(var n:catalog().nodes())notices.queue(p.getUUID(),p.server.getTickCount(),n.id());
     }
-    private static void remind(ServerPlayer player) {
-        player.sendSystemMessage(Component.literal("有补给可以领取  [查看奖励]")
-            .withStyle(s->s.withColor(ChatFormatting.GOLD).withClickEvent(
-                new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu rewards"))));
+    // Let a workshop receipt on this tick show its own reward action first.
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void reminders(net.minecraftforge.event.TickEvent.PlayerTickEvent event){
+        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)
+                || !notices.waiting(p.getUUID()) || !p.isAlive() || p.isRemoved() || p instanceof FakePlayer
+                || p.server.getPlayerList().getPlayer(p.getUUID())!=p)return;
+        var keys=notices.drain(p.getUUID(),p.server.getTickCount(),JourneyDesk.clearHands(p),
+                id->rewardState(p,id)==Claims.Status.READY);
+        if(keys.isEmpty())return;
+        var one=keys.size()==1?reward(keys.get(0)):null;
+        p.sendSystemMessage(Component.literal(one==null?keys.size()+" 份补给待选":one.title()+" · 补给待选")
+                .withStyle(ChatFormatting.GOLD).append(action("挑选",one==null?"rewards":"rewards "+one.id())));
     }
 
     private static int check(ServerPlayer player) {
@@ -321,7 +369,22 @@ public final class Exchange {
     }
     static MutableComponent action(Component label,String command) {
         return Component.literal(" [").append(label).append("]").withStyle(s->s.withColor(ChatFormatting.AQUA)
-            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,"/mozu "+command)));
+            .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,command.isEmpty()?"/mozu":"/mozu "+command)));
+    }
+
+    private static MutableComponent choices(Catalog.Node n){
+        // Neutral parent. No blank space or neighboring control inherits the first payout command.
+        return Component.empty().append(button(n,"gear",true)).append(" ").append(button(n,"materials",true));
+    }
+    private static String routeCommand(ServerPlayer p,Catalog.Node node){
+        return Growth.continuation(node.id(),MidDesk.available(p),MasterDesk.available(p),loaded.departure().enabled());
+    }
+    private static MutableComponent routeLink(String command){
+        return action(switch(command){
+            case "path mid","path master" -> "比路线";
+            case "trip" -> "备行装";
+            default -> "条件";
+        },command);
     }
 
     private static int home(ServerPlayer player) {
@@ -329,16 +392,16 @@ public final class Exchange {
         var stage=Catalog.stage(key->done(player,key));
         var header=Component.literal("远征 · "+stage.title).withStyle(ChatFormatting.GOLD);
         int ready=0,claimed=0,invalid=0;
-        Catalog.Node next=null,choice=null;
-        Trail.Route suggestion=null;
+        Catalog.Node choice=null;
+        var work=WorkFollow.summary(player);
+        Growth.Milestone next=null;
         for(var n:active.nodes()){
             switch(status(player,n)){
-                case READY -> {ready++; if(choice==null)choice=n;}
+                case READY -> {ready++; if(choice==null)choice=n;seen(player,n.id());}
                 case CLAIMED -> claimed++;
                 case INVALID -> invalid++;
                 case LOCKED -> {
-                    var route=Trail.preferred(Trail.routes(player,n));
-                    if(route!=null && route.aheadOf(suggestion)) { next=n; suggestion=route; }
+                    if(work==null && choice==null)next=Growth.consider(next,stage,n,Trail.routes(player,n));
                 }
                 default -> { }
             }
@@ -348,35 +411,31 @@ public final class Exchange {
             header.append(action(ready>0?ready+" 份待选":"奖励与进度","rewards"));
             if(invalid>0)header.append(Component.literal(" · 有异常记录").withStyle(ChatFormatting.RED));
         }
-        var paths=FieldPath.read(player);
-        var task=FieldPath.preferred(paths,suggestion);
-        var work=WorkFollow.summary(player);
+        header.append(action("全部工具","menu"));
         player.sendSystemMessage(header);
+        var paths=choice==null && work==null && stage==Catalog.Stage.START?FieldPath.read(player):java.util.List.<Trail.Route>of();
+        var task=Growth.task(stage,paths,next);
         if(choice!=null) {
-            player.sendSystemMessage(Component.literal(choice.title()+" · 点击后回车确认 ")
-                .append(button(choice,"gear",true)).append(" ").append(button(choice,"materials",true)));
+            player.sendSystemMessage(Component.literal(choice.title()+" · 二选一，回车确认 ").append(choices(choice)));
         } else if(work!=null) {
             player.sendSystemMessage(work);
         } else if(task!=null) {
-            player.sendSystemMessage(Component.literal("可先试试  ").append(FieldPath.describe(player,task)));
+            player.sendSystemMessage(Component.literal("可先试试  ").append(FieldPath.describe(player,task))
+                    .append(action("看做法","path")));
         } else if(next!=null) {
-            player.sendSystemMessage(Component.literal("可先试试  ").append(Trail.describe(player,suggestion,false))
-                .append(action("条件","rewards "+next.id())));
+            var command=routeCommand(player,next.node());
+            var row=Component.literal("可先试试  ");
+            if(next.route().achieved()==0 && command.equals("path master"))
+                row.append("高阶研习 · 按现有材料选一条路线");
+            else row.append(Trail.describe(player,next.route(),false));
+            player.sendSystemMessage(row.append(routeLink(command)));
+        } else {
+            var links=Component.empty();
+            if(FieldPath.available(player))links.append(action("生活手记","path"));
+            if(DepotDesk.enabled())links.append(action("基地配送","depot"));
+            if(loaded.departure().enabled())links.append(action("出发清单","trip"));
+            group(player,"自由探索",links);
         }
-        var shortcuts=Component.empty();
-        if(!paths.isEmpty())shortcuts.append(action("生活手记","path"));
-        if((stage==Catalog.Stage.EARLY || stage==Catalog.Stage.MID) && MidDesk.available(player))
-            shortcuts.append(action("中期路线","path mid"));
-        if((stage==Catalog.Stage.MID || stage==Catalog.Stage.LATE) && MasterDesk.available(player))
-            shortcuts.append(action("高阶研习","path master"));
-        if(DepotDesk.enabled())shortcuts.append(action("基地配送","depot"));
-        if(loaded.departure().enabled()){
-            shortcuts.append(action("出发清单","trip"));
-            var personal=ledger(player);
-            if((work==null || choice!=null) && personal!=null && personal.contains(SupplyJob.KEY))shortcuts.append(action("工坊下一步","trip next"));
-        }
-        shortcuts.append(action("全部工具","menu"));
-        player.sendSystemMessage(shortcuts);
         return 1;
     }
 
@@ -386,11 +445,17 @@ public final class Exchange {
 
     private static int menu(ServerPlayer player) {
         var active=catalog();
-        var title=Component.literal("全部工具");
+        var title=Component.literal("全部工具").append(action("回首页",""));
         if(!active.nodes().isEmpty())title.append(action("奖励与进度","rewards"));
-        if(FieldPath.available(player))title.append(action("生活手记","path"));
         player.sendSystemMessage(title);
         var links=Component.empty();
+        if(FieldPath.available(player))links.append(action("生活手记","path"));
+        if(MidDesk.available(player))links.append(action("中期路线","path mid"));
+        if(MasterDesk.available(player))links.append(action("高阶研习","path master"));
+        var personal=ledger(player);
+        if(JourneyLog.enabled() && personal!=null && personal.contains(SupplyJob.KEY))links.append(action("工坊下一步","trip next"));
+        group(player,"成长",links);
+        links=Component.empty();
         if(DepotDesk.enabled())links.append(action("基地配送","depot"));
         if(!active.professions().isEmpty())links.append(action("查背包","orders bag")).append(action("查主手","orders hand"));
         if(loaded.marketMinutes()>0)links.append(action("问价","market"));
@@ -446,23 +511,46 @@ public final class Exchange {
         return text.withStyle(s->s.withColor(ChatFormatting.AQUA).withClickEvent(
             new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,PATH+node.id()+" "+option+" confirm")));
     }
-    private static int details(ServerPlayer player,String id) {
-        var node=catalog().nodes().stream().filter(n->n.id().equals(id)).findFirst().orElse(null);
+    private static String claimed(ServerPlayer p,Catalog.Node n){
+        return ledger(p).getCompound(Claims.KEY).getString(n.id()).equals("gear")?"已领装备":"已领材料";
+    }
+    private static int details(ServerPlayer player,String id,boolean all) {
+        var node=reward(id);
         if(node==null)return fail(player,"该节点未启用。");
         var state=status(player,node);
         var groups=Trail.routes(player,node);
         var header=Component.literal(node.title()+" · "+switch(state) {
-            case INVALID -> "记录异常，已暂停";
-            case CLAIMED -> "已经领取";
-            case READY -> "可以领取";
-            default -> groups.size()>1?"每组都要完成，顺序不限":"尚未完成";
+            case INVALID -> Growth.label(state);
+            case CLAIMED -> claimed(player,node);
+            case READY -> "二选一，回车确认";
+            default -> Growth.remaining(groups);
         }).withStyle(ChatFormatting.GOLD);
+        if(state==Claims.Status.READY)seen(player,id);
+        if(!all)header.append(action("全部路线","rewards "+id+" all"));
         player.sendSystemMessage(header.append(action("全部奖励","rewards")));
+        if(state==Claims.Status.READY)player.sendSystemMessage(choices(node));
+        if(!all){
+            if(state==Claims.Status.LOCKED){
+                var first=Trail.preferred(groups);
+                var line=Component.literal("可先试试  ");
+                if(first!=null)line.append(Trail.describe(player,first,false));
+                String command=routeCommand(player,node);
+                if(!command.equals("rewards "+id))line.append(routeLink(command));
+                player.sendSystemMessage(line);
+                player.sendSystemMessage(Component.literal("解锁后任选 ").append(button(node,"gear",false))
+                        .append(" ").append(button(node,"materials",false)));
+            }else if(state==Claims.Status.CLAIMED){
+                String text=groups.stream().anyMatch(g->g.size()>1)?"其余路线共用这份补给。":"这份补给已领过。";
+                player.sendSystemMessage(Component.literal(text).append(action("下一步","")));
+            }
+            return 1;
+        }
         for(int i=0;i<groups.size();i++){
             var group=groups.get(i);
             if(group.size()>1 || groups.size()>1) {
                 String prefix=groups.size()>1?"第 "+(i+1)+" 组 · ":"";
-                player.sendSystemMessage(Component.literal(prefix+(group.size()>1?"任选一条":"必需"))
+                boolean done=group.stream().anyMatch(Trail.Route::finished);
+                player.sendSystemMessage(Component.literal(prefix+(done?"已达成":group.size()>1?"任选一条":"必需"))
                     .withStyle(ChatFormatting.GRAY));
             }
             for(var route:group) {
@@ -471,15 +559,11 @@ public final class Exchange {
                 player.sendSystemMessage(line);
             }
         }
-        if(state==Claims.Status.READY)
-            player.sendSystemMessage(button(node,"gear",true).append(" ").append(button(node,"materials",true)));
         return 1;
     }
 
     private static int list(ServerPlayer player) {
         if (catalog().nodes().isEmpty()) return fail(player,"当前没有启用节点奖励。");
-        player.sendSystemMessage(Component.literal("远征 · "+Catalog.stage(key->done(player,key)).title+" · 每行限领一次。点击选项后按回车确认。")
-                .withStyle(ChatFormatting.GOLD));
         var nodes=new java.util.ArrayList<>(catalog().nodes());
         var states=new java.util.HashMap<Catalog.Node,Claims.Status>();
         for(var n:nodes)states.put(n,status(player,n));
@@ -489,23 +573,24 @@ public final class Exchange {
             case LOCKED -> 2;
             default -> 3;
         }));
+        player.sendSystemMessage(Component.literal(states.containsValue(Claims.Status.READY)
+                ?"每行二选一，回车确认":"补给 · 每行限领一次").withStyle(ChatFormatting.GOLD).append(action("回首页","")));
         for (var node : nodes) {
-            var status=states.get(node);
-            var line=Component.literal(node.title()+" ");
-            if (status==Claims.Status.CLAIMED) {
-                var option=ledger(player).getCompound(Claims.KEY).getString(node.id());
-                line.append(option.equals("gear")?"已领装备":"已领材料");
-            } else if (status==Claims.Status.INVALID) line.append("记录异常，已暂停");
+            var state=states.get(node);
+            var line=Component.literal(node.title()+" · ");
+            if(state==Claims.Status.READY){
+                seen(player,node.id());
+                line.append(choices(node));
+            }else if(state==Claims.Status.INVALID)line.append(Component.literal(Growth.label(state)).withStyle(ChatFormatting.RED));
+            else if(state==Claims.Status.CLAIMED)line.append(claimed(player,node)).withStyle(ChatFormatting.GRAY)
+                    .append(action("路线","rewards "+node.id()+" all"));
             else {
-                boolean ready=status==Claims.Status.READY;
-                line.append(ready?"可选 ":"未达成 ").append(button(node,"gear",ready)).append(" ")
-                    .append(button(node,"materials",ready));
-                if (!ready) {
-                    var prompt=Trail.preferred(Trail.routes(player,node));
-                    if(prompt!=null)line.append("\n  建议 ").append(Trail.describe(player,prompt,false));
-                }
+                var groups=Trail.routes(player,node);
+                line.append(Growth.remaining(groups));
+                var preview=Component.literal("解锁后任选 ").append(button(node,"gear",false)).append(" ").append(button(node,"materials",false));
+                line.append(action("条件","rewards "+node.id()).withStyle(s->s.withHoverEvent(new net.minecraft.network.chat.HoverEvent(
+                        net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,preview))));
             }
-            line.append(action("条件","rewards "+node.id()));
             player.sendSystemMessage(line);
         }
         return 1;
@@ -558,6 +643,14 @@ public final class Exchange {
             return fail(player,status(player,node)==Claims.Status.INVALID
                 ?"背包恢复异常，该节点已暂停，请联系管理员核对。":"写入背包失败，已取消发放。");
         }
+        // Limbo also uses deliver(). Only the catalog's survival choices belong to this inbox.
+        boolean milestone=catalog().nodes().contains(node);
+        if(milestone && result==Claims.Status.FULL){
+            seen(player,node.id());
+            player.sendSystemMessage(Component.literal("背包空间不足，补给已保留。整理后").withStyle(ChatFormatting.RED)
+                    .append(action("重新选择","rewards "+node.id())));
+            return 0;
+        }
         if (result!=Claims.Status.PAID) return fail(player,switch (result) {
             case CLAIMED -> "这个节点已经领取过了。";
             case FULL -> "背包空间不足。没有扣除奖励，整理后可重试。";
@@ -566,8 +659,17 @@ public final class Exchange {
         });
         inventory.setChanged();
         player.inventoryMenu.broadcastChanges();
-        player.sendSystemMessage(Component.literal("已领取 "+node.title()+" · ").append(payout.getHoverName())
-                .append(" ×"+payout.getCount()).withStyle(ChatFormatting.GREEN));
+        var receipt=Component.literal("已领取 "+node.title()+" · ").append(payout.getHoverName())
+                .append(" ×"+payout.getCount()).withStyle(ChatFormatting.GREEN);
+        if(milestone){
+            seen(player,node.id());
+            var remaining=catalog().nodes().stream().filter(n->status(player,n)==Claims.Status.READY).toList();
+            if(!remaining.isEmpty()){
+                remaining.forEach(n->seen(player,n.id()));
+                receipt.append(action("还有 "+remaining.size()+" 份待选",remaining.size()==1?"rewards "+remaining.get(0).id():"rewards"));
+            }else receipt.append(action("下一步",""));
+        }
+        player.sendSystemMessage(receipt);
         return 1;
     }
 }

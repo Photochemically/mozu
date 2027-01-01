@@ -175,7 +175,7 @@ public final class WorkFollow {
             if(!row.getSiblings().isEmpty())row.append(" · ");
             var labels=new StringJoiner("、");
             new TreeSet<>(check.registered()).forEach(k->labels.add(label(k)));
-            row.append("研习已登记 "+labels).append(action("进度","rewards master"));
+            row.append("研习已登记 "+labels);
         }
         var window=w.window.next();
         boolean fixed=check.gained()>0 && target.stopAfterGain(w.job);
@@ -189,7 +189,9 @@ public final class WorkFollow {
             else row.append(action("补缺","forge fill source next"));
         }
         else if(order.best()!=null)row.append(action("继续","trip next"));
+        boolean complete=WorkDesk.finished(w.job,order);
+        if(complete || !check.registered().isEmpty())row.append(Exchange.researchReceipt(p,complete));
         p.sendSystemMessage(row);
-        if(!fixed)p.sendSystemMessage(WorkDesk.brief(w.job,order,quote));
+        if(!fixed && !complete)p.sendSystemMessage(WorkDesk.brief(p,w.job,order,quote));
     }
 }

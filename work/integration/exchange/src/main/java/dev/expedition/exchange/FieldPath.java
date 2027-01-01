@@ -84,14 +84,26 @@ final class FieldPath {
                 && n.requirements().stream().anyMatch(group->group.contains(task.id())));
     }
 
+    private static void rewardTip(ServerPlayer player,MutableComponent help,String id){
+        var state=Exchange.rewardState(player,id);
+        var node=Exchange.reward(id);
+        if(state==null || node==null)return;
+        String tip=switch(state){
+            case READY -> "可以挑选补给";
+            case CLAIMED -> "补给已领，其余路线可选";
+            case INVALID -> Growth.label(state);
+            default -> Growth.remaining(Trail.routes(player,node))+"，各路线共用一份补给";
+        };
+        help.append("\n"+node.title()+" · "+tip);
+    }
     static MutableComponent describe(ServerPlayer player,Trail.Route task) {
         var adv=player.server.getAdvancements().getAdvancement(ResourceLocation.parse(task.id()));
         if(adv==null || adv.getDisplay()==null)return Trail.describe(player,task,false);
         var display=adv.getDisplay();
         var help=Component.empty().append(display.getDescription());
         for(var tip:tips(task))help.append(Component.literal("\n"+tip).withStyle(ChatFormatting.YELLOW));
-        if(linked(task,"craft"))help.append("\n可达成工坊起步，与初次工业加工共用一份补给。");
-        if(linked(task,"works"))help.append("\n再完成成熟产线即可领成熟工坊补给，三条路线共用一次。");
+        if(linked(task,"craft"))rewardTip(player,help,"craft");
+        if(linked(task,"works"))rewardTip(player,help,"works");
         return Component.empty().append(display.getTitle()).append(" "+task.achieved()+"/"+task.total()+" · "+hint(task))
             .withStyle(s->s.withColor(task.finished()?ChatFormatting.GREEN:ChatFormatting.WHITE)
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,help)));
@@ -121,10 +133,10 @@ final class FieldPath {
             switch(task.id().substring(BASE.length())){
                 case "fair" -> { if(Exchange.loaded.marketMinutes()>0)line.append(Exchange.action("问价","market")); }
                 case "harvest" -> { if(DepotDesk.enabled())line.append(Exchange.action("配送","depot")); }
-                case "handwork" -> { if(linked(task,"craft"))line.append(Exchange.action("工坊起步","rewards craft")); }
+                case "handwork" -> { if(linked(task,"craft"))line.append(Exchange.rewardLink(player,"craft")); }
                 case "provision" -> {
                     if(Exchange.loaded.rations())line.append(Exchange.action("行粮","food"));
-                    if(linked(task,"works"))line.append(Exchange.action("成熟工坊","rewards works"));
+                    if(linked(task,"works"))line.append(Exchange.rewardLink(player,"works"));
                 }
                 case "survey" -> { if(Exchange.loaded.departure().enabled())line.append(Exchange.action("出发","trip")); }
             }

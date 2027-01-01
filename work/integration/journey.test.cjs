@@ -15,7 +15,7 @@ test('0.8 data and reviewed icons match, disabling the four additions preserves 
   const files=require('../../outputs/联动试用版-v0.8.0/文件清单.json').files;
   for(const file of files)if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
     for(const x of [old,built])
-      assert.equal(createHash('sha256').update(x.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(x,file.path)).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   assert(!old.files.has('kubejs/data/expedition/expedition_exchange/barter.json'));
   assert.equal(shop(src,old).demand.length,10);
   assert.equal(Object.keys(require('./asset-history.cjs').release(33).recipes).length-Object.keys(old.recipes).length,16);

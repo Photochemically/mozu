@@ -180,13 +180,37 @@ class WorkOrderTest {
                 }
             }
     }
+    @Test void outstandingDemandAndAvailableBatchesAreSeparate(){
+        for(int runs=0;runs<=12;runs++)for(int stock=0;stock<=16;stock++){
+            var work=new WorkOrder(tables);
+            work.smelt(SourceBill.METALS.get(0),runs,stock,true,false);
+            if(runs==0 || stock==0){assertNull(work.best());continue;}
+            var step=work.best();
+            assertEquals(runs,step.planned());
+            assertEquals(Math.min(runs,stock),step.batches());
+            assertEquals(runs==1?" ×1":" · 每批 1 件 · 计划 "+runs+" 批，现料够 "+Math.min(runs,stock)+" 批",step.quantity());
+        }
+    }
+    @Test void onlyAnObservedStudyCanBeFinished(){
+        var job=SupplyJob.master("both");
+        var work=new WorkOrder(tables);
+        assertFalse(WorkDesk.finished(job,work));
+        work.track(Set.of("woven"));
+        assertFalse(WorkDesk.finished(job,work));
+        work.track(Set.of());
+        assertTrue(WorkDesk.finished(job,work));
+        assertFalse(WorkDesk.finished(SupplyJob.forge("helmet","").study(),work));
+        work.register(FIBER);
+        assertEquals("",work.best().quantity());
+        assertFalse(WorkDesk.finished(job,work));
+    }
     @Test void recipesForRawOresAreIndependent(){
         var order=new WorkOrder(floor(Map.of(origin,block(OVEN),new At(0,2,0),block(FURNACE))));
         for(var metal:SourceBill.METALS){
-            order.smelt(metal,2,false,false);
+            order.smelt(metal,2,2,false,false);
             assertNull(order.best());
         }
-        order.smelt(SourceBill.METALS.get(0),2,false,true);
+        order.smelt(SourceBill.METALS.get(0),2,2,false,true);
         assertEquals("高炉",order.best().site().station());
         assertEquals(2,order.best().batches());
     }

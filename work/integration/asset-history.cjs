@@ -28,6 +28,17 @@ exports.checkItems=(live,prior)=>{
   assert.deepEqual(remaining,prior.items);
 };
 
+// Compare against pre-0.85 manifests without masking any other byte, including reward data.
+// Old switch sets still build their original bytes and go through unmodified.
+exports.withPublicChat=(bundle,path)=>{
+  const entry=bundle.files.get(path);
+  if(!entry.modules.includes('quiet_progress'))return entry.content;
+  const assert=require('node:assert/strict');
+  assert.match(path,/^kubejs\/data\/expedition\/advancements\/progression\/(early_crafting|early_expedition|mid_processing|late_tech|assembly|arcana|resonance|mysticism)\.json$/);
+  assert.equal(JSON.parse(entry.content).display.announce_to_chat,false);
+  return entry.content.replace('"announce_to_chat": false','"announce_to_chat": true');
+};
+
 // Only the four known pre-0.23 icons may transition to the reviewed replacements.
 const prior=require('../../outputs/联动试用版-v0.22.0/文件清单.json').files;
 const changed={

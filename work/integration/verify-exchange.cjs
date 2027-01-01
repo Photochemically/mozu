@@ -721,7 +721,14 @@ function inspect(config=cfg) {
   contains('WorkReceipt$Baseline',['compare','addedStock','relevant']);
   contains('WorkDesk',['brief']);
   contains('WorkOrder',['track','pending']);
-  contains('Exchange',['WorkFollow']);
+  contains('Exchange',['WorkFollow','Growth','RewardInbox','reminders','PlayerTickEvent','PlayerLoggedOutEvent',
+    'rewardLink','SUGGEST_COMMAND','AdvancementProgressEvent','clearHands']);
+  contains('RewardInbox',['drain','queue','seen','locked','leave','reset','java/util/UUID']);
+  contains('Growth',['consider','continuation','path mid','path master','rewards works','rewards master']);
+  for(const cls of ['MidDesk','MasterDesk','WorkDesk'])contains(cls,['rewardLink']);
+  contains('WorkFollow',['researchReceipt']);
+  contains('SourceDesk',['completed','finished']);
+  contains('WorkOrder$Action',['planned','quantity','batches']);
   contains('SourceDesk',['WorkFollow','pause']);
   contains('FieldPath',['path all','visible']);
   contains('WorkOrder',['MasterPlan','ForgeSupply','ForgePlan','WorkFloor']);
@@ -745,12 +752,12 @@ function inspect(config=cfg) {
   contains('ForgeDesk',['MasterSupply','SupplyChoice','routes','study','WorkshopQuote']);
   contains('MasterSupply',['PrecisionRecipes','SupplyChoice','MasterDesk','MasterReturn']);
   contains('MasterReturn',['HaulBag','HaulPlan','JourneyBook','trip sort']);
-  contains('MidDesk',['MidProbe','MidGoal','path mid','rewards works','rewards master']);
+  contains('MidDesk',['MidProbe','MidGoal','path mid','works','rewardState','rewards master']);
   contains('TradeDesk',['MidReserve']);
   contains('MidPlan',['together','joint','suggest','closest']);
   contains('MidGoal',['consume_item','materials','Trail']);
   contains('MidProbe',['RationRecipes','MidRecipe','Ingredient']);
-  contains('FieldPath',['hearth','provision','survey','ServerAdvancementManager','m_136041_','HoverEvent','rewards craft','rewards works']);
+  contains('FieldPath',['hearth','provision','survey','ServerAdvancementManager','m_136041_','HoverEvent','rewardLink','rewardTip','craft','works']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const routes=payload('expedition_exchange/routes');
   assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});

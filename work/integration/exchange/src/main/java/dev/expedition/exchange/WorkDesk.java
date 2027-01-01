@@ -23,11 +23,14 @@ final class WorkDesk {
     }
 
     // A follow-up stays on one suggestion. Recipe quantities and warnings are still accessible.
-    static MutableComponent brief(SupplyJob job,WorkOrder order,SourceBill quote){
+    static boolean finished(SupplyJob job,WorkOrder order){
+        return !job.forge() && order.registered() && order.best()==null;
+    }
+    static MutableComponent brief(ServerPlayer p,SupplyJob job,WorkOrder order,SourceBill quote){
         var a=order.best();
         if(a==null){
-            if(!job.forge() && order.pending().isEmpty())
-                return Component.literal("本次研习条件已齐").append(action("查看补给","rewards master"));
+            if(finished(job,order))
+                return Component.literal("本次研习已完成").append(Exchange.rewardLink(p,"master"));
             String why=!quote.missing().isEmpty()?"仍缺 "+quote.missing().size()+" 种材料":
                     quote.manual()>0?"还需手动选料":"暂无待加工批次";
             return Component.literal(why).append(SourceDesk.link(job));
@@ -38,7 +41,7 @@ final class WorkDesk {
         var row=Component.literal(instruction(a)+" · ");
         if(!a.gap().isEmpty())row.append(bill(a.gap()));
         else row.append(site.station()+(site.pos()==null?"":"（"+site.pos().directions()+"）"));
-        row.append(" → ").append(name(a.product())).append(" ×"+a.units());
+        row.append(" → ").append(name(a.product())).append(a.quantity());
         var tip=Component.literal(a.inputs().isEmpty()?"核对书架原料格":"每批放 ");
         if(!a.inputs().isEmpty())tip.append(bill(a.inputs()));
         if(!site.reason().isEmpty())tip.append("\n"+site.reason());
@@ -61,6 +64,10 @@ final class WorkDesk {
         if(quote.missing().containsKey(ForgePlan.MECHANISM) && job.forge())
             nav.append(action("查装配",SupplyJob.forge(job.scope(),job.extra()).path()+" assembly"));
         if(step==null){
+            if(finished(job,order)){
+                p.sendSystemMessage(brief(p,job,order,quote));
+                return;
+            }
             if(inList)return;
             String hint=!quote.missing().isEmpty()?"先补现货缺口":quote.manual()>0?"按附加目标选料":
                     job.forge()?"暂无待加工批次，核对维修与附加目标":"本次研习无需再制作";
@@ -82,8 +89,7 @@ final class WorkDesk {
         var row=Component.literal(instruction+" · "+site.station()+(site.pos()==null?"":"（"+site.pos().directions()+"）"))
                 .withStyle(s->s.withColor(ready?ChatFormatting.GREEN:ChatFormatting.GOLD)
                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,tip)));
-        row.append(" → ").append(name(step.product())).append(" ×"+step.units());
-        if(step.batches()>1)row.append(" · 现料够 "+step.batches()+" 批");
+        row.append(" → ").append(name(step.product())).append(step.quantity());
         p.sendSystemMessage(row);
         var detail=Component.empty();
         if(missing){

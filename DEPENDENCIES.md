@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="survival-0850"></a>
+[0.85.0 生存引导与个人补给](work/integration/EXCHANGE.md#survival-0850)配套同版联动包和 `expedition-exchange-0.85.0.jar`，组件 2,533,474 字节，SHA-256 `2c1fb792b462ddc9d8951b60f1fd0ee0371b45f14a686f9d63cd65d51c12699d`。沿用 0.84.0 的原件与构建环境，无新模组或运行时依赖。打包开关 `quiet_progress` 默认开启，历史版本复现使用当时的开关集合。本轮只生成并核验本地构建，未替换隔离实例。
+
 <a id="work-receipt-0840"></a>
 [0.84.0 工坊取件核对与手记简版](work/integration/EXCHANGE.md#work-receipt-0840)使用同版联动包与 `expedition-exchange-0.84.0.jar`，组件 2,520,662 字节，SHA-256 `82ae87c6f991319843c1fae9222a9a116e301b5c79b21ebfab9b3e8461e417a6`。未增加运行时依赖。离线核对沿用 Forge 1.20.1-47.4.10 原件，增加熔炉普通取件、快速取件、取件通知及个人进度授予和撤销的调用顺序检查。
 

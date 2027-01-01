@@ -15,7 +15,7 @@ test('0.7 data and images unchanged, shortcuts require no new item or workstatio
   for(const file of require('../../outputs/联动试用版-v0.7.0/文件清单.json').files) {
     assert(built.files.has(file.path),file.path);
     if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(built,file.path)).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   }
   for(const id of additions){
     const reduced=variant([id]),m=built.modules.find(x=>x.id===id);

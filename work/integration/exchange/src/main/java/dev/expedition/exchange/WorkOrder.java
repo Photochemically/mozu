@@ -9,13 +9,20 @@ import static dev.expedition.exchange.MasterGoods.*;
 final class WorkOrder {
     final WorkFloor floor;
     private Set<String> pending=Set.of();
-    void track(Set<String> goals){pending=Set.copyOf(goals);}
+    private boolean tracked;
+    void track(Set<String> goals){pending=Set.copyOf(goals);tracked=true;}
+    boolean registered(){return tracked && pending.isEmpty();}
     Set<String> pending(){return pending;}
     private final List<Action> candidates=new ArrayList<>();
     WorkOrder(WorkFloor floor){this.floor=floor;}
-    record Action(String product,int units,int batches,Map<String,Integer> inputs,Map<String,Integer> gap,
+    record Action(String product,int units,int batches,int planned,Map<String,Integer> inputs,Map<String,Integer> gap,
                   Site site,String note,int priority){
         boolean held(){return site==null;}
+        String quantity(){
+            if(held())return "";
+            if(planned<=1)return " ×"+units;
+            return " · 每批 "+units+" 件 · 计划 "+planned+" 批，现料够 "+batches+" 批";
+        }
         int state(){return held()?-1:gap.isEmpty()?site.level().ordinal():10;}
         int shortfall(){return gap.values().stream().mapToInt(Integer::intValue).sum();}
     }
@@ -54,21 +61,22 @@ final class WorkOrder {
             if(count>have)gap.put(e.getKey(),count-have);
             max=Math.min(max,have/count);
         }
-        candidates.add(new Action(id,units,max,SourceBill.positive(needs),SourceBill.positive(gap),station,note,priority));
+        candidates.add(new Action(id,units,max,runs,SourceBill.positive(needs),SourceBill.positive(gap),station,note,priority));
     }
     private void batch(ForgeSupply.Step step,int runs,Map<String,Integer> stock,List<String> machines,int priority){
         var needs=new TreeMap<String,Integer>();
         for(var f:step.feeds())needs.merge(f.id(),f.count(),Integer::sum);
         for(var label:machines)add(step.product(),step.yield(),runs,needs,stock,floor.site(Tool.machine(label)),"",priority);
     }
-    void smelt(SourceBill.Metal metal,int n,boolean oven,boolean blast){
+    void smelt(SourceBill.Metal metal,int runs,int n,boolean oven,boolean blast){
+        if(runs<=0 || n<=0)return;
         var one=Map.of(metal.raw(),1);
         var stock=Map.of(metal.raw(),n);
-        if(oven)add(metal.ingot(),1,n,one,stock,floor.site(Tool.SMELT),"",2);
-        if(blast)add(metal.ingot(),1,n,one,stock,floor.site(Tool.BLAST),"",2);
+        if(oven)add(metal.ingot(),1,runs,one,stock,floor.site(Tool.SMELT),"",2);
+        if(blast)add(metal.ingot(),1,runs,one,stock,floor.site(Tool.BLAST),"",2);
     }
     void register(String id){
-        candidates.add(new Action(id,1,0,Map.of(),Map.of(),null,"先拿入背包登记，再继续加工",0));
+        candidates.add(new Action(id,1,0,0,Map.of(),Map.of(),null,"先拿入背包登记，再继续加工",0));
     }
     void research(MasterPlan.Plan plan){
         new TreeSet<>(plan.held()).forEach(this::register);

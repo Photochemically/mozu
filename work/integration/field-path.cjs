@@ -14,6 +14,21 @@ function criterion(name,items) {
 function expand(modules){
   const get=id=>modules.find(m=>m.id===id);
   const path=get('field_path'),progress=get('progression');
+  const quiet=get('quiet_progress');
+  if(quiet)for(const [owner,ids] of Object.entries(quiet.privateGoals)){
+    const mod=get(owner);
+    if(!mod)continue;
+    for(const id of ids){
+      const display=mod.resources[directory+id+'.json'].display;
+      assert.equal(display.show_toast,true,id);
+      display.announce_to_chat=false;
+    }
+  }
+  if(quiet && get('milestone_choices') && !path){
+    const book=get('milestone_choices');
+    book.guidePages=book.guidePages.map(page=>page.startsWith('挑选补给\n')
+      ?'挑选补给\n\n用 /mozu rewards 看补给。点「条件」查下一步，「全部路线」看其他做法。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。':page);
+  }
   if(!path || !progress)return;
   const food=get('field_rations'),choices=get('milestone_choices');
   const recipes=food?.rations.map(r=>'ration_'+r.mode)??[];
@@ -47,7 +62,9 @@ function expand(modules){
   data['kubejs/data/expedition/expedition_exchange/field_path.json']={
     schema:1,craft:base+'handwork',...(food?{works:base+'provision'}:{})};
   choices.guidePages=choices.guidePages.map(page=>{
-    if(page.startsWith('挑选补给\n'))return '挑选补给\n\n/mozu rewards 查缺项。初次工业加工、从田里到工坊任选一条，领工坊起步补给。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。';
+    if(page.startsWith('挑选补给\n'))return !quiet
+      ?'挑选补给\n\n/mozu rewards 查缺项。初次工业加工、从田里到工坊任选一条，领工坊起步补给。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。'
+      :'挑选补给\n\n/mozu rewards 看补给。点「条件」查下一步，点「全部路线」看其他做法。\n\n初次工业加工、从田里到工坊共用一份。装备材料二选一，回车确认。满包可重试。固定奖励照发。';
     if(page.startsWith('成熟工坊\n'))return ['成熟工坊','/mozu path mid 比路线。',
       '同格 4 个稳定织物，另带 1 个暗金属锭。再任选一项，顺序不限。',
       '机电合流 · 电子管和铁或钢机械零件。','秘艺入门 · 裂隙珍珠和宝石切割台或回收台。',

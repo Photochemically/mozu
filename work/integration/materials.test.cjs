@@ -19,7 +19,7 @@ test('all ten new routes have live source contracts, no registrations, rewards o
   for(const row of before.files){
     const now=built.files.get(row.path);
     assert(now,row.path);
-    if(row.path.startsWith('kubejs/data/'))assert.equal(hash(now.content),row.sha256,row.path);
+    if(row.path.startsWith('kubejs/data/'))assert.equal(hash(require('./asset-history.cjs').withPublicChat(built,row.path)),row.sha256,row.path);
   }
   const old=require('./asset-history.cjs').release(3,Object.fromEntries(optional.map(id=>[id,false])));
   const previous=require('./asset-history.cjs').release(3);
@@ -29,7 +29,9 @@ test('all ten new routes have live source contracts, no registrations, rewards o
   assert.equal(Object.keys(report.recipes).length,10);
   assert.deepEqual(Object.keys(previous.recipes).filter(k=>!old.recipes[k]).sort(),Object.keys(report.recipes).sort());
   assert.deepEqual(Object.keys(previous.materials).filter(k=>!old.materials[k]).sort(),['dark_plate','hemp_fabric']);
-  for(const [file,row] of old.files)if(file.startsWith('kubejs/data/'))assert.deepEqual(row,built.files.get(file));
+  // Compare both content and owner lists with the same public chat setting as 0.3.
+  const broadcast=assemble({...config,modules:{...config.modules,quiet_progress:false}});
+  for(const [file,row] of old.files)if(file.startsWith('kubejs/data/'))assert.deepEqual(row,broadcast.files.get(file));
 });
 test('all independent switches remove their own recipes, equipment, guide, tooltips and JEI notes',()=>{
   for(const id of optional){

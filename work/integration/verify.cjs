@@ -748,6 +748,16 @@ test('材料信息与织造顺序、数量、弹药型号及冒险模块条件�
 test('生活手记只累计个人进度，两条工坊备选保留原节点和成熟产线，行粮可独立关闭',()=>{
   require('./field-path.cjs').audit(built,config,knownItems);
 });
+test('成长成就保留个人弹窗，阶段与备选路线不向公共聊天重复播报',()=>{
+  const progression='kubejs/data/expedition/advancements/progression/';
+  for(const [id,file] of built.files)if(id.startsWith(progression)){
+    const {display}=JSON.parse(file.content);
+    const muted=file.modules.includes('quiet_progress');
+    assert.equal(muted,!!config.modules.quiet_progress && !id.endsWith('/root.json') && !file.modules.includes('field_path'),id);
+    assert.equal(display.announce_to_chat,!muted && !id.endsWith('/root.json') && !file.modules.includes('field_path'),id);
+    assert.equal(display.show_toast,!['root.json','hearth.json'].includes(id.slice(progression.length)),id);
+  }
+});
 test('中期路线手册标出同格数量，远行分支跟随行粮开关',()=>{
   const m=config.modules;
   if(!m.field_guide || !m.progression || !m.field_path || !m.milestone_choices)return;

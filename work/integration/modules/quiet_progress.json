@@ -1,0 +1,10 @@
+{
+  "id": "quiet_progress",
+  "title": "成长成就只向本人提示",
+  "requires": [],
+  "dependsOn": [],
+  "privateGoals": {
+    "progression": ["early_crafting", "early_expedition", "mid_processing", "late_tech"],
+    "milestone_choices": ["assembly", "resonance", "arcana", "mysticism"]
+  }
+}

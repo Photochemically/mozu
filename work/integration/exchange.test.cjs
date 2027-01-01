@@ -30,12 +30,12 @@ const javap=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin',process.
 function disassemble(file,classes){
   return execFileSync(javap,['-p','-c','-classpath',file,...classes],{encoding:'utf8',maxBuffer:6e6});
 }
-test('0.3.0 recipe, advancement, reward and world data are byte-identical',()=>{
+test('0.3.0 recipe, advancement, reward and world data stay identical with original chat settings',()=>{
   const prev=require('../../outputs/联动试用版-v0.3.0/文件清单.json');
   for(const row of prev.files){
     assert(build.files.has(row.path));
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(build,row.path)).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const history=require('./asset-history.cjs');
   history.checkItems(build,history.release(3));
@@ -157,7 +157,7 @@ test('the optional routes extend only two named alternatives and keep the entire
   for(const row of prior){
     assert(build.files.has(row.path),row.path);
     if(row.path.includes('/data/') || row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(build.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(build,row.path)).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const routes=get('expedition_exchange/routes');
   assert.deepEqual(routes,{schema:1,works:'expedition:progression/arcana',master:'expedition:progression/mysticism'});

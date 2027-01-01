@@ -159,8 +159,10 @@ final class MidDesk {
     }
 
     private static void overview(ServerPlayer p,Map<Way,List<Quote>> plans,boolean base,boolean extra,Stock stock){
-        var title=Component.literal("成熟工坊 · 基地条件加任选一条路线").withStyle(ChatFormatting.GOLD)
-                .append(action("奖励","rewards works"));
+        var state=Exchange.rewardState(p,"works");
+        boolean optional=state==Claims.Status.CLAIMED || state==Claims.Status.READY;
+        var title=Component.literal(optional?"成熟工坊 · 其余可选":"成熟工坊 · 成熟产线加任选一条路线").withStyle(ChatFormatting.GOLD)
+                .append(Exchange.rewardLink(p,"works"));
         p.sendSystemMessage(title);
         var quotes=plans.values().stream().map(MidPlan::best).toList();
         for(var q:quotes){
@@ -175,11 +177,10 @@ final class MidDesk {
             var line=Component.empty().append(link(q.way())).append(" "+text+"  ").append(state(q));
             p.sendSystemMessage(hover(line,summary(q)));
         }
-        if(base && extra){
-            var line=Component.literal("条件已齐，不必再做其余路线。").append(action("查看补给","rewards works"));
-            if(Exchange.catalog().nodes().stream().anyMatch(n->n.id().equals("master")))line.append(action("后期选择",MasterDesk.available(p)?"path master":"rewards master"));
-            p.sendSystemMessage(line);
-        }else{
+        if(optional){
+            if(Exchange.reward("master")!=null)p.sendSystemMessage(Component.empty().append(
+                    action("高阶研习",MasterDesk.available(p)?"path master":"rewards master")));
+        }else if(state==Claims.Status.LOCKED && !(base && extra)){
             var suggested=suggest(quotes);
             var line=Component.literal("建议先看").append(link(suggested));
             if(extra)line.append(" 分支已达成，只差成熟产线。");
@@ -259,7 +260,7 @@ final class MidDesk {
         var choices=plans.get(way);
         var q=best(choices);
         var title=Component.literal(way.title+" · "+q.earned()+"/"+q.size()+"  ").withStyle(ChatFormatting.GOLD)
-                .append(state(q)).append(action("路线比较",ROOT)).append(action("条件","rewards works"));
+                .append(state(q)).append(action("路线比较",ROOT)).append(Exchange.rewardLink(p,"works"));
         p.sendSystemMessage(title);
         if(q.done()){
             p.sendSystemMessage(Component.literal("本项已经登记，不必重做。"));

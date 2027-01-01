@@ -75,13 +75,14 @@ test('handwork reveals exactly the four real single meal recipes and only a fini
 
 test('existing payouts, mature line requirement, late game gates, trades and recipes stay intact',()=>{
   const expected=choices(before);
+  const broadcast=off("quiet_progress");
   assert.deepEqual(read(current,data+'expedition_exchange/field_path.json'),{
     schema:1,craft:base+'handwork',works:base+'provision'});
   assert.deepEqual(choices(current),expected);
   assert.deepEqual(current.recipes,before.recipes);
   for(const [f,old] of before.files){
     if(!f.startsWith(data))continue;
-    assert.equal(current.files.get(f).content,old.content,f);
+    assert.equal(broadcast.files.get(f).content,old.content,f);
   }
   assert.deepEqual(choices(off('field_path')),choices(before));
   assert.deepEqual(choices(assemble()),expected);
@@ -197,6 +198,7 @@ test('all midgame targets follow the actual item predicates including consumptio
 
 test('midgame planning does not rewrite any shipped 0.79 recipe, trade, advancement or payout',()=>{
   const {createHash}=require('node:crypto');
+  const current=off('quiet_progress');
   const original=require('../../outputs/联动试用版-v0.79.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
   assert(original.length>100);
   for(const row of original){
@@ -238,6 +240,7 @@ test('guide exposes only enabled supply channels and keeps the master choice opt
 });
 test('workshop advice preserves all shipped 0.82 recipes, trades, goals and payouts',()=>{
   const {createHash}=require('node:crypto');
+  const current=off('quiet_progress');
   const prior=require('../../outputs/联动试用版-v0.82.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
   const paths=[...current.files.keys()].filter(k=>k.startsWith('kubejs/data/'));
   assert.equal(paths.length,prior.length);
@@ -338,6 +341,62 @@ test('follow-up guidance fits the same book page with disabled components',()=>{
     const height=page.split('\n').reduce((n,row)=>n+Math.max(1,Math.ceil([...row].reduce((sum,k)=>sum+(k.charCodeAt(0)<128?6:10),0)/110)),0);
     assert(height<=14,page+' lines '+height);
   }
+});
+test('only the eight older public announcements change across the last survival build',()=>{
+  const previous=require('../../outputs/联动试用版-v0.84.0/文件清单.json');
+  const broadcast=assemble({...config,version:'0.84.0',modules:{...config.modules,quiet_progress:false}});
+  assert.equal(broadcast.files.size,previous.files.length);
+  for(const {path:f,sha256} of previous.files)
+    assert.equal(require('node:crypto').createHash('sha256').update(broadcast.files.get(f).content).digest('hex'),sha256,f);
+  const expected=new Set(['early_crafting','early_expedition','mid_processing','late_tech','assembly','arcana','resonance','mysticism'].map(file));
+  for(const {path:f,sha256} of previous.files){
+    if(!f.startsWith('kubejs/data/'))continue;
+    let content=current.files.get(f).content;
+    if(expected.delete(f)){
+      assert(current.files.get(f).modules.includes("quiet_progress"));
+      const a=JSON.parse(content);
+      assert.equal(a.display.announce_to_chat,false);
+      a.display.announce_to_chat=true;
+      content=JSON.stringify(a,null,2)+'\n';
+    }
+    assert.equal(require('node:crypto').createHash('sha256').update(content).digest('hex'),sha256,f);
+  }
+  assert.equal(expected.size,0);
+  for(const b of [current,off('field_path'),off('milestone_choices'),off('field_rations')]){
+    assert.equal(entry(b,'early_crafting').display.show_toast,true);
+    assert.equal(entry(b,'early_crafting').display.announce_to_chat,false);
+    const page=b.book.pages.map(plain).find(p=>p.startsWith('挑选补给'));
+    if(b.files.has(data+'expedition_exchange/choices.json'))assert.match(page,/全部路线[\s\S]*回车确认/);
+    else assert.equal(page,undefined);
+  }
+});
+
+test('a receipt only advertises actual catalog choices, with a neutral separator between confirmations',()=>{
+  const src=java('Exchange');
+  const btn=src.slice(src.indexOf('private static MutableComponent button('),src.indexOf('private static String claimed('));
+  assert.match(btn,/SUGGEST_COMMAND,PATH\+node.id\(\)\+" "\+option\+" confirm"/);
+  assert.doesNotMatch(btn,/RUN_COMMAND/);
+  assert.match(src,/Component.empty\(\).append\(button\(n,"gear",true\)\).append\(" "\).append\(button\(n,"materials",true\)\)/);
+  assert.match(src,/literal\("all"\).executes\(c->details/);
+  assert.match(src,/command.isEmpty\(\)\?"\/mozu":"\/mozu "\+command/);
+  assert.match(src,/Claims.deliverTo[\s\S]*boolean milestone=catalog\(\).nodes\(\).contains\(node\);[\s\S]*if\(milestone && result==Claims.Status.FULL\)[\s\S]*action\("重新选择","rewards "/);
+  assert.match(src,/if\(milestone\)\{[\s\S]*status\(player,n\)==Claims.Status.READY/);
+  for(const key of ['FieldPath','MasterDesk','MidDesk','WorkDesk']){
+    assert.match(java(key),/Exchange.rewardLink/);
+    assert.doesNotMatch(java(key),/查看补给|即可领成熟工坊补给/);
+  }
+});
+test('notifications coalesce behind the workshop tick with no saved flags or automated delivery',()=>{
+  const src=java('Exchange');
+  assert.equal(src.match(/notices.reset\(\)/g).length,2);
+  assert.match(src,/notices.leave\(p.getUUID\(\)\)/);
+  assert.match(src,/EventPriority.LOWEST[\s\S]*notices.waiting[\s\S]*notices.drain[\s\S]*rewardState\(p,id\)==Claims.Status.READY/);
+  assert.match(src,/DiscoveryDesk.found\(player,key\); return;/);
+  assert.match(java('WorkFollow'),/row.append\(Exchange.researchReceipt\(p,complete\)\)[\s\S]*!fixed && !complete/);
+  assert.match(src,/!notices.known\(p.getUUID\(\),"master"\)\)return rewardLink/);
+  assert.match(java('SourceDesk'),/MasterDesk.completed\(p,job\)\)return;[\s\S]*SourceProbe.read\(p,job\)/);
+  assert.match(java('SourceDesk'),/if\(op.equals\("pin"\)\)\{[\s\S]*WorkDesk.finished\(job,order\)[\s\S]*return 0;[\s\S]*root.put\(SupplyJob.KEY/);
+  assert.doesNotMatch(java('RewardInbox')+java('Growth'),/deliver|\.give\(|getPersistentData|\.award\(|ServerPlayer|ItemStack|CompoundTag|static final Map/);
 });
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');

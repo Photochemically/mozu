@@ -22,7 +22,7 @@ test('all 0.4 data, images, choice identities and existing merchant prices survi
   for(const file of previous.files) {
     assert(built.files.has(file.path),file.path);
     if(file.path.startsWith('kubejs/data/')||file.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(file.path).content).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(built,file.path)).digest('hex'),require('./asset-history.cjs').expected(file),file.path);
   }
   const history=require('./asset-history.cjs');
   history.checkItems(built,history.release(4));

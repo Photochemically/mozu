@@ -15,7 +15,7 @@ class WorkReceiptTest {
     private static final Baseline before=new Baseline(slate,stock(3,32,5),Set.of("socket","focus"));
     private static Check result(Stock now,boolean took){return before.compare(now,before.pending(),took);}
     private static WorkOrder.Action at(Tool tool,String item){
-        return new WorkOrder.Action(item,1,1,Map.of(),Map.of(),new Site(tool.label,Level.VERIFY,null,""),"",0);
+        return new WorkOrder.Action(item,1,1,1,Map.of(),Map.of(),new Site(tool.label,Level.VERIFY,null,""),"",0);
     }
 
     @Test void callbackOrPaymentAloneNeverConfirmsDelivery(){

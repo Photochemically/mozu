@@ -64,6 +64,9 @@ final class MasterDesk {
         }
         return goals;
     }
+    static boolean completed(ServerPlayer p,SupplyJob job){
+        return !job.forge() && targets(p,job.track()).isEmpty();
+    }
     static Plan additional(ServerPlayer p,String track,Map<String,Integer> committed,Set<String> projected,WorkOrder order){
         var goals=targets(p,track);
         if(order!=null)order.track(goals);
@@ -136,11 +139,12 @@ final class MasterDesk {
         if(tracks.isEmpty() || both && tracks.size()<2 || !both && !which.isEmpty() && tracks.stream().noneMatch(t->t.command().equals(which)))
             return Exchange.fail(p,"该路线未启用，请查当前奖励条件。");
         var master=Exchange.catalog().nodes().stream().filter(n->n.id().equals("master")).findFirst().orElseThrow();
-        boolean ready=master.unlocked(id->Exchange.done(p,id));
+        var state=Exchange.rewardState(p,master.id());
+        boolean ready=state==Claims.Status.READY || state==Claims.Status.CLAIMED;
         var floor=WorkScan.inspect(p);
         var stock=MasterProbe.read(p,Map.of(),floor);
-        var title=Component.literal(ready?"已解锁高阶研习 · 其余可选":"高阶研习 · 各路线任选一条").withStyle(ChatFormatting.GOLD)
-                .append(action("全部条件","rewards master")).append(action("中期","path mid"));
+        var title=Component.literal(ready?"高阶研习 · 其余可选":"高阶研习 · 任选一条").withStyle(ChatFormatting.GOLD)
+                .append(Exchange.rewardLink(p,master.id())).append(action("中期","path mid"));
         p.sendSystemMessage(title);
         if(which.isEmpty()){
             Track best=null;
@@ -149,7 +153,7 @@ final class MasterDesk {
             SourceBill bill=null;
             for(var t:tracks){
                 var plan=choices(stock,todo.get(t)).get(0);
-                if(!ready && !plan.done()){
+                if(state==Claims.Status.LOCKED && !plan.done()){
                     var order=new WorkOrder(floor);
                     var cost=SourceProbe.price(p,Map.of(),List.of(),plan,Map.of(),order);
                     int diff=selected==null?-1:WorkOrder.progress(order.best())-WorkOrder.progress(selected.best());
@@ -168,7 +172,7 @@ final class MasterDesk {
                         .append(" · 优先登记和能开工的批次，再比缺口。"));
                 WorkDesk.show(p,SupplyJob.master(best.command()),selected,bill);
             }
-            if(tracks.size()>1)p.sendSystemMessage(Component.literal("两边都想做可共用星纤维。补给仍只有一份。")
+            if(tracks.size()>1)p.sendSystemMessage(Component.literal("两路可共用星纤维。")
                     .append(action("合并清单",ROOT+" both")));
         }else{
             var goals=new TreeSet<String>();
@@ -182,11 +186,12 @@ final class MasterDesk {
             }
             detail(p,plans,stock,true);
         }
-        var more=Component.empty().append(action("路线比较",ROOT));
+        var more=Component.empty();
+        if(!which.isEmpty())more.append(action("路线比较",ROOT));
         if(ForgeGuide.available(p))more.append(action("以太与维修","forge fill routes")).append(action("组合备料","forge fill"));
         if(ShelfGuide.available(p))more.append(action("附魔","shelves"));
         if(net.minecraftforge.fml.ModList.get().isLoaded("create"))more.append(action("另做构件","precision"));
-        p.sendSystemMessage(more);
+        if(!more.getSiblings().isEmpty())p.sendSystemMessage(more);
         return 1;
     }
     private static void detail(ServerPlayer p,List<Plan> plans,Stock stock,boolean trip){

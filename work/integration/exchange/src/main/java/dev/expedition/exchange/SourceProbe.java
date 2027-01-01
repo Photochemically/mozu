@@ -55,7 +55,7 @@ final class SourceProbe {
                 available.put(metal.raw(),quantity);
                 int gap=forge.getOrDefault(metal.ingot(),0)+side.getOrDefault(metal.ingot(),0)
                         +(research==null?0:research.missing().getOrDefault(metal.ingot(),0));
-                if(order!=null)order.smelt(metal,Math.min(gap,quantity),oven,blast);
+                if(order!=null)order.smelt(metal,gap,quantity,oven,blast);
             }
         }
         return SourceBill.price(forge,side,manual,research,available)

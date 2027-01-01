@@ -14,7 +14,7 @@ test('no replacement of 0.6 resources, professions or material identities and no
   for(const row of require('../../outputs/联动试用版-v0.6.0/文件清单.json').files){
     assert(built.files.has(row.path),row.path);
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(built,row.path)).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const old=require('./asset-history.cjs').release(6);
   require('./asset-history.cjs').checkItems(built,old);

@@ -23,7 +23,7 @@ test('0.5 data and assets are intact and six switches remove only their own cont
   for(const row of require('../../outputs/联动试用版-v0.5.0/文件清单.json').files){
     assert(built.files.has(row.path));
     if(row.path.startsWith('kubejs/data/')||row.path.endsWith('.png'))
-      assert.equal(createHash('sha256').update(built.files.get(row.path).content).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
+      assert.equal(createHash('sha256').update(require('./asset-history.cjs').withPublicChat(built,row.path)).digest('hex'),require('./asset-history.cjs').expected(row),row.path);
   }
   const disable=names=>assemble({...config,modules:{...config.modules,...Object.fromEntries(names.map(id=>[id,false]))}});
   const before=require('./asset-history.cjs').release(5);

@@ -60,7 +60,7 @@ final class SourceDesk {
     static void outlook(ServerPlayer p,boolean longer){
         try{
             var job=SupplyJob.read(ledger(p),p.getUUID());
-            if(job==null)return;
+            if(job==null || MasterDesk.completed(p,job))return;
             var quote=SourceProbe.read(p,job);
             var row=Component.literal(job.title()+" · 现有背包还缺 "+quote.missing().size()+" 种");
             if(!quote.smelt().isEmpty())row.append("（先熔炼）");
@@ -108,6 +108,11 @@ final class SourceDesk {
             var quote=SourceProbe.read(p,job,order);
             if(barrel)return DepotTransfer.materials(p,job,quote.eligible(),op.equals("take"));
             if(op.equals("pin")){
+                // A stale chat suggestion must not replace another live goal with a finished study.
+                if(WorkDesk.finished(job,order)){
+                    p.sendSystemMessage(WorkDesk.brief(p,job,order,quote));
+                    return 0;
+                }
                 var root=ledger(p);
                 if(!JourneyLog.eligible(p) || root==null)return fail(p,"未启用个人行程或当前无法记录。");
                 SupplyJob.read(root,p.getUUID());
@@ -120,7 +125,7 @@ final class SourceDesk {
             if(follow || op.equals("pin"))WorkFollow.begin(p,job,order);
             else if(op.equals("next"))WorkFollow.refresh(p,job,order);
             if(op.equals("next"))WorkDesk.show(p,job,order,quote);
-            else if(op.equals("pin"))p.sendSystemMessage(WorkDesk.brief(job,order,quote));
+            else if(op.equals("pin"))p.sendSystemMessage(WorkDesk.brief(p,job,order,quote));
             else display(p,job,quote,order);
             return 1;
         }catch(RuntimeException|LinkageError changed){
@@ -130,6 +135,10 @@ final class SourceDesk {
         }
     }
     private static void display(ServerPlayer p,SupplyJob job,SourceBill quote,WorkOrder order){
+        if(WorkDesk.finished(job,order)){
+            p.sendSystemMessage(WorkDesk.brief(p,job,order,quote).append(action("其他路线","path master")));
+            return;
+        }
         var title=Component.literal(job.title()+" · 现货以外").withStyle(ChatFormatting.GOLD)
             .append(action("用料明细",job.detail()));
         if(job.forge() && !job.research())title.append(action(job.parts()?"改查加工料":"改查现成件",job.components(!job.parts()).command()));

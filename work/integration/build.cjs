@@ -92,6 +92,7 @@ function assemble(config = defaults) {
   const items = new Map(), tooltips = new Map(), languages = {}, languageOwners = {};
   const recipes = {}, materials = {}, jeiInfo = new Map();
   // Each production module owns its own notes, the existing JEI switch gates all of them.
+  const privateGoals=modules.find(m=>m.id==='quiet_progress')?.privateGoals;
   const includeJei = modules.some(m => m.id === 'jei_information');
   for (const mod of modules) {
     for (const entry of mod.items || []) {
@@ -104,7 +105,11 @@ function assemble(config = defaults) {
     for (const [id, data] of Object.entries(mod.materials || {})) {
       write(`kubejs/data/expedition/silentgear_materials/${id}.json`,data,[mod.id]); materials[id]=data;
     }
-    for (const [rel, data] of Object.entries(mod.resources || {})) write(rel,data,[mod.id]);
+    for (const [rel, data] of Object.entries(mod.resources || {})) {
+      const quiet=privateGoals?.[mod.id];
+      const privateGoal=quiet?.some(key=>rel==='kubejs/data/expedition/advancements/progression/'+key+'.json');
+      write(rel,data,privateGoal?[mod.id,'quiet_progress']:[mod.id]);
+    }
     for (const [rel, source] of Object.entries(mod.binaryResources || {})) {
       if (!/^assets\/[a-z0-9_\/-]+\.png$/.test(source) || source.includes('..')) throw Error(`Unsafe texture source: ${source}`);
       const bytes = fs.readFileSync(path.join(__dirname,source));
