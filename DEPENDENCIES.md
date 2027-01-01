@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="master-0810"></a>
+[0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)使用同版联动包与 `expedition-exchange-0.81.0.jar`，组件 2,420,742 字节，SHA-256 `cb22fa62a2d6d6b5e76938b4ed1b5c2ddef4e867fe90a1944ae2a3bea4fdf6b3`。没有新增运行依赖。离线测试在 0.80.0 的五份锁定原件基础上加入 Enigmatic Legacy 2.30.1，由 `work/mod-audit/manifest.json` 核对六份文件的名称与指纹。用 `MOZU_MODS_DIR` 指向本机原件目录，或按下节布置组件 libs。未安装。
+
 <a id="midgame-0800"></a>
 [0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)使用同版联动包与 `expedition-exchange-0.80.0.jar`，组件 2,357,350 字节，SHA-256 `da7dd35849b70de867b78df231302e422fa96c91babe4548e8661b108cf67f51`。不加运行时依赖。组件离线 test 需要 `MOZU_MODS_DIR` 或组件 libs 中按 `work/mod-audit/manifest.json` 锁定的 Create、Immersive Engineering、Dimensional Doors、Apotheosis 和 Born in Chaos 五份原件，指纹不符会失败。保留该清单与仓库原有 modules 相对位置。只做离线验证，未安装。
 

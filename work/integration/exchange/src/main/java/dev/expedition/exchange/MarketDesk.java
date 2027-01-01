@@ -28,12 +28,12 @@ public final class MarketDesk {
     private static final String STAMP="expedition_exchange:travelling_stock";
     private static final WorkshopPrices.Pending<ServerPlayer,AbstractVillager> pending=new WorkshopPrices.Pending<>();
     private static final MarketVisits<ServerPlayer,MerchantMenu,AbstractVillager> visits=new MarketVisits<>();
-    static void reset(){pending.clear();visits.reset();}
+    static void reset(){pending.clear();visits.reset();WorkshopQuote.requests.reset();}
     @SubscribeEvent public static void leave(PlayerEvent.PlayerLoggedOutEvent e){
-        if(e.getEntity() instanceof ServerPlayer p)visits.leave(p);
+        if(e.getEntity() instanceof ServerPlayer p){visits.leave(p);WorkshopQuote.requests.leave(p);}
     }
     @SubscribeEvent public static void clonePlayer(PlayerEvent.Clone e){
-        if(e.getOriginal() instanceof ServerPlayer previous)visits.leave(previous);
+        if(e.getOriginal() instanceof ServerPlayer previous){visits.leave(previous);WorkshopQuote.requests.leave(previous);}
     }
     static MutableComponent link(Medicine med,boolean longer,boolean plus,boolean plant){
         return action(plant?"工业问价":"带单问价",new Goal(med,longer,plus,plant).key());

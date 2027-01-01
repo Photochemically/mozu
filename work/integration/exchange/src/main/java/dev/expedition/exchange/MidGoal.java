@@ -30,7 +30,12 @@ final class MidGoal {
                 for(var id:item.getAsJsonArray("items"))if(!allowed.remove(id.getAsString()))return false;
                 return allowed.isEmpty();
             }
-            if(expected==null)return false;
+            if(expected==null){
+                var alternatives=MasterGoods.GOALS.get(key);
+                if(alternatives==null)return false;
+                expected=new HashMap<>();
+                for(var id:alternatives)expected.put(id,1);
+            }
             // Trail's simple predicate parser permits null fields emitted by vanilla.
             if(player!=null && !player.isJsonNull()){
                 criterion=criterion.deepCopy();

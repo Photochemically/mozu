@@ -97,7 +97,8 @@ final class MidDesk {
     private static MutableComponent hover(MutableComponent line,Component info){
         return line.withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,info)));
     }
-    private static Component name(String key){
+    static Component name(String key){
+        if(MasterGoods.TAGS.containsKey(key))return Component.literal(MasterGoods.TAGS.get(key));
         if(TAGS.containsKey(key))return Component.literal(TAGS.get(key));
         var friendly=switch(key){
             case PRINT -> "制作组件蓝图";
@@ -116,7 +117,7 @@ final class MidDesk {
         var stack=ForgeGuide.sample(key);
         return stack.isEmpty()?Component.literal(key):stack.getHoverName();
     }
-    private static MutableComponent bill(Map<String,Integer> amounts){
+    static MutableComponent bill(Map<String,Integer> amounts){
         if(amounts.containsKey(HEMP) && amounts.containsKey(FieldRation.WRAP)){
             amounts=new LinkedHashMap<>(amounts);
             amounts.merge(HEMP,amounts.remove(FieldRation.WRAP),Integer::sum);
@@ -176,7 +177,7 @@ final class MidDesk {
         }
         if(base && extra){
             var line=Component.literal("条件已齐，不必再做其余路线。").append(action("查看补给","rewards works"));
-            if(Exchange.catalog().nodes().stream().anyMatch(n->n.id().equals("master")))line.append(action("后期选择","rewards master"));
+            if(Exchange.catalog().nodes().stream().anyMatch(n->n.id().equals("master")))line.append(action("后期选择",MasterDesk.available(p)?"path master":"rewards master"));
             p.sendSystemMessage(line);
         }else{
             var suggested=suggest(quotes);

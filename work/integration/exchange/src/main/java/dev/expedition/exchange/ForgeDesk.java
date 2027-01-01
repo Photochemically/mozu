@@ -17,6 +17,7 @@ final class ForgeDesk {
     private ForgeDesk(){}
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("forge").executes(c->show(c.getSource().getPlayerOrException(),"all","",""));
+        root.then(literal("cancel").executes(c->WorkshopQuote.cancel(c.getSource().getPlayerOrException())));
         var scopes=new ArrayList<>(List.of("all","fill","care"));
         for(var part:PARTS)scopes.add(part.slot());
         for(String scope:scopes){
@@ -30,7 +31,8 @@ final class ForgeDesk {
 
     private static LiteralArgumentBuilder<CommandSourceStack> target(String word,String scope,String extra){
         var root=literal(word).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,""));
-        for(String view:List.of("supply","repairs","craft","stock","assembly","arm"))
+        root.then(literal("ask").executes(c->WorkshopQuote.request(c.getSource().getPlayerOrException(),scope,extra)));
+        for(String view:List.of("supply","repairs","craft","stock","assembly","arm","routes","study"))
             root.then(literal(view).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,view)));
         return root;
     }
@@ -95,7 +97,13 @@ final class ForgeDesk {
 
     static int arm(ServerPlayer p){return show(p,"care","","arm");}
 
+    static int live(ServerPlayer p,WorkshopQuote.Target target,WorkshopQuote.Offer offer){
+        return show(p,target.scope(),target.extra(),"routes",offer);
+    }
     private static int show(ServerPlayer p,String scope,String extra,String view){
+        return show(p,scope,extra,view,null);
+    }
+    private static int show(ServerPlayer p,String scope,String extra,String view,WorkshopQuote.Offer offer){
         var bag=read(p);
         var active=new LinkedHashSet<Part>();
         for(var part:PARTS)if(matches(p,part))active.add(part);
@@ -128,6 +136,43 @@ final class ForgeDesk {
             p.sendSystemMessage(Component.literal("配方不可核对，已排除 ").append(name(job.item())));
         for(String id:care.rejected())p.sendSystemMessage(Component.literal("未能核价，未预留 ").append(name(id)));
         String path="forge "+scope+(extra.isEmpty()?"":" "+extra);
+        if(view.equals("routes") || view.equals("study")){
+            if(partial)return Exchange.fail(p,"有未能核价的装备或配方，暂不合算来源。");
+            var side=sides.get(safe.route());
+            if(!side.name().isEmpty())p.sendSystemMessage(ShelfGuide.details(side.name()+" · 另备",side.bill()));
+            var row=safe.use().get(MECHANISM);
+            if(row!=null)p.sendSystemMessage(Component.literal("精密构件 "+row.stock()+"/"+row.required()
+                    +" · 新制 "+row.forging()+" · 组合 "+row.extra()+" · 维修 "+row.care()+" · 备用 "+row.buffer())
+                    .append(action("各料去向",path+" stock")));
+            if(safe.stones()>0)p.sendSystemMessage(Component.literal("含多余法石 "+safe.stones()+" 枚，保留每种的首枚。").append(action("维修",path+" repairs")));
+            var other=remaining(bag,side);
+            var allocation=allocate(p,bag,other,safe);
+            if(view.equals("study")){
+                var spent=new HashMap<>(allocation.used());
+                for(int i=0;i<bag.other().size();i++){
+                    int n=side.bill().used().get(i);
+                    if(n>0)spent.merge(CareerOrders.id(bag.other().get(i)),n,Integer::sum);
+                }
+                return MasterDesk.study(p,path,allocation.estimate(),spent);
+            }
+            MasterSupply.compare(p,path,safe,allocation,other,offer);
+            if(sides.size()>1){
+                var alternatives=sides.stream().map(s->plan(jobs,bag.stock(),List.of(s.route()),repairs,care.minimum(),true)).toList();
+                int index=SupplyChoice.conserve(alternatives,safe);
+                if(index>=0){
+                    var alt=alternatives.get(index);
+                    p.sendSystemMessage(ShelfGuide.details("少占精密构件 · "+sides.get(index).name()+" · 总缺口 "
+                            +safe.missing()+" → "+alt.missing()+"，构件少用 "+SupplyChoice.saved(alt,safe)
+                            +"，法石 "+alt.stones()+" 枚。另备",sides.get(index).bill()).append(action("书架对照","shelves sightshelf_t2")));
+                }
+            }
+            if(LimboTrial.prizePending(p))for(var reward:prizes(safe,jobs,bag.stock(),routes,repairs,care.minimum()))
+                p.sendSystemMessage(Component.literal("边狱首胜待选 · ").append(name(reward.reward().item()))
+                        .append(" ×"+reward.reward().count()+" · 制作与维修缺 "+safe.missing()+" → "+reward.missing()
+                                +" 份，用法石 "+reward.stones()+" 枚，未入账").append(action("查看","limbo")));
+            p.sendSystemMessage(action("返回本组合",path));
+            return 1;
+        }
         if(!view.isEmpty()){
             if(arm || view.equals("assembly")){
                 if(partial)return Exchange.fail(p,"部分用料无法核价，暂不合算装配。");
@@ -201,6 +246,7 @@ final class ForgeDesk {
         var more=Component.literal("仅主背包普通材料，不锁料。").append(action("分配明细",path+" stock"));
         if(!jobs.isEmpty() || !extra.isEmpty())more.append(action("只算制作",path+" craft"));
         more.append(action("加工补料",path+" supply"));
+        if(!partial)more.append(action("比较来源",path+" routes"));
         if(!partial && safe.mechanisms()>0)more.append(action("装配缺件",path+" assembly"));
         if(!partial && Exchange.catalog().orders().contains(WheelOrder.LOT))more.append(action("加做动力臂",path+" arm"));
         p.sendSystemMessage(more);
@@ -230,11 +276,14 @@ final class ForgeDesk {
         }
         return available;
     }
-    private static void supply(ServerPlayer p,Bag bag,Plan plan,ForgeProjects.Side side){
+    private static ForgeSupply.Allocation allocate(ServerPlayer p,Bag bag,List<ItemStack> other,Plan plan){
         var stock=new HashMap<>(bag.stock());
-        for(var stack:remaining(bag,side))if(WorkshopPrices.plain(stack))
+        for(var stack:other)if(WorkshopPrices.plain(stack) && stack.getCount()<=stack.getMaxStackSize())
             stock.merge(CareerOrders.id(stack),stack.getCount(),Integer::sum);
-        var prep=ForgeSupply.expand(plan,stock,step->ForgeMachines.options(p.level(),step));
+        return ForgeSupply.allocate(plan,stock,step->ForgeMachines.options(p.level(),step));
+    }
+    private static void supply(ServerPlayer p,Bag bag,Plan plan,ForgeProjects.Side side){
+        var prep=allocate(p,bag,remaining(bag,side),plan).estimate();
         p.sendSystemMessage(Component.literal("按预留方案补加工 · 每步所列机器任选一种，不重复计产。"));
         if(!side.name().isEmpty())p.sendSystemMessage(ShelfGuide.details(side.name()+" · 另备",side.bill()));
         for(var batch:prep.batches()){

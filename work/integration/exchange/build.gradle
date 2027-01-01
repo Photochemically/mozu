@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.80.0'
+version = '0.81.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }
@@ -45,11 +45,11 @@ test {
     inputs.files(fileTree('../modules') { include '*.json' })
     inputs.files(fileTree('../../l13/bridge/src/main/resources/data/expedition_bridge/expedition_dungeons') { include '*.json' })
     systemProperty 'modulesDir', file('../modules').absolutePath
-    def midInputs=pins.findAll { pin -> ['create-1.', 'ImmersiveEngineering-', 'dimdoors-', 'Apotheosis-', 'born_in_chaos_'].any { pin.file.startsWith(it) } }
+    def midInputs=pins.findAll { pin -> ['create-1.', 'ImmersiveEngineering-', 'dimdoors-', 'Apotheosis-', 'born_in_chaos_', 'EnigmaticLegacy-'].any { pin.file.startsWith(it) } }
     inputs.files(midInputs.collect(original))
     inputs.file(file('../../mod-audit/manifest.json'))
     systemProperty 'midModsDir', file(mods ?: 'libs').absolutePath
-    doFirst { verifyInputs(midInputs,5) }
+    doFirst { verifyInputs(midInputs,6) }
 }
 jar {
     manifest.attributes(['MixinConfigs':'expedition_exchange.mixins.json'])

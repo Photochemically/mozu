@@ -755,6 +755,13 @@ test('中期路线手册标出同格数量，远行分支跟随行粮开关',()=
   assert(page?.includes('/mozu path mid') && page.includes('同格 4 个稳定织物') && page.includes('暗金属锭'));
   assert.equal(page.includes('远行前夜'),!!m.field_rations);
 });
+test('高阶研习仍为任选一条，手册能找到合并备料与渠道比较',()=>{
+  const m=config.modules;
+  if(!m.field_guide || !m.progression || !m.field_path || !m.milestone_choices)return;
+  const page=built.book.pages.map(require('./guide.cjs').plain).find(p=>p.startsWith('三条高阶路线\n'));
+  assert(page?.includes('/mozu path master') && page.includes('任选一条'));
+  assert.equal(page.includes('/mozu forge fill routes'),!!m.relic_forging);
+});
 test('交易引用和节点来源完整，组件数据没有缺失物品、悬空成就或空奖励',()=>{
   const file=name=>JSON.parse(built.files.get('kubejs/data/expedition/expedition_exchange/'+name+'.json').content);
   const vanilla=new Set('iron_ingot gold_ingot copper_ingot copper_block quartz slime_ball shield cobblestone oak_planks leather redstone coal glass string'.split(' ').map(id=>'minecraft:'+id));

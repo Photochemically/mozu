@@ -1,6 +1,6 @@
 # 路线图入口
 
-[0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)沿用同一组奖励，支持按现货、设备与已完成目标选择分支。后续把高阶材料用途和维修预留接到这条路线。
+[0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)比较自产、机械师小齿轮和远征收获，优先留出装备维修与组合用料。[0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)沿用同一组奖励，支持按现货、设备与已完成目标选择分支。
 
 [生活手记与成长分支](work/integration/EXCHANGE.md#field-path-0790)打通落脚、种植、交易、工坊备餐与海岸探索。后续沿用现有节点和个人补给，减少强制步骤。
 

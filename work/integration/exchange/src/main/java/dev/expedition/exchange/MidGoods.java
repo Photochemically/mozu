@@ -17,7 +17,7 @@ final class MidGoods {
         BLUEPRINT="components",WORKBENCH="immersiveengineering:workbench",PRINT="immersiveengineering:blueprint",
         PRESS_LINE="press_line",MIX_LINE="mix_line",BASIN="create:basin",RAM="create:mechanical_press",
         MIXER="create:mechanical_mixer",CRAFTER="create:mechanical_crafter",FURNACE="minecraft:blast_furnace";
-    static final Set<String> EQUIPMENT=Set.of(LOOM,WORKBENCH,RAM,BASIN,MIXER,FURNACE,BENCH,CRAFTER);
+    static final Set<String> EQUIPMENT=Set.of(LOOM,WORKBENCH,RAM,BASIN,MIXER,FURNACE,BENCH,CRAFTER,"create:spout");
     static final Map<String,String> TAGS=Map.of(
         COPPER,"铜锭",STEEL,"钢板",IRON,"铁板",BOARD,"木板",HEMP,"工业大麻纤维",
         "#forge:rods/wooden","木棍","#forge:stripped_logs","去皮原木",

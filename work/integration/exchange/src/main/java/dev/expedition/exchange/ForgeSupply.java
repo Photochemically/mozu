@@ -35,7 +35,12 @@ final class ForgeSupply {
         int missing(){return Math.max(required-stock,0);}
     }
     record Estimate(List<Batch> batches,Map<String,Request> raw){}
+    record Allocation(Estimate estimate,Map<String,Integer> used){}
     static Estimate expand(Plan plan,Map<String,Integer> stock,Function<Step,List<Machine>> available){
+        return allocate(plan,stock,available).estimate();
+    }
+    static Allocation allocate(Plan plan,Map<String,Integer> stock,Function<Step,List<Machine>> available){
+        var used=new TreeMap<String,Integer>();
         var demand=new TreeMap<String,Integer>();
         for(var entry:plan.use().entrySet())demand.put(entry.getKey(),entry.getValue().required());
         var batches=new ArrayList<Batch>();
@@ -46,6 +51,8 @@ final class ForgeSupply {
             var machines=available.apply(step);
             if(machines.isEmpty())continue;
             int runs=1+(need-1)/step.yield();
+            // A partial stock of this intermediate has already been applied before expanding its deficit.
+            if(stock.getOrDefault(id,0)>0)used.put(id,stock.get(id));
             demand.remove(id);
             batches.add(new Batch(step,runs,(int)((long)runs*step.yield()-need),List.copyOf(machines)));
             for(var feed:step.feeds())demand.merge(feed.id(),Math.multiplyExact(feed.count(),runs),Math::addExact);
@@ -53,6 +60,10 @@ final class ForgeSupply {
         Collections.reverse(batches);
         var raw=new TreeMap<String,Request>();
         for(var e:demand.entrySet())raw.put(e.getKey(),new Request(e.getValue(),stock.getOrDefault(e.getKey(),0)));
-        return new Estimate(List.copyOf(batches),Collections.unmodifiableMap(raw));
+        raw.forEach((id,r)->{
+            int n=Math.min(r.required(),r.stock());
+            if(n>0)used.put(id,n);
+        });
+        return new Allocation(new Estimate(List.copyOf(batches),Collections.unmodifiableMap(raw)),Map.copyOf(used));
     }
 }

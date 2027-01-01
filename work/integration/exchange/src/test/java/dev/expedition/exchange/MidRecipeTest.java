@@ -13,14 +13,20 @@ import static dev.expedition.exchange.MidGoods.*;
 /** Verify the planner itself against the installed original archives and optional module sources. */
 class MidRecipeTest {
     private static final Path MODULES=Path.of(System.getProperty("modulesDir"));
-    private static final Map<String,String> PREFIX=Map.of("apotheosis","Apotheosis-","immersiveengineering","ImmersiveEngineering-",
+    private static final Map<String,String> PREFIX=Map.of("enigmaticlegacy","EnigmaticLegacy-","apotheosis","Apotheosis-","immersiveengineering","ImmersiveEngineering-",
             "born_in_chaos_v1","born_in_chaos_","create","create-1.","dimdoors","dimdoors-");
 
     static JsonObject source(String id,String folder) throws IOException {
         var key=id.split(":",2);
         if(key[0].equals("expedition")){
             var module=switch(key[1]){
-                case "press_stable_fabric" -> "thread_press";
+                case "press_stable_fabric","direct_astral_fiber" -> "thread_press";
+                case "astral_fiber_mixing","astral_fiber_weaving" -> "astral_fiber";
+                case "steelwoven_fiber_mixing","steelwoven_fiber_weaving" -> "steelwoven_fiber";
+                case "steelwoven_wire_mixing","steelwoven_wire_weaving" -> "wire_weaving";
+                case "mechanical_sigil_socketing","mechanical_sigil_enhancement" -> "sigil_workshop";
+                case "infused_enchanter_pearl" -> "ether_industry";
+                case "sigil_blank_pressing" -> "apotheosis_support";
                 case "bill_component_iron","bill_component_steel" -> "scrap_parts";
                 case "mechanical_iron","mechanical_steel" -> "workshop_assembly";
                 default -> throw new AssertionError(id);
@@ -43,7 +49,7 @@ class MidRecipeTest {
         throw new AssertionError(id);
     }
 
-    private static String key(JsonObject node){
+    static String key(JsonObject node){
         boolean item=node.has("item");
         var id=node.get(item?"item":"tag").getAsString();
         return (item?"":"#")+(id.contains(":")?id:"minecraft:"+id);

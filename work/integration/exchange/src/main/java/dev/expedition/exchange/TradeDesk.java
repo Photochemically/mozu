@@ -196,10 +196,11 @@ final class TradeDesk {
                 || !(player.containerMenu instanceof MerchantMenu menu) || menu.getOffers()!=villager.getOffers()) return;
         int ready=0,sold=0,rows=0;
         boolean reserveConflict=false;
-        var reserve=profession.equals("outfitter")?MidReserve.read(player):MidReserve.NONE;
+        var reserve=MidReserve.outfitter(profession)?MidReserve.read(player):MidReserve.NONE;
         long best=0;
         String wheels="";
         int level=villager.getVillagerData().getLevel();
+        WorkshopQuote.opened(player,menu,profession,level);
         for(var offer:menu.getOffers()){
             boolean single=offer.getCostB().isEmpty();
             if(single ? !WorkshopPrices.describe(offer,profession,level).tracked()

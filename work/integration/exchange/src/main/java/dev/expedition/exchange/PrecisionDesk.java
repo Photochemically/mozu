@@ -29,7 +29,7 @@ final class PrecisionDesk {
     private static int standalone(ServerPlayer player,int count){
         return display(player,count,player.getInventory().items,false);
     }
-    private static String percent(double p){
+    static String percent(double p){
         return p<1 && p>=.999995?">99.999%":decimal(p*100)+"%";
     }
     private static MutableComponent hint(String label,Component lines){

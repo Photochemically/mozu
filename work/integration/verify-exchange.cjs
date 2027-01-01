@@ -712,6 +712,17 @@ function inspect(config=cfg) {
   contains('Maintenance',['service','material','targets']);
   contains('Exchange',['FieldPath','path','menu','preferred','MidDesk']);
   contains('FieldPath',['path mid']);
+  contains('Exchange',['MasterDesk']);
+  contains('MasterDesk',['MasterProbe','MidGoal','MasterPlan','path master','forge fill routes']);
+  contains('MasterPlan',['MasterCraft','MasterGoods','MasterPlan$Stock','shared']);
+  contains('MasterPlan$Stock',['MidReserve','before','free']);
+  contains('MasterProbe',['ForgeMachines','MidProbe','MasterCraft']);
+  contains('MasterProbe$Create',['ProcessingRecipe','SequencedAssemblyRecipe','minecraft:lava']);
+  contains('TradeDesk',['WorkshopQuote','outfitter']);
+  contains('WorkshopQuote',['wheelOffer','ForgeDesk','MerchantMenu']);
+  contains('ForgeDesk',['MasterSupply','SupplyChoice','routes','study','WorkshopQuote']);
+  contains('MasterSupply',['PrecisionRecipes','SupplyChoice','MasterDesk','MasterReturn']);
+  contains('MasterReturn',['HaulBag','HaulPlan','JourneyBook','trip sort']);
   contains('MidDesk',['MidProbe','MidGoal','path mid','rewards works','rewards master']);
   contains('TradeDesk',['MidReserve']);
   contains('MidPlan',['together','joint','suggest','closest']);

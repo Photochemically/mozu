@@ -13,6 +13,7 @@ record MidReserve(int fabric,int threads) {
         return new MidReserve(held,Math.min((4-held)*4,Math.max(0,threads)));
     }
 
+    static boolean outfitter(String profession){return "immersiveengineering:outfitter".equals(profession);}
     static MidReserve read(ServerPlayer p){
         if(!MidDesk.commonPending(p))return NONE;
         return before(TradeDesk.count(p,ForgeGuide.sample(FABRIC_ID)),TradeDesk.count(p,ForgeGuide.sample(THREAD)));

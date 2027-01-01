@@ -141,7 +141,7 @@ public final class Exchange {
         event.getDispatcher().register(literal(ROOT)
             .executes(c->home(c.getSource().getPlayerOrException()))
             .then(literal("menu").executes(c->menu(c.getSource().getPlayerOrException())))
-            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException())).then(MidDesk.commands()))
+            .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException())).then(MidDesk.commands()).then(MasterDesk.commands()))
             .then(gear)
             .then(RationShelf.commands())
             .then(FindShelf.commands())
@@ -359,6 +359,8 @@ public final class Exchange {
         if(!paths.isEmpty())shortcuts.append(action("生活手记","path"));
         if((stage==Catalog.Stage.EARLY || stage==Catalog.Stage.MID) && MidDesk.available(player))
             shortcuts.append(action("中期路线","path mid"));
+        if((stage==Catalog.Stage.MID || stage==Catalog.Stage.LATE) && MasterDesk.available(player))
+            shortcuts.append(action("高阶研习","path master"));
         if(DepotDesk.enabled())shortcuts.append(action("基地配送","depot"));
         if(loaded.departure().enabled())shortcuts.append(action("出发清单","trip"));
         shortcuts.append(action("全部工具","menu"));

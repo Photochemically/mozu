@@ -213,6 +213,46 @@ test('midgame inspection is requested by the player and never loads chunks, open
   assert.doesNotMatch(all,/getChunk\(|getBlockEntity|getCapability|setItem\(|getPersistentData|\.award\(|\.give\(|SubscribeEvent|\.deliver\(|\.shrink\(|\.grow\(|RUN_COMMAND/);
 });
 
+test('higher workshop guidance keeps the three alternatives and the six real inventory receipts',()=>{
+  assert.deepEqual(choices(current).find(n=>n.id==='master').requirements,[[base+'late_tech',base+'resonance']]);
+  assert.equal(read(current,data+'expedition_exchange/routes.json').master,base+'mysticism');
+  const goals={
+    resonance:{woven:['kubejs:expedition_steelwoven_fiber'],sheet:['create:sturdy_sheet'],
+      alloy:['silentgear:crimson_steel_ingot','silentgear:azure_electrum_ingot']},
+    mysticism:{socket:['apotheosis:sigil_of_socketing'],refine:['apotheosis:sigil_of_enhancement','apotheosis:reforging_table'],
+      focus:['kubejs:expedition_astral_fiber','enigmaticlegacy:enchanter_pearl']}
+  };
+  for(const [id,rows] of Object.entries(goals)){
+    const a=entry(current,id);
+    assert.deepEqual(a.requirements,Object.keys(rows).map(k=>[k]));
+    for(const [key,items] of Object.entries(rows))
+      assert.deepEqual(a.criteria[key],{trigger:'minecraft:inventory_changed',conditions:{items:[{items}]}});
+  }
+});
+test('guide exposes only enabled supply channels and keeps the master choice optional',()=>{
+  const page=b=>b.book.pages.map(plain).find(p=>p.startsWith('三条高阶路线\n'))??'';
+  assert.match(page(current),/任选一条[\s\S]*\/mozu path master[\s\S]*\/mozu forge fill routes[\s\S]*机械师供货/);
+  assert(!page(off('relic_forging')).includes('/mozu forge fill routes'));
+  assert(!page(off('precision_supply')).includes('机械师供货'));
+  for(const b of [off('field_path'),off('milestone_choices')])assert(!page(b).includes('/mozu path master'));
+});
+test('route planning preserves all shipped 0.80 recipes, trades, goals and payouts',()=>{
+  const {createHash}=require('node:crypto');
+  const prior=require('../../outputs/联动试用版-v0.80.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
+  const paths=[...current.files.keys()].filter(k=>k.startsWith('kubejs/data/'));
+  assert.equal(paths.length,prior.length);
+  for(const row of prior)
+    assert.equal(createHash('sha256').update(current.files.get(row.path).content).digest('hex'),row.sha256,row.path);
+});
+test('reading stock or a workshop quote never purchases, loads storage, reserves or delivers items',()=>{
+  const all=['MasterDesk','MasterPlan','MasterReturn','MasterProbe','MasterSupply','SupplyChoice','WorkshopQuote'].map(java).join('\n');
+  assert.match(java('Exchange'),/then\(MasterDesk.commands\(\)\)/);
+  assert.match(java('TradeDesk'),/WorkshopQuote.opened\(player,menu,profession,level\)/);
+  assert.match(java('WorkshopQuote'),/p.containerMenu!=menu/);
+  assert.match(java('MasterReturn'),/data.contains\(JourneyBook.LIVE\)/);
+  assert.doesNotMatch(all,/getChunk\(|getBlockEntity|getCapability|setItem\(|getPersistentData|\.award\(|\.give\(|SubscribeEvent|\.deliver\(|\.shrink\(|\.grow\(|RUN_COMMAND|\.takeItem\(|\.setUses\(/);
+});
+
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');
   const menu=src.slice(src.indexOf('private static int menu('),src.indexOf('static MutableComponent profession('));

@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.80.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.81.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)沿用个人高阶研习的三选一规则。MasterDesk 按个人进度提供星线与合金、符石与秘宝两条路线的用料查询。MasterProbe 核对进度以外的配方、材料与部分工位，MasterPlan 合并中间产物。ForgeSupply 在展开缺口时保留现货分配，供研习追加清单和回程对照复用。WorkshopQuote 只暂存本次询价的配装目标，在本人打开符合条件的机械师菜单时交给 MasterSupply 重算。无新存档字段。
 
 [0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)通过 `/mozu path mid` 比较基地、工业、神秘和远征。MidGoal 核对个人进度条件，MidProbe 按需取背包、配方与邻近工具，MidPlan 合算共用条件和一条分支，MidDesk 提供操作入口，MidReserve 在皮肤商报价时提示预留。沿用同一份成熟工坊奖励和原进度。只做离线验证。
 

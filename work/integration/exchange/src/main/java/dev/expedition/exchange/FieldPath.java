@@ -122,6 +122,7 @@ final class FieldPath {
         }
         var footer=Component.literal("物品可分次取得，吃饭和交易需亲自完成。");
         if(MidDesk.available(player))footer.append(Exchange.action("中期路线","path mid"));
+        if(MasterDesk.available(player))footer.append(Exchange.action("高阶研习","path master"));
         player.sendSystemMessage(footer.append(Exchange.action("全部工具","menu")));
         return 1;
     }

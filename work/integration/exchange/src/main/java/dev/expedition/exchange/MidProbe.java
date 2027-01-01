@@ -59,7 +59,7 @@ final class MidProbe {
         return new Stock(items,stack,seen,methods,meals,edible);
     }
 
-    private static void around(ServerPlayer p,Set<String> seen){
+    static void around(ServerPlayer p,Set<String> seen){
         var level=p.serverLevel();
         var center=p.blockPosition();
         int x0=center.getX()-RADIUS,x1=center.getX()+RADIUS,z0=center.getZ()-RADIUS,z1=center.getZ()+RADIUS;
@@ -108,7 +108,7 @@ final class MidProbe {
         for(int i=0;i<slots.size();i++)if(!matches(slots.get(i),m.cells.get(i)))return false;
         return true;
     }
-    private static boolean matches(Ingredient ingredient,String id){
+    static boolean matches(Ingredient ingredient,String id){
         if(id.isEmpty())return ingredient.isEmpty();
         if(!ingredient.isSimple() || ingredient.getItems().length==0)return false;
         var json=ingredient.toJson();
