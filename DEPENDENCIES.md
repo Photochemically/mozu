@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="sourcing-0820"></a>
+[0.82.0 缺料去处与工坊补料](work/integration/EXCHANGE.md#sourcing-0820)使用同版联动包和 `expedition-exchange-0.82.0.jar`，组件 2,464,115 字节，SHA-256 `0477db619669dd14a463769cb5e467e665d4c3fe56277db159e642e1734090bc`。未增加运行时依赖。离线配方测试从六份锁定原件扩至七份，新增核对 Silent Gear 3.6.7 的下界、末地矿物分布与粗矿熔炼配方。继续使用原有依赖清单，不入库模组原件、构建产物或个人存档。
+
 <a id="master-0810"></a>
 [0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)使用同版联动包与 `expedition-exchange-0.81.0.jar`，组件 2,420,742 字节，SHA-256 `cb22fa62a2d6d6b5e76938b4ed1b5c2ddef4e867fe90a1944ae2a3bea4fdf6b3`。没有新增运行依赖。离线测试在 0.80.0 的五份锁定原件基础上加入 Enigmatic Legacy 2.30.1，由 `work/mod-audit/manifest.json` 核对六份文件的名称与指纹。用 `MOZU_MODS_DIR` 指向本机原件目录，或按下节布置组件 libs。未安装。
 

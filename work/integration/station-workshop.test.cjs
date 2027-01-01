@@ -91,7 +91,11 @@ test('opening a real barrel remains mandatory and no station recommendation muta
     assert.doesNotMatch(source,/\.setItem\(|\.setChanged\(|\.shrink\(|\.grow\(|\.insertItem\(|\.extractItem\(|\.apply\(access\)|\.arm\(|\.putInt\(|\.getChunk\(|\.getCapability\(|TickEvent|\.executeCommand\(/);
   }
   const transfer=java('DepotTransfer');
-  const section=transfer.slice(transfer.indexOf('var request=tickets.claim'),transfer.indexOf('var result=plan.apply'));
+  const claim=transfer.indexOf('var request=tickets.claim');
+  const dispatch=transfer.indexOf('var result=plan.apply',claim);
+  assert(claim>=0 && dispatch>claim);
+  const section=transfer.slice(claim,dispatch);
+  assert.match(section,/SupplyRefill\.valid[\s\S]*?instanceof DepotTickets\.Material material\)\{\s*receive\(p,menu,pos,material\);\s*return;\s*\}[\s\S]*?instanceof DepotTickets\.Inspection/);
   assert.match(section,/target\.owns\(menu\.getContainer\(\)\)[\s\S]*?SupplyRefill\.valid[\s\S]*?instanceof DepotTickets\.Inspection[\s\S]*?StationDesk\.show[\s\S]*?return;[\s\S]*?instanceof DepotTickets\.Ticket/);
   assert.match(transfer,/ids\.contains\(id\)\?plain\(stack,id\):Cell\.BLOCKED/);
   assert.match(java('StationSurvey'),/i<DepotPlan\.SLOTS/);

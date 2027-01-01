@@ -1,0 +1,174 @@
+package dev.expedition.exchange;
+
+import java.util.*;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.*;
+import net.minecraft.server.level.ServerPlayer;
+import static dev.expedition.exchange.Exchange.*;
+import static dev.expedition.exchange.MidDesk.bill;
+import static net.minecraft.commands.Commands.literal;
+
+/** No scheduled work. Re-read recipes, personal progress and physical stock on request. */
+final class SourceDesk {
+    private SourceDesk(){}
+    static MutableComponent link(SupplyJob job){return action("去哪找与补料",job.command());}
+    static LiteralArgumentBuilder<CommandSourceStack> commands(SupplyJob goal){
+        var root=branch("source",goal);
+        if(goal.forge() && !goal.research())root.then(branch("parts",goal.components(true)));
+        return root;
+    }
+    private static LiteralArgumentBuilder<CommandSourceStack> branch(String word,SupplyJob goal){
+        var root=literal(word).executes(c->run(c.getSource().getPlayerOrException(),goal,"show"));
+        for(String op:List.of("check","take","pin"))
+            root.then(literal(op).executes(c->run(c.getSource().getPlayerOrException(),goal,op)));
+        return root;
+    }
+    static LiteralArgumentBuilder<CommandSourceStack> hub(){
+        return literal("source").executes(c->resume(c.getSource().getPlayerOrException(),false))
+                .then(literal("clear").executes(c->resume(c.getSource().getPlayerOrException(),true)));
+    }
+    private static Component confirm(String label,String command){
+        return Component.literal(" ["+label+"]").withStyle(s->s.withColor(ChatFormatting.AQUA)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,"/mozu "+command)));
+    }
+    static Component current(ServerPlayer p){
+        var data=ledger(p);
+        return data!=null && data.contains(SupplyJob.KEY)?action("重查缺料","trip source"):Component.empty();
+    }
+    // A stale bookmark must never interrupt a trip report or consult a nearby inventory.
+    static void outlook(ServerPlayer p,boolean longer){
+        try{
+            var job=SupplyJob.read(ledger(p),p.getUUID());
+            if(job==null)return;
+            var quote=SourceProbe.read(p,job);
+            var row=Component.literal(job.title()+" · 现有背包还缺 "+quote.missing().size()+" 种");
+            if(!quote.smelt().isEmpty())row.append("（先熔炼）");
+            if(quote.manual()>0 || quote.equipment())row.append(" · 另核工位或选料");
+            SourceMap.rank(quote.missing()).stream().filter(s->s.kit()!=null).findFirst().ifPresent(s->{
+                row.append(" · "+s.place().title);
+                if(loaded.departure().enabled())row.append(action("看行装",TripCrew.key(s.kit(),longer)));
+            });
+            p.sendSystemMessage(row.append(action("重查材料","trip source")));
+        }catch(RuntimeException|LinkageError changed){
+            p.sendSystemMessage(Component.literal("个人材料目标暂时无法核验。").append(action("查看","trip source")));
+        }
+    }
+    private static int resume(ServerPlayer p,boolean clear){
+        var root=ledger(p);
+        if(root==null)return fail(p,"无法核验个人记录。");
+        try{
+            var job=SupplyJob.read(root,p.getUUID());
+            if(clear){
+                if(!JourneyLog.eligible(p) || !JourneyDesk.clearHands(p))return fail(p,"请关好菜单再取消目标。");
+                if(job!=null)root.remove(SupplyJob.KEY);
+                DepotTransfer.cancel(p);
+                p.sendSystemMessage(Component.literal("已取消材料目标和本次木桶申请。"));
+                return 1;
+            }
+            var links=Component.literal("从缺料选目的地");
+            if(MasterDesk.available(p))links.append(action("研习","path master"));
+            if(ForgeGuide.available(p))links.append(action("补缺","forge fill source"))
+                    .append(action("维修","forge care source"));
+            if(job!=null)links.append(confirm("取消目标","trip source clear"));
+            p.sendSystemMessage(links);
+            return job==null?1:run(p,job,"show");
+        }catch(IllegalArgumentException changed){return fail(p,"材料目标记录异常，已保留原记录。");}
+    }
+    private static int run(ServerPlayer p,SupplyJob job,String op){
+        boolean barrel=op.equals("check") || op.equals("take");
+        if(barrel)DepotTransfer.cancel(p);
+        if(!JourneyDesk.clearHands(p) || p.isSpectator() || !p.isAlive())return fail(p,"请收好物品并关闭菜单。");
+        try{
+            var quote=SourceProbe.read(p,job);
+            if(barrel)return DepotTransfer.materials(p,job,quote.eligible(),op.equals("take"));
+            if(op.equals("pin")){
+                var root=ledger(p);
+                if(!JourneyLog.eligible(p) || root==null)return fail(p,"未启用个人行程或当前无法记录。");
+                SupplyJob.read(root,p.getUUID());
+                DepotTransfer.cancel(p);
+                root.put(SupplyJob.KEY,job.write(p.getUUID()));
+                JourneyLog.attach(p,root);
+                p.sendSystemMessage(Component.literal("已替换个人材料目标。只记录选择，不自动取货。")
+                    .append(confirm("取消目标","trip source clear")));
+            }
+            display(p,job,quote);
+            return 1;
+        }catch(RuntimeException|LinkageError changed){
+            if(barrel)DepotTransfer.cancel(p);
+            com.mojang.logging.LogUtils.getLogger().debug("Cannot verify supply target",changed);
+            return fail(p,"请核对当前配方、个人记录和已启用的路线。未从桶里取料。");
+        }
+    }
+    private static void display(ServerPlayer p,SupplyJob job,SourceBill quote){
+        var title=Component.literal(job.title()+" · 现货以外").withStyle(ChatFormatting.GOLD)
+            .append(action("用料明细",job.detail()));
+        if(job.forge() && !job.research())title.append(action(job.parts()?"改查加工料":"改查现成件",job.components(!job.parts()).command()));
+        if(JourneyLog.enabled())title.append(confirm("记为目标",job.command()+" pin"));
+        p.sendSystemMessage(title);
+        MasterReturn.show(p,quote.applied(),Map.of());
+        if(!quote.smelt().isEmpty())p.sendSystemMessage(Component.literal("先熔炼（已抵等量缺锭，燃料另备） ").append(bill(quote.smelt())));
+        if(quote.manual()>0)p.sendSystemMessage(Component.literal("附加目标有 "+quote.manual()+" 格需手动选料，见用料明细。"));
+        if(quote.fabricProtected())p.sendSystemMessage(Component.literal("基础进度仍需织物，世界纤维和稳定织物请手动预留。")
+                .append(action("核对基础","path mid")));
+        if(quote.equipment())p.sendSystemMessage(Component.literal("另查研习工位、熔岩和动力。"));
+        if(quote.missing().isEmpty()){
+            p.sendSystemMessage(Component.literal("可核算的材料无需外找，按明细确认工序与登记。"));
+            return;
+        }
+        var root=ledger(p);
+        boolean live=root!=null && (root.contains(JourneyBook.LIVE) || root.contains(TravelRecord.ACTIVE));
+        boolean first=true;
+        for(var stop:SourceMap.rank(quote.missing())){
+            var place=stop.place();
+            boolean recommend=first && stop.kit()!=null;
+            if(recommend)first=false;
+            var label=Component.literal((recommend?"先看 · ":"")+place.title+"　")
+                    .withStyle(s->s.withColor(recommend?ChatFormatting.GREEN:ChatFormatting.AQUA)
+                            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,Component.literal(place.hint))));
+            var row=Component.empty().append(label).append(bill(stop.items()));
+            if(!stop.drops().isEmpty())row.append(" · 掉落看运气");
+            if(!stop.chances().isEmpty())row.append(" · 箱内不保证出现");
+            if(!live && stop.kit()!=null && loaded.departure().enabled()){
+                var key=TripCrew.key(stop.kit(),true);
+                row.append(action("长途"+stop.kit().title,key));
+                if(PackingDesk.enabled())row.append(action("行装",key+" check"));
+                if(StationSurvey.enabled() && TripCrew.enabled() && DepotDesk.enabled())
+                    row.append(action("查备餐","depot check "+stop.kit().key()+" long"));
+            }
+            p.sendSystemMessage(row);
+            if(recommend && !live && JourneyLog.enabled())packing(p,stop);
+        }
+        if(!first)p.sendSystemMessage(Component.literal("优先看能顺路寻找的种类。悬停看线索，数量指缺料，收获以带回为准。"));
+        if(live)p.sendSystemMessage(Component.literal("途中暂停工坊取料，回程收队后再查。").append(action("当前行程","trip status")));
+        else if(DepotDesk.enabled() && JourneyLog.enabled() && !quote.eligible().isEmpty()){
+            p.sendSystemMessage(Component.literal("对准专用「工坊备料」桶，按确认的缺口开桶补一次。")
+                .append(action("只盘点",job.command()+" check"))
+                .append(confirm("按缺口取料",job.command()+" take")));
+        }
+    }
+    private static void packing(ServerPlayer p,SourceMap.Stop stop){
+        var bag=DepartureBag.supplies(p);
+        if(bag.skipped>0){
+            p.sendSystemMessage(Component.literal("行装有物品待核，先查出发清单。"));
+            return;
+        }
+        var kit=stop.kit();
+        var gap=JourneyLog.target(kit,true).missing(JourneyLog.stock(bag,kit));
+        var text=Component.literal("长途通用补给 · "+(gap.empty()?"已备齐":"还缺 "+ResupplyPlan.list(gap)));
+        if(!gap.empty() && JourneyLog.eligible(p) && !p.getAbilities().instabuild)
+            text.append(confirm("另补行装",TripCrew.key(kit,true)+" refill"));
+        text.append(PackingDesk.link(kit,true,TravelRecord.Focus.ALL));
+        p.sendSystemMessage(text);
+    }
+    static void report(ServerPlayer p,DepotTickets.Material request,MaterialRun plan,boolean executed){
+        var row=Component.literal(executed?"本次取到 ":"本次可取 ");
+        if(plan.moved().isEmpty())row.append("无");
+        else row.append(bill(plan.moved()));
+        p.sendSystemMessage(row.append(link(request.job())));
+        if(!plan.absent().isEmpty())p.sendSystemMessage(Component.literal("桶中不足 ").append(bill(plan.absent())));
+        if(!plan.blocked().isEmpty())p.sendSystemMessage(Component.literal("背包放不下 ").append(bill(plan.blocked())));
+        if(!plan.deferred().isEmpty())p.sendSystemMessage(Component.literal("达到单次上限，下一批再查 ").append(bill(plan.deferred())));
+    }
+}

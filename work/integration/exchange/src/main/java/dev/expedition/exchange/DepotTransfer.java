@@ -81,6 +81,54 @@ public final class DepotTransfer {
             .append(action("取消","depot cancel")));
         return 1;
     }
+    private static boolean readyForMaterials(ServerPlayer p){
+        return allowed(p) && !p.isUsingItem() && !ledger(p).contains(TravelRecord.ACTIVE);
+    }
+    static int materials(ServerPlayer p,SupplyJob job,Map<String,Integer> limit,boolean take){
+        cancel(p);
+        if(!readyForMaterials(p) || !JourneyDesk.clearHands(p))
+            return fail(p,"请先收队、取消远征补货，在生存或冒险模式下关闭菜单。");
+        if(limit.isEmpty())return fail(p,"没有可从工坊直接补的材料。标签料、货币和特殊物品请手动核对。");
+        var barrel=aim(p);
+        if(barrel==null || !DepotTickets.MATERIAL_BARREL.equals(barrel.name()))
+            return fail(p,"请对准专门命名为「工坊备料」的普通木桶。");
+        int seconds=loaded.depot().seconds();
+        tickets.materials(p.getUUID(),barrel,now(),seconds,job,limit,take);
+        p.sendSystemMessage(Component.literal(job.title()+(take?" · 本次最多取 "+loaded.depot().capacity()+" 件，分项上限 ":" · 只盘点 "))
+                .append(MidDesk.bill(limit)));
+        p.sendSystemMessage(Component.literal(seconds+" 秒内亲手开原桶，先合堆，再按桶内次序。标签料与货币自行核对。")
+                .append(action("取消","depot cancel")));
+        return 1;
+    }
+    private static void receive(ServerPlayer p,ChestMenu menu,BlockPos pos,DepotTickets.Material request){
+        if(!readyForMaterials(p)){fail(p,"行程或库存状态有变，未从工坊取料。");return;}
+        var quote=SourceProbe.read(p,request.job());
+        var permitted=SourceBill.limit(request.limit(),quote.eligible());
+        if(permitted.isEmpty()){
+            p.sendSystemMessage(Component.literal("原申请已无匹配缺口，未取料。").append(SourceDesk.link(request.job())));
+            return;
+        }
+        var access=new Access(p,menu,new Goods(permitted.keySet().stream().map(id->new Good(id,1)).toList()),true);
+        var cells=new ArrayList<Cell>();
+        for(int i=0;i<menu.slots.size();i++)cells.add(access.read(i));
+        var plan=MaterialRun.plan(permitted,cells,loaded.depot().capacity());
+        if(!request.take() || plan.edits().isEmpty()){
+            SourceDesk.report(p,request,plan,request.take());
+            return;
+        }
+        if(!readyForMaterials(p) || now()>=request.expires() || !request.target().owns(menu.getContainer())
+                || !SupplyRefill.valid(p,menu,pos,DepotTickets.MATERIAL_BARREL)){
+            fail(p,"木桶或行程有变，未取料。");return;
+        }
+        var result=plan.apply(access);
+        menu.broadcastChanges();
+        if(result==Outcome.APPLIED)SourceDesk.report(p,request,plan,true);
+        else if(result==Outcome.REVIEW){
+            LogUtils.getLogger().error("Workshop material transfer interrupted, review both inventories");
+            fail(p,"工坊取料中断，无法确认回滚，请先核对木桶和背包。");
+        }else fail(p,"库存或槽位有变，已停止工坊取料。");
+    }
+
     static int arm(ServerPlayer p,Lane lane,List<DepotPlan.Lot> lots){
         cancel(p);
         if(!allowed(p) || !JourneyDesk.clearHands(p))
@@ -116,7 +164,11 @@ public final class DepotTransfer {
             var pos=BlockPos.of(target.position());
             if(!(e.getContainer() instanceof ChestMenu menu) || !canInspect(p)
                 || !target.owns(menu.getContainer()) || !SupplyRefill.valid(p,menu,pos,target.name())){
-                fail(p,"容器、行程或菜单有变，未发货。");return;
+                fail(p,"容器、行程或菜单有变，未交接物品。");return;
+            }
+            if(request instanceof DepotTickets.Material material){
+                receive(p,menu,pos,material);
+                return;
             }
             if(request instanceof DepotTickets.Inspection inspection){
                 var reader=new Access(p,menu,DepotInventory.all(loaded));
@@ -179,15 +231,19 @@ public final class DepotTransfer {
             return new Cell(id,Kind.GOODS,stack.getCount(),stack.getMaxStackSize());
         }
     }
-    private record Access(ServerPlayer player,ChestMenu menu,Goods goods) implements Slots {
-        Access(ServerPlayer p,ChestMenu menu,List<Good> goods){this(p,menu,new Goods(goods));}
+    // Dispatch deliberately excludes the hotbar. Incoming workshop materials may fill all 36 player slots.
+    static boolean accessible(int slot,boolean receiving){
+        return slot>=0 && slot<(receiving?MaterialRun.MENU_SIZE:2*SLOTS);
+    }
+    private record Access(ServerPlayer player,ChestMenu menu,Goods goods,boolean receiving) implements Slots {
+        Access(ServerPlayer p,ChestMenu menu,List<Good> goods){this(p,menu,new Goods(goods),false);}
         public Cell read(int slot){
-            if(slot<0 || slot>=2*SLOTS || player.containerMenu!=menu)throw new IllegalStateException();
+            if(!accessible(slot,receiving) || player.containerMenu!=menu)throw new IllegalStateException();
             var s=menu.getSlot(slot);
             return s.mayPickup(player)?goods.classify(s.getItem()):Cell.BLOCKED;
         }
         public void write(int slot,Cell cell){
-            if(slot<0 || slot>=2*SLOTS || player.containerMenu!=menu)throw new IllegalStateException();
+            if(!accessible(slot,receiving) || player.containerMenu!=menu)throw new IllegalStateException();
             var s=menu.getSlot(slot);
             var stack=cell.equals(Cell.EMPTY)?ItemStack.EMPTY:goods.samples.get(cell.id()).copyWithCount(cell.count());
             if(!s.mayPickup(player) || !stack.isEmpty() && (!s.mayPlace(stack)||s.getMaxStackSize(stack)<stack.getCount()))

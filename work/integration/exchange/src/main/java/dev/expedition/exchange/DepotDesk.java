@@ -30,10 +30,11 @@ final class DepotDesk {
         root.then(check);
         root.then(TaskDesk.commands());
         root.then(BatchDesk.commands());
+        root.then(SourceDesk.hub());
         root.then(literal("cancel").executes(c->{
             var p=c.getSource().getPlayerOrException();
             DepotTransfer.cancel(p);
-            p.sendSystemMessage(Component.literal("已取消本次盘点或发货。"));
+            p.sendSystemMessage(Component.literal("已取消本次盘点、发货或取料。"));
             return 1;
         }));
         for(var lane:Lane.values()){
@@ -88,6 +89,7 @@ final class DepotDesk {
                 list.append(action("盘点面前木桶","depot check"));
                 if(BatchDesk.enabled())list.append(action("合并备料","depot batch"));
                 if(StationSurvey.tasksEnabled())list.append(action("按任务备料","depot plan"));
+                list.append(action("查工坊缺料","depot source"));
                 p.sendSystemMessage(list);
                 if(StationSurvey.enabled() && TripCrew.enabled())
                     p.sendSystemMessage(StationDesk.choices(false).append("  ").append(StationDesk.choices(true)));

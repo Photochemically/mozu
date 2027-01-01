@@ -70,6 +70,7 @@ final class OutlookDesk {
             .append(action("重查",page.path(longer)+(page==Page.OVERVIEW?"":" "+number)));
         if(page!=Page.OVERVIEW)top.append(link(longer));
         p.sendSystemMessage(top);
+        if(page==Page.OVERVIEW)SourceDesk.outlook(p,longer);
         if(partial || plan.uncertain())p.sendSystemMessage(Component.literal("有记录待核，只列可确认的部分。").withStyle(ChatFormatting.YELLOW));
         if(history.active())p.sendSystemMessage(muted("行程中，按目前随身样品预览。收队后再核对带回的东西。"));
         if(page!=Page.HOME && home.portable()>0)

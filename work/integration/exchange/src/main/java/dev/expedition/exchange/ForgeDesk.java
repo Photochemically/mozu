@@ -32,7 +32,11 @@ final class ForgeDesk {
     private static LiteralArgumentBuilder<CommandSourceStack> target(String word,String scope,String extra){
         var root=literal(word).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,""));
         root.then(literal("ask").executes(c->WorkshopQuote.request(c.getSource().getPlayerOrException(),scope,extra)));
-        for(String view:List.of("supply","repairs","craft","stock","assembly","arm","routes","study"))
+        var goal=SupplyJob.forge(scope,extra);
+        root.then(SourceDesk.commands(goal));
+        root.then(literal("study").executes(c->show(c.getSource().getPlayerOrException(),scope,extra,"study"))
+                .then(SourceDesk.commands(goal.study())));
+        for(String view:List.of("supply","repairs","craft","stock","assembly","arm","routes"))
             root.then(literal(view).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,view)));
         return root;
     }
@@ -103,27 +107,57 @@ final class ForgeDesk {
     private static int show(ServerPlayer p,String scope,String extra,String view){
         return show(p,scope,extra,view,null);
     }
-    private static int show(ServerPlayer p,String scope,String extra,String view,WorkshopQuote.Offer offer){
+    private record Quote(Bag bag,Set<Part> active,List<Part> expected,List<Part> jobs,ForgeProjects.Options options,
+                         List<Route> routes,Care care,List<Repair> repairs,Plan safe,boolean partial){}
+    private static Quote quote(ServerPlayer p,String scope,String extra,boolean arm){
         var bag=read(p);
         var active=new LinkedHashSet<Part>();
         for(var part:PARTS)if(matches(p,part))active.add(part);
         var expected=select(scope,bag.owned());
         var jobs=expected.stream().filter(active::contains).toList();
-        if((active.isEmpty() && !view.equals("arm")) || (!expected.isEmpty() && jobs.isEmpty()))
-            return Exchange.fail(p,"当前没有可核对的对应以太双选配方。");
+        if((active.isEmpty() && !arm) || (!expected.isEmpty() && jobs.isEmpty()))return null;
         boolean withEye=extra.equals("eye") || extra.equals("both");
         boolean withSight=extra.equals("sight") || extra.equals("both");
         var options=ForgeProjects.options(p,withEye,withSight,bag.other(),bag.types());
-        if(options==null)return Exchange.fail(p,"组合配方已关闭或原料有变动，请重新查看 /mozu forge。");
+        if(options==null)return null;
         var sides=options.routes();
         var routes=sides.stream().map(ForgeProjects.Side::route).toList();
-        boolean arm=view.equals("arm");
         if(arm)routes=routes.stream().map(Route::arm).toList();
         var care=care(p,active);
         var repairs=care.items().stream().map(Worn::repair).toList();
-        var raw=plan(jobs,bag.stock(),routes,repairs,false,false);
         var safe=plan(jobs,bag.stock(),routes,repairs,care.minimum(),true);
         boolean partial=jobs.size()!=expected.size() || !care.rejected().isEmpty();
+        return new Quote(bag,active,expected,jobs,options,routes,care,repairs,safe,partial);
+    }
+    private static Map<String,Integer> committed(Bag bag,ForgeProjects.Side side,ForgeSupply.Allocation allocation){
+        var spent=new HashMap<>(allocation.used());
+        for(int i=0;i<bag.other().size();i++){
+            int n=side.bill().used().get(i);
+            if(n>0)spent.merge(CareerOrders.id(bag.other().get(i)),n,Integer::sum);
+        }
+        return spent;
+    }
+    static SourceBill source(ServerPlayer p,SupplyJob goal){
+        var q=quote(p,goal.scope(),goal.extra(),false);
+        if(q==null || q.partial())throw new IllegalArgumentException("Partial workshop quote");
+        var side=q.options().routes().get(q.safe().route());
+        var other=remaining(q.bag(),side);
+        var allocation=goal.parts()?ForgeSupply.allocate(q.safe(),q.bag().stock(),step->List.of())
+                :allocate(p,q.bag(),other,q.safe());
+        var used=committed(q.bag(),side,allocation);
+        var plan=goal.research()?MasterDesk.additional(p,goal.track(),used,SupplyChoice.planned(allocation.estimate())):null;
+        return SourceProbe.price(p,SupplyChoice.shortages(allocation.estimate()),side.bill().deficits(),plan,used);
+    }
+    private static int show(ServerPlayer p,String scope,String extra,String view,WorkshopQuote.Offer offer){
+        boolean arm=view.equals("arm");
+        var q=quote(p,scope,extra,arm);
+        if(q==null)return Exchange.fail(p,"以太或附加目标配方无法核对，请重新查看 /mozu forge。");
+        var bag=q.bag();var active=q.active();var expected=q.expected();var jobs=q.jobs();
+        var options=q.options();var sides=options.routes();var routes=q.routes();
+        var care=q.care();var repairs=q.repairs();
+        var raw=plan(jobs,bag.stock(),routes,repairs,false,false);
+        var safe=q.safe();
+        boolean partial=q.partial();
         String title=switch(scope){
             case "fill" -> "补缺 · 跳过已穿或主背包已有的部位";
             case "all" -> jobs.size()==4?"新制全套":"只核对可用配方";
@@ -148,12 +182,8 @@ final class ForgeDesk {
             var other=remaining(bag,side);
             var allocation=allocate(p,bag,other,safe);
             if(view.equals("study")){
-                var spent=new HashMap<>(allocation.used());
-                for(int i=0;i<bag.other().size();i++){
-                    int n=side.bill().used().get(i);
-                    if(n>0)spent.merge(CareerOrders.id(bag.other().get(i)),n,Integer::sum);
-                }
-                return MasterDesk.study(p,path,allocation.estimate(),spent);
+                p.sendSystemMessage(SourceDesk.link(SupplyJob.forge(scope,extra).study()));
+                return MasterDesk.study(p,path,allocation.estimate(),committed(bag,side,allocation));
             }
             MasterSupply.compare(p,path,safe,allocation,other,offer);
             if(sides.size()>1){
@@ -170,7 +200,7 @@ final class ForgeDesk {
                 p.sendSystemMessage(Component.literal("边狱首胜待选 · ").append(name(reward.reward().item()))
                         .append(" ×"+reward.reward().count()+" · 制作与维修缺 "+safe.missing()+" → "+reward.missing()
                                 +" 份，用法石 "+reward.stones()+" 枚，未入账").append(action("查看","limbo")));
-            p.sendSystemMessage(action("返回本组合",path));
+            p.sendSystemMessage(action("返回本组合",path).append(SourceDesk.link(SupplyJob.forge(scope,extra))));
             return 1;
         }
         if(!view.isEmpty()){

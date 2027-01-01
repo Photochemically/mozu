@@ -13,7 +13,7 @@ import static dev.expedition.exchange.MidGoods.*;
 /** Verify the planner itself against the installed original archives and optional module sources. */
 class MidRecipeTest {
     private static final Path MODULES=Path.of(System.getProperty("modulesDir"));
-    private static final Map<String,String> PREFIX=Map.of("enigmaticlegacy","EnigmaticLegacy-","apotheosis","Apotheosis-","immersiveengineering","ImmersiveEngineering-",
+    private static final Map<String,String> PREFIX=Map.of("silentgear","silent-gear-","enigmaticlegacy","EnigmaticLegacy-","apotheosis","Apotheosis-","immersiveengineering","ImmersiveEngineering-",
             "born_in_chaos_v1","born_in_chaos_","create","create-1.","dimdoors","dimdoors-");
 
     static JsonObject source(String id,String folder) throws IOException {

@@ -28,6 +28,7 @@ final class JourneyDesk {
     }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
         root.then(HaulDesk.commands());
+        root.then(SourceDesk.hub());
         root.then(TravelDesk.commands());
         root.then(literal("status").executes(c->view(c.getSource().getPlayerOrException(),false,1)));
         root.then(literal("log").executes(c->view(c.getSource().getPlayerOrException(),true,1))
@@ -56,6 +57,7 @@ final class JourneyDesk {
             actions.append(action("整理收获","trip sort"));
         if(TravelDesk.enabled() && data!=null && (data.contains(LIVE) || data.contains(LAST)))
             actions.append(action("远征见闻","trip notes"));
+        actions.append(action("材料目标","trip source"));
         if(SupplyRefill.pending(p))actions.append(action("取消补货","trip unarm"));
         if(!actions.getSiblings().isEmpty())p.sendSystemMessage(actions);
     }
@@ -163,6 +165,7 @@ final class JourneyDesk {
         if(!closed){
             p.sendSystemMessage(Component.literal("回程后、卸货前确认。").append(action("确认收队","trip return "+j.key())));
         }
+        if(page==1)SourceDesk.outlook(p,j.extended());
         cargo(p,j,closed,page);
         return 1;
     }

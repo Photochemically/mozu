@@ -20,7 +20,8 @@ final class MasterDesk {
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("master").executes(c->show(c.getSource().getPlayerOrException(),""));
         for(String which:List.of("industry","arcana","both"))
-            root.then(literal(which).executes(c->show(c.getSource().getPlayerOrException(),which)));
+            root.then(literal(which).executes(c->show(c.getSource().getPlayerOrException(),which))
+                    .then(SourceDesk.commands(SupplyJob.master(which))));
         return root;
     }
     static List<Track> enabled(Catalog catalog){
@@ -49,14 +50,29 @@ final class MasterDesk {
         return goals!=null && goals.contains("focus");
     }
 
-    static int study(ServerPlayer p,String path,ForgeSupply.Estimate prep,Map<String,Integer> committed){
-        if(!available(p))return Exchange.fail(p,"当前未启用高阶研习。");
+    private static Set<String> targets(ServerPlayer p,String track){
+        if(!available(p))throw new IllegalArgumentException("Research unavailable");
+        var tracks=enabled(Exchange.catalog());
+        boolean both=track.equals("both");
+        if(both?tracks.size()!=2:tracks.stream().noneMatch(t->t.command().equals(track)))
+            throw new IllegalArgumentException("Missing route");
         var goals=new TreeSet<String>();
-        for(var t:enabled(Exchange.catalog())){
+        for(var t:tracks)if(both || t.command().equals(track)){
             var keys=pending(p,t);
-            if(keys==null)return Exchange.fail(p,"研习条件已变更，请查 /mozu rewards master。");
+            if(keys==null)throw new IllegalArgumentException("Changed criteria");
             goals.addAll(keys);
         }
+        return goals;
+    }
+    static Plan additional(ServerPlayer p,String track,Map<String,Integer> committed,Set<String> projected){
+        var goals=targets(p,track);
+        goals.removeAll(shared(goals,projected).keySet());
+        return choices(MasterProbe.read(p,committed),goals).get(0);
+    }
+    static int study(ServerPlayer p,String path,ForgeSupply.Estimate prep,Map<String,Integer> committed){
+        Set<String> goals;
+        try{goals=targets(p,"both");}
+        catch(IllegalArgumentException unavailable){return Exchange.fail(p,"研习条件不可用，请查 /mozu rewards master。");}
         var overlap=shared(goals,SupplyChoice.planned(prep));
         goals.removeAll(overlap.keySet());
         p.sendSystemMessage(Component.literal("装备优先 · 假设补齐原组合且齿轮自产，以下只列研习追加用料。")
@@ -142,6 +158,7 @@ final class MasterDesk {
             for(var t:tracks)if(both || which.equals(t.command()))goals.addAll(todo.get(t));
             var plans=choices(stock,goals);
             detail(p,plans,stock,true);
+            if(!plans.get(0).missing().isEmpty())p.sendSystemMessage(SourceDesk.link(SupplyJob.master(which)));
         }
         var more=Component.empty().append(action("路线比较",ROOT));
         if(ForgeGuide.available(p))more.append(action("以太与维修","forge fill routes")).append(action("组合备料","forge fill"));

@@ -16,9 +16,22 @@ final class DepotTickets {
                 && name.equals(other.name) && owns(other.instance.get());
         }
     }
-    sealed interface Request permits Ticket,Inspection {
+    sealed interface Request permits Ticket,Inspection,Material {
         Target target();
         long expires();
+    }
+    static final String MATERIAL_BARREL="工坊备料";
+    record Material(Target target,long expires,SupplyJob job,Map<String,Integer> limit,boolean take) implements Request {
+        Material {
+            Objects.requireNonNull(job);
+            limit=SourceBill.positive(limit);
+            if(!MATERIAL_BARREL.equals(target.name()) || limit.isEmpty() || !SourceBill.STOCK.containsAll(limit.keySet()))
+                throw new IllegalArgumentException("Only approved materials from the dedicated workshop barrel");
+        }
+    }
+    void materials(UUID id,Target target,long now,int seconds,SupplyJob job,Map<String,Integer> limit,boolean take){
+        if(seconds<1 || seconds>30)throw new IllegalArgumentException();
+        pending.put(id,new Entry(new Material(target,now+seconds*1000L,job,limit,take),null));
     }
     record Inspection(Target target,long expires,StationTrip trip,DepotTask task,BatchPlan batch) implements Request {
         Inspection {

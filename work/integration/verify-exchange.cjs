@@ -713,6 +713,13 @@ function inspect(config=cfg) {
   contains('Exchange',['FieldPath','path','menu','preferred','MidDesk']);
   contains('FieldPath',['path mid']);
   contains('Exchange',['MasterDesk']);
+  contains('SourceDesk',['SourceProbe','SourceMap','SUGGEST_COMMAND','SupplyJob','DepotTransfer','JourneyLog','PackingDesk']);
+  contains('SourceProbe',['ForgeDesk','MasterDesk','SourceBill','MidProbe']);
+  contains('DepotTransfer',['SourceBill','MaterialRun','DepotTickets$Material','SourceProbe']);
+  contains('MaterialRun',['RefillPlan','SourceBill']);
+  contains('SupplyJob',['Owner','Scope','Extra','Track','Parts']);
+  contains('SourceMap',['silentgear:azure_silver_ingot','silentgear:crimson_iron_ingot','enigmaticlegacy:astral_dust']);
+  contains('OutlookDesk',['SourceDesk']);
   contains('MasterDesk',['MasterProbe','MidGoal','MasterPlan','path master','forge fill routes']);
   contains('MasterPlan',['MasterCraft','MasterGoods','MasterPlan$Stock','shared']);
   contains('MasterPlan$Stock',['MidReserve','before','free']);

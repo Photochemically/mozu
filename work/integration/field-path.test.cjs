@@ -236,9 +236,9 @@ test('guide exposes only enabled supply channels and keeps the master choice opt
   assert(!page(off('precision_supply')).includes('机械师供货'));
   for(const b of [off('field_path'),off('milestone_choices')])assert(!page(b).includes('/mozu path master'));
 });
-test('route planning preserves all shipped 0.80 recipes, trades, goals and payouts',()=>{
+test('route planning preserves all shipped 0.81 recipes, trades, goals and payouts',()=>{
   const {createHash}=require('node:crypto');
-  const prior=require('../../outputs/联动试用版-v0.80.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
+  const prior=require('../../outputs/联动试用版-v0.81.0/文件清单.json').files.filter(f=>f.path.startsWith('kubejs/data/'));
   const paths=[...current.files.keys()].filter(k=>k.startsWith('kubejs/data/'));
   assert.equal(paths.length,prior.length);
   for(const row of prior)
@@ -253,6 +253,35 @@ test('reading stock or a workshop quote never purchases, loads storage, reserves
   assert.doesNotMatch(all,/getChunk\(|getBlockEntity|getCapability|setItem\(|getPersistentData|\.award\(|\.give\(|SubscribeEvent|\.deliver\(|\.shrink\(|\.grow\(|RUN_COMMAND|\.takeItem\(|\.setUses\(/);
 });
 
+test('material sourcing, journey and the dedicated barrel appear only with their modules',()=>{
+  const page=b=>b.book.pages.map(plain).find(p=>p.startsWith('三条高阶路线\n'))??'';
+  assert.match(page(current),/\/mozu trip source[\s\S]*工坊备料/);
+  for(const k of ['field_departure','field_journey','base_depot']){
+    const content=page(off(k));
+    assert(!content.includes('工坊备料'));
+    assert.equal(content.includes('/mozu trip source'),k!=='field_departure');
+  }
+});
+test('source book and trip preview do not trigger a transfer, route change or auto-loot',()=>{
+  const ui=java('SourceDesk');
+  for(const key of ['OutlookDesk','JourneyDesk'])assert.match(java(key),/SourceDesk\.outlook\(p,/);
+  assert.match(ui,/SUGGEST_COMMAND/);
+  assert.match(ui,/confirm\("按缺口取料",job\.command\(\)\+" take"\)/);
+  assert.match(ui,/JourneyLog\.target\(kit,true\).missing\(JourneyLog\.stock/);
+  assert.doesNotMatch(ui+java('SourceMap')+java('SourceProbe'),/TickEvent|RUN_COMMAND|getBlockEntity|getChunk\(|setItem\(|\.give\(|\.shrink\(|\.grow\(|\.teleport/);
+  const tr=java('DepotTransfer');
+  const start=tr.indexOf('private static void receive(');
+  const end=tr.indexOf('var result=plan.apply(',start);
+  assert(start>=0 && end>start);
+  const receive=tr.slice(start,end);
+  assert.match(receive,/new Access\(p,menu,new Goods\([^;]+\),true\)/);
+  assert.equal(tr.match(/!accessible\(slot,receiving\)/g)?.length,2);
+  assert.match(receive,/SourceProbe.read[\s\S]*SourceBill.limit\(request.limit\(\),quote.eligible\(\)\)[\s\S]*!request.take\(\)[\s\S]*request.expires\(\)[\s\S]*\.owns\([\s\S]*SupplyRefill.valid/);
+  assert.match(tr,/JourneyBook.LIVE/);
+  assert.match(tr,/TravelRecord.ACTIVE/);
+  assert.match(java('DepotTickets'),/MATERIAL_BARREL="工坊备料"/);
+  assert.match(java('MaterialRun'),/RefillPlan.apply\(slots,edits\)/);
+});
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');
   const menu=src.slice(src.indexOf('private static int menu('),src.indexOf('static MutableComponent profession('));

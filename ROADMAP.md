@@ -1,6 +1,6 @@
 # 路线图入口
 
-[0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)比较自产、机械师小齿轮和远征收获，优先留出装备维修与组合用料。[0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)沿用同一组奖励，支持按现货、设备与已完成目标选择分支。
+[0.82.0 缺料去处与工坊补料](work/integration/EXCHANGE.md#sourcing-0820)从手上缺的材料选目的地，到基地先查专用桶，收队再核对缺口。下一步观察路线推荐是否易读、补料会不会干扰日常仓储。[0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)比较自产、机械师小齿轮和远征收获，优先留出装备维修与组合用料。[0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)沿用同一组奖励，支持按现货、设备与已完成目标选择分支。
 
 [生活手记与成长分支](work/integration/EXCHANGE.md#field-path-0790)打通落脚、种植、交易、工坊备餐与海岸探索。后续沿用现有节点和个人补给，减少强制步骤。
 
