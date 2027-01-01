@@ -13,12 +13,12 @@ import static dev.expedition.exchange.WorkFloor.*;
 
 /** Collect only when the player asks to compare. The evidence and every quote expire with this reply. */
 final class SpendProbe {
-    private static final String IRON_BAR="minecraft:iron_ingot",SKIN="born_in_chaos_v1:monster_skin",
+    static final String IRON_BAR="minecraft:iron_ingot",SKIN="born_in_chaos_v1:monster_skin",
         PLATE="born_in_chaos_v1:armor_plate_from_dark_metal",BRASS=ReturnPlan.BRASS;
     private static final Site HAND_USE=new Site("徒手",Level.READY,null,"");
     private final ServerPlayer p;
     private final ReturnPlan.Stock stock;
-    private final Map<MidPlan.Way,Set<String>> pending=new EnumMap<>(MidPlan.Way.class);
+    final Map<MidPlan.Way,Set<String>> pending=new EnumMap<>(MidPlan.Way.class);
     final RepairRoster.Plan repairs;
     final boolean partial;
     final Ledger ledger;
@@ -71,8 +71,21 @@ final class SpendProbe {
     }
     private boolean needs(MidPlan.Way way,String key){return pending.getOrDefault(way,Set.of()).contains(key);}
     private String mid(MidPlan.Way way){return pending.containsKey(way)?"path mid "+way.key():"";}
-    private void add(Lane lane,String title,String note,Map<String,Integer> bill,Site site,int priority,String link){
-        options.add(new Choice(lane,title,note,bill,site,priority,link));
+    private final Map<Choice,SpendResult.Recipe> products=new IdentityHashMap<>();
+    List<Choice> shortlist(){
+        var mark=SpendFollow.get(p);
+        return mark==null?choices:SpendResult.shortlist(choices,products,mark.seen,mark.crafted.keySet(),
+            SpendResult.recorded(mark.pending,pending));
+    }
+    List<SpendResult.Recipe> recipes(){
+        return choices.stream().map(products::get).filter(Objects::nonNull).toList();
+    }
+    private void add(String output,int count,EquipmentSlot slot,WorkReceipt.Signal signal,Lane lane,String title,String note,Map<String,Integer> bill,Site site,int priority,String link){
+        var choice=new Choice(lane,title,note,bill,site,priority,link);
+        var gaps=new TreeMap<String,Integer>();
+        bill.forEach((k,n)->{if(n>ledger.stock(k))gaps.put(k,n-ledger.stock(k));});
+        products.put(choice,new SpendResult.Recipe(new WorkReceipt.Target(output,count,bill,gaps,signal),slot));
+        options.add(choice);
     }
     private Site station(Map<String,Integer> bill,Tool... tools){
         if(bill.entrySet().stream().anyMatch(e->ledger.left(e.getKey())<e.getValue()))
@@ -80,7 +93,7 @@ final class SpendProbe {
         if(floor==null)floor=WorkScan.inspect(p);
         return Arrays.stream(tools).map(floor::site).min(WorkFloor.ORDER).orElseThrow();
     }
-    private boolean carried(String id){return stock.count(id)>0;}
+    private boolean carried(String id){return stock.count(id)>0||!p.getOffhandItem().isEmpty()&&id.equals(SilentParts.key(p.getOffhandItem()));}
     final Map<Choice,Tempering.Mark> upgrades=new IdentityHashMap<>();
     private void enhance(){
         var targets=Exchange.loaded.tempering().targets();
@@ -105,8 +118,10 @@ final class SpendProbe {
         }
     }
     private void armour(){
-        if(ledger.stock(IRON_BAR)>0){
-            for(var stack:p.getInventory().items){
+        if(ledger.stock(IRON_BAR)>0||SpendFollow.had(p,IRON_BAR)){
+            var loose=new ArrayList<>(p.getInventory().items);
+            loose.add(p.getOffhandItem());
+            for(var stack:loose){
                 if(stack.isEmpty()||stack.getCount()!=1||!RepairWatch.safe(stack)
                         ||!(stack.getItem() instanceof net.minecraft.world.item.ArmorItem armor))continue;
                 var slot=armor.getEquipmentSlot();
@@ -121,7 +136,7 @@ final class SpendProbe {
             String bucket="minecraft:bucket";
             if(!carried(bucket)&&!carried("minecraft:water_bucket")&&shaped(bucket,bucket,"i i i ",IRON_BAR,null)){
                 var bill=Map.of(IRON_BAR,3);
-                add(WORK,"铁桶","给农田或工坊取水",bill,station(bill,Tool.TABLE),6,"");
+                add(bucket,1,null,WorkReceipt.Signal.CRAFT,WORK,"铁桶","给农田或工坊取水",bill,station(bill,Tool.TABLE),6,"");
             }
         }
         if((ledger.stock(DARK)>0||ledger.stock(SKIN)>0)&&!carried(PLATE)){
@@ -133,7 +148,7 @@ final class SpendProbe {
                 var bill=Map.of(DARK,5,SKIN,4);
                 var site=table&&press?station(bill,Tool.TABLE,Tool.COMPACT):station(bill,table?Tool.TABLE:Tool.COMPACT);
                 if(site.level()==Level.READY)site=new Site(site.station(),Level.VERIFY,site.pos(),"先核对升级需求");
-                add(GEAR,"暗金属护甲板","可留作衬料或升级材料",bill,site,9,"");
+                add(PLATE,1,null,table?WorkReceipt.Signal.CRAFT:WorkReceipt.Signal.OTHER,GEAR,"暗金属护甲板","可留作衬料或升级材料",bill,site,9,"");
             }
         }
     }
@@ -141,7 +156,7 @@ final class SpendProbe {
         String id="minecraft:"+key;
         if(!p.getItemBySlot(slot).isEmpty()||carried(id)||spares.contains(slot)||!shaped(id,id,pattern,IRON_BAR,null))return;
         var bill=Map.of(IRON_BAR,(int)pattern.chars().filter(c->c=='i').count());
-        add(GEAR,name,"补上"+RepairWatch.place(slot)+"空位，先查有无备用装备",bill,station(bill,Tool.TABLE),1,"");
+        add(id,1,slot,WorkReceipt.Signal.CRAFT,GEAR,name,"补上"+RepairWatch.place(slot)+"空位，先查有无备用装备",bill,station(bill,Tool.TABLE),1,"");
     }
     private boolean shaped(String id,String out,String pattern,String metal,String side){
         var raw=p.server.getRecipeManager().byKey(ResourceLocation.parse(id)).orElse(null);
@@ -172,7 +187,7 @@ final class SpendProbe {
             if(seen.isEmpty()&&oak)seen.add("minecraft:stripped_oak_log");
             if(!seen.isEmpty()){
                 var wood=seen.stream().max(Comparator.comparingInt(ledger::left)).orElseThrow();
-                add(WORK,"黄铜机壳","放下去皮木料，再用黄铜锭加工。缺木时以去皮橡木为例",Map.of(BRASS,1,wood,1),HAND_USE,
+                add(CASING,1,null,WorkReceipt.Signal.OTHER,WORK,"黄铜机壳","放下去皮木料，再用黄铜锭加工。缺木时以去皮橡木为例",Map.of(BRASS,1,wood,1),HAND_USE,
                     needs(route,"casing")?2:5,mid(route));
             }
         }
@@ -183,7 +198,7 @@ final class SpendProbe {
             var sheet=ledger.plain().keySet().stream().filter(k->slots.get(1).test(ForgeGuide.sample(k)))
                 .filter(k->!k.equals(POLISHED)).sorted().max(Comparator.comparingInt(ledger::left));
             if(sheet.isEmpty()&&slots.get(1).test(ForgeGuide.sample("create:iron_sheet")))sheet=Optional.of("create:iron_sheet");
-            sheet.ifPresent(id->add(WORK,"电子管","上放磨制玫瑰石英，下放铁板",Map.of(id,1,POLISHED,1),HAND_USE,
+            sheet.ifPresent(id->add(TUBE_ID,1,null,WorkReceipt.Signal.CRAFT,WORK,"电子管","上放磨制玫瑰石英，下放铁板",Map.of(id,1,POLISHED,1),HAND_USE,
                 needs(route,"tube")?2:5,mid(route)));
         }
     }
@@ -192,7 +207,7 @@ final class SpendProbe {
         var way=MidPlan.Way.ARCANA;
         if(needs(way,"pearl")&&!carried(PEARL_ID)&&MidProbe.valid(p,MidRecipe.PEARL)){
             var bill=Map.of(FABRIC_ID,1,MasterGoods.ENDER,1);
-            add(STUDY,"裂隙珍珠","用于神秘路线登记，另查切割台或回收台进度",bill,station(bill,Tool.WEAVE),2,mid(way));
+            add(PEARL_ID,1,null,WorkReceipt.Signal.OTHER,STUDY,"裂隙珍珠","用于神秘路线登记，另查切割台或回收台进度",bill,station(bill,Tool.WEAVE),2,mid(way));
         }
         if(MasterDesk.pearlPending(p)&&!carried(MasterGoods.FIBER)){
             boolean loom=MasterProbe.verified(p,MasterCraft.STAR_LOOM);
@@ -200,7 +215,7 @@ final class SpendProbe {
             if(loom||mixer){
                 var bill=Map.of(FABRIC_ID,2,MasterGoods.STAR,1);
                 var site=loom&&mixer?station(bill,Tool.WEAVE,Tool.HEAT):station(bill,loom?Tool.WEAVE:Tool.HEAT);
-                add(STUDY,"星纤维 ×2","供高阶研习或织制钢织星线",bill,site,4,"path master arcana");
+                add(MasterGoods.FIBER,2,null,WorkReceipt.Signal.OTHER,STUDY,"星纤维 ×2","供高阶研习或织制钢织星线",bill,site,4,"path master arcana");
             }
         }
     }

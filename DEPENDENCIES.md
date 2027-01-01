@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="after-0890"></a>
+[0.89.0 花料后核对](work/integration/EXCHANGE.md#after-0890)配套同版联动包与 `expedition-exchange-0.89.0.jar`，组件 2,671,276 字节，SHA-256 `89b73c39736c8a82dcbb594659ec61ea1b68062125c903e76b130aa005b48401`。沿用 Forge 1.20.1 的合成取件和铁砧事件、现有装备比较与中期条件。没有新增模组、配置开关或存档字段。未安装到游戏。
+
 <a id="spending-0880"></a>
 [0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)配套同版联动包和 `expedition-exchange-0.88.0.jar`，组件 2,634,540 字节，SHA-256 `b5ad501289d26c27a21e57a2a66e15fa0cf572cb5d372a3d347fcf7404b10b82`。沿用 Forge 1.20.1 和现有模块。离线核价读取已锁定的 Minecraft、机械动力、维度门和 Born in Chaos 原件。汉化交付子测试另需在临时目录创建 Windows 目录联接的权限。未增加运行依赖，未安装到游戏。
 

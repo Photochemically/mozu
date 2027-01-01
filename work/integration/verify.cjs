@@ -806,6 +806,13 @@ test('回家整理与原有起步开关一致，没有重复发书',()=>{
   assert.equal(page.includes('/mozu start sort'),!!(config.modules.field_start&&config.modules.field_path&&config.modules.progression));
   assert.equal(built.files.get('kubejs/server_scripts/expedition_guide.js').content.match(/event\.player\.give\(/g).length,1);
 });
+test('花料后手动核对接在同一页，关掉起步或成长时不留入口',()=>{
+  const m=config.modules;
+  if(!m.field_guide)return;
+  const pages=built.book.pages.map(require('./guide.cjs').plain).filter(p=>p.includes('先记现状'));
+  assert.equal(pages.length,m.field_start&&m.field_path&&m.progression?1:0);
+  for(const page of pages)assert(page.includes('怎么花')&&page.includes('收好后看结果'));
+});
 test('归来取舍复用起步入口与现有持有条件，无独立任务或二次发书',()=>{
   const m=config.modules;
   if(m.field_guide){

@@ -65,6 +65,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(CampMeal.class);
         MinecraftForge.EVENT_BUS.register(RepairWatch.class);
         MinecraftForge.EVENT_BUS.register(WorkFollow.class);
+        MinecraftForge.EVENT_BUS.register(SpendFollow.class);
         MinecraftForge.EVENT_BUS.register(PartEffects.class);
         MinecraftForge.EVENT_BUS.register(LimboTrial.class);
     }
@@ -80,6 +81,7 @@ public final class Exchange {
                     (name,error)->LogUtils.getLogger().error("Expedition Exchange disabled "+name,error));
                 RepairWatch.stop();
                 WorkFollow.reset();
+                SpendFollow.reset();
                 notices.reset();
                 FieldSurvey.stop();
                 MarketDesk.reset();
@@ -109,6 +111,7 @@ public final class Exchange {
         SupplyRefill.reset();
         RepairWatch.stop();
         WorkFollow.reset();
+        SpendFollow.reset();
         notices.reset();
         loaded=new Catalog.Load(Catalog.EMPTY,java.util.List.of());
     }

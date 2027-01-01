@@ -153,7 +153,7 @@ final class GearReceiptView {
         p.sendSystemMessage(Component.literal("当前剩余维修 · "+cost.text()).append(action("整套备料","service set"+(note.mix()?" mix":""))));
         p.sendSystemMessage(Component.literal("无编号装备只比数据。同款同数据无法区分。").withStyle(ChatFormatting.GRAY)
             .append(action(details?"简表":"明细",CHECK+(details?"":" details"))).append(action("再查",CHECK))
-            .append(action("清除","gear plan clear")));
+            .append(action("清除","gear plan clear")).append(SpendFollow.active(p)?SpendView.link(p):Component.empty()));
         return 1;
     }
 }

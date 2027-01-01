@@ -1,5 +1,5 @@
 {
-  "version": "0.88.0",
+  "version": "0.89.0",
   "guideVersion": "0.29.0",
   "modules": {
     "field_guide": true,

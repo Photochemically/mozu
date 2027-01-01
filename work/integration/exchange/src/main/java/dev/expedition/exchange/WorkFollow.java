@@ -191,6 +191,7 @@ public final class WorkFollow {
         else if(order.best()!=null)row.append(action("继续","trip next"));
         boolean complete=WorkDesk.finished(w.job,order);
         if(complete || !check.registered().isEmpty())row.append(Exchange.researchReceipt(p,complete));
+        if(SpendFollow.active(p))row.append(SpendView.link(p));
         p.sendSystemMessage(row);
         if(!fixed && !complete)p.sendSystemMessage(WorkDesk.brief(p,w.job,order,quote));
     }

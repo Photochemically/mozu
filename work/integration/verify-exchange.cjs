@@ -773,6 +773,12 @@ function inspect(config=cfg) {
     contains('ReturnDesk',['SpendDesk','SpendProbe','start spend']);
     contains('SpendDesk',['start spend','ReturnDesk','SpendPlan','ArmorBench','HaulBag','service set details']);
     contains('SpendProbe',['SpendPlan','WorkScan','RepairRoster','RepairShelf','MidProbe','MasterProbe','TradeDesk','ArmorBench','SupplyJob','dark_plate_compacting','minecraft:bucket']);
+    contains('Exchange',['SpendFollow']);
+    contains('SpendDesk',['SpendView','mark','renew','check','balance','clear']);
+    contains('SpendFollow',['GearOutcome$Window','AnvilRepairEvent','ItemCraftedEvent','PlayerChangedDimensionEvent','PlayerLoggedOutEvent','PlayerEvent$Clone','SpendResult','GearReceipt']);
+    contains('SpendFollow$Mark',['SpendProbe','RepairRoster','GearReceipt','SpendResult']);
+    contains('SpendResult',['WorkReceipt$Baseline','SpendPlan','compare','recorded','balances','forward']);
+    contains('SpendView',['SpendFollow','SpendResult','start spend check','start spend balance','path mid','start door']);
     contains('SpendPlan',['MidReserve','HaulPlan','ReturnPlan','prepare']);
     contains('SpendPlan$Ledger',['critical','allocated','RepairRoster$Plan','RepairRoster$Draw','CARE']);
     contains('SpendPlan$Choice',['roomAfter','displaces','shortage','TRADE']);

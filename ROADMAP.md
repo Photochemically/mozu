@@ -1,5 +1,7 @@
 # 路线图入口
 
+[0.89.0 花料后核对](work/integration/EXCHANGE.md#after-0890)衔接[0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)，从首次花料跟到成品、耐久、余料与下一步。后续把开局到中期路线合在一次生存复测中。
+
 [0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)衔接[0.87.0 首次归来整理](work/integration/EXCHANGE.md#homecoming-0870)，覆盖首次登记、普通维修、装备与工坊备料、研习和目录换货。实机随开局流程一起复核。
 
 [0.87.0 首次归来整理](work/integration/EXCHANGE.md#homecoming-0870)接上[空手到首次进门](work/integration/EXCHANGE.md#first-steps-0860)与[个人补给](work/integration/EXCHANGE.md#survival-0850)。后续关注第一批稀有材料的用途取舍。[0.84.0 工坊取件核对与手记简版](work/integration/EXCHANGE.md#work-receipt-0840)将本次净增和下一步合并提示，生活手记保留完整入口。[0.79～0.84 单人实测](PROGRESS.md#field-trial-0840)已核对真实背包变化和取件提示，多人同桶与各自通知隔离留待合测。[0.83.0 工坊下一步](work/integration/EXCHANGE.md#next-work-0830)按能否直接登记、开工、核对条件和缺料选择一批操作。[0.82.0 缺料去处与工坊补料](work/integration/EXCHANGE.md#sourcing-0820)从手上缺的材料选目的地，到基地先查专用桶，收队再核对缺口。下一步观察路线推荐是否易读、补料会不会干扰日常仓储。[0.81.0 高阶研习与以太备料](work/integration/EXCHANGE.md#master-0810)比较自产、机械师小齿轮和远征收获，优先留出装备维修与组合用料。[0.80.0 中期路线与合并备料](work/integration/EXCHANGE.md#midgame-0800)沿用同一组奖励，支持按现货、设备与已完成目标选择分支。

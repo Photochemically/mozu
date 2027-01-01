@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'dev.expedition'
-version = '0.88.0'
+version = '0.89.0'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 minecraft { mappings channel: 'official', version: '1.20.1' }
 repositories { mavenCentral() }

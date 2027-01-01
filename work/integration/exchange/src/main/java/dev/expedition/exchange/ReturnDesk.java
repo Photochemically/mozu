@@ -70,6 +70,7 @@ final class ReturnDesk {
             if(receipt)title.append(action("全背包",BAG)).append(action("原清单","trip sort"));
             else if(trip!=null)title.append(action("上趟净增",LAST));
             title.append(action(receipt?"全背包取舍":"怎么花",SpendDesk.ROOT)).append(action("补给用途","start kit"));
+            if(SpendFollow.active(p))title.append(SpendView.link(p));
             p.sendSystemMessage(title);
             if(receipt)p.sendSystemMessage(note("只按上趟净增与当前余量的交集试算。净增已扣自动补货。"));
             else p.sendSystemMessage(note("含快捷栏，不含穿戴、副手和箱子。"+(trip==null?"不推断来源。":"已沿用上趟清单的留样和备料。")));

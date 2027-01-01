@@ -20,7 +20,9 @@ final class SpendDesk {
     private SpendDesk(){}
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("spend").executes(c->ReturnDesk.spend(c.getSource().getPlayerOrException(),"",1));
-        var keys=new ArrayList<>(List.of("hand","hold"));
+        for(var op:List.of("mark","clear","renew"))
+            root.then(literal(op).executes(c->ReturnDesk.spend(c.getSource().getPlayerOrException(),op,1)));
+        var keys=new ArrayList<>(List.of("hand","hold","check","balance"));
         for(var lane:Lane.values())keys.add(lane.key());
         for(var key:keys)root.then(literal(key)
             .executes(c->ReturnDesk.spend(c.getSource().getPlayerOrException(),key,1))
@@ -29,7 +31,7 @@ final class SpendDesk {
         return root;
     }
     private static MutableComponent text(String s){return Component.literal(s);}
-    private static MutableComponent name(String id){
+    static MutableComponent name(String id){
         var stack=ForgeGuide.sample(id);
         return stack.isEmpty()?text(id):Component.empty().append(stack.getItem().getDescription());
     }
@@ -132,8 +134,9 @@ final class SpendDesk {
     }
     static int show(ServerPlayer p,SpendProbe v,String key,int index){
         var b=v.ledger;
+        if(SpendView.isResult(key))return SpendView.show(p,v,key,index);
         var top=text("归来取舍 · 主背包含旧料").withStyle(ChatFormatting.GOLD)
-            .append(action(key.isEmpty()?"重查":"总览",ROOT)).append(action("回整理",ReturnDesk.BAG));
+            .append(action(key.isEmpty()?"重查":"总览",ROOT)).append(action("回整理",ReturnDesk.BAG)).append(SpendView.link(p));
         p.sendSystemMessage(top);
         var tabs=Component.empty();
         for(var lane:Lane.values())tabs.append(action(lane.label,ROOT+" "+lane.key()));
@@ -147,7 +150,7 @@ final class SpendDesk {
         if(key.isEmpty()){
             if(register)p.sendSystemMessage(registration(b));
             care(p,v,false);
-            var first=recommend(b,v.choices);
+            var first=recommend(b,v.shortlist());
             if(!v.spares.isEmpty())line(p,"背包有可穿戴的备用防具。先检查属性，暂缓制作对应铁甲。");
             if(first.isPresent())describe(p,v,first.get(),true);
             else if(b.hasPair())line(p,"进度记下后重查，或点分类比较剩下的材料。");

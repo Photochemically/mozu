@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.88.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.89.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.89.0 花料后核对](work/integration/EXCHANGE.md#after-0890)沿用起步整理入口。SpendProbe 将本次查过的配方与建议配对，SpendFollow 只在个人主动记下时保存一份短期对照，复用 GearOutcome 的时间窗与装备比较、WorkReceipt 的整批核对。SpendResult 比较随身成品、耐久、普通用料和中期条件，SpendView 按当前可支配余量给一个下一步。取件和铁砧事件只补充证据，不发新消息。工坊目标与整套维修原有回执保持独立。
 
 [0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)沿用 field_start。ReturnDesk 在现货和上趟清单提供同一入口，取舍只核当前主背包。SpendProbe 按请求读取个人进度、工坊目标、普通维修、实际配方与职业目录，SpendPlan 计算共用预留和用掉一份后受影响的备选，SpendDesk 展示一条建议与可选分类。不增加存档字段、定时扫描或交易行为。
 
