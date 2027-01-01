@@ -89,7 +89,7 @@ function inspect(config=cfg) {
     return JSON.parse(bytes);
   };
   assert(text('META-INF/MANIFEST.MF').includes('MixinConfigs: expedition_exchange.mixins.json'));
-  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ProcessFlowMixin','ProcessStepsMixin','OutletFlowMixin','WireFlowMixin','PortFlowMixin','ConnectorLoadMixin','ConnectorDrawMixin','PumpFlowMixin','PumpPortMixin','TankQueueMixin','FermenterQueueMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','AnvilShiftMixin','MonolithTrialMixin']);
+  assert.deepEqual(JSON.parse(text('expedition_exchange.mixins.json')).mixins,['PartSwapMixin','PartWearMixin','PartUpgradeMixin','TraitRebuildMixin','ArcKitMixin','ArcRatesMixin','ArcWearMixin','DieselStateMixin','DieselPowerMixin','PlantWorkMixin','PlantFluidMixin','ProcessFlowMixin','ProcessStepsMixin','OutletFlowMixin','WireFlowMixin','PortFlowMixin','ConnectorLoadMixin','ConnectorDrawMixin','PumpFlowMixin','PumpPortMixin','ClocheSaveMixin','TankQueueMixin','FermenterQueueMixin','ArcReservationMixin','MixerPowerMixin','LinePortsMixin','LinePartMixin','MixerOutletMixin','GearSalvagerMixin','ReforgePreviewMixin','ReforgeTakeMixin','SalvageMenuMixin','SalvageAutomationMixin','AnvilShiftMixin','MonolithTrialMixin']);
   contains('PartContinuity',['affix_data','SGearTrait','Enchantments']);
   contains('EnhancementSafety',['gems','sockets','affix_data','affixes','protectedInput','preserves']);
   for(const id of ['ReforgePreviewMixin','ReforgeTakeMixin'])
@@ -446,6 +446,8 @@ function inspect(config=cfg) {
   contains('mixin/WireFlowMixin',['pathLoad','addTo','segment']);
   contains('mixin/PumpFlowMixin',['exchange$pumpFE','exchange$pumpTank','extractEnergy','outputFluid','debit','intake']);
   contains('mixin/PumpPortMixin',['fill','drain']);
+  contains('mixin/ClocheSaveMixin',['exchange$clocheSave','tickServer','ClocheCheckpoint','changed','growth']);
+  contains('ClocheCheckpoint',['changed','energy','water']);
   contains('PumpHooks',['extractEnergy','drain','fill','outputFluid']);
   contains('GridTraffic',['route','feed','offer']);
   contains('PlantMeter',['stock','compare','PumpGauge']);

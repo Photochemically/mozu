@@ -41,11 +41,14 @@ function dump(jar,...names){
 test('operator samples are five opt-in single barrels with real stock, never an installed resource',()=>{
   const {pack,cases}=require('./orchard-smoke.cjs');
   const files=pack();
+  const manual=fs.readFileSync(path.join(__dirname,'EXCHANGE.md'),'utf8');
+  assert(!manual.includes('/function workshop078/'));
   assert.equal(JSON.parse(files['pack.mcmeta']).pack.pack_format,15);
   assert.deepEqual(Object.keys(cases),['priority','timber','coast','fruit','care']);
   assert.equal(Object.keys(files).length,6);
   for(const [id,items] of Object.entries(cases)){
     const line=files['data/workshop078/functions/'+id+'.mcfunction'];
+    assert(manual.includes('`/function workshop078:'+id+'`'),id);
     assert.match(line,/^give @s minecraft:barrel\{[^\r\n]+\} 1\n$/);
     assert(line.includes('基地分拣'));
     const rows=Array.from(line.matchAll(/Slot:(\d+)b,id:"([a-z0-9_:]+)",Count:(\d+)b/g));

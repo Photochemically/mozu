@@ -2,9 +2,11 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.78.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.53.0 远征单人复测版](PROGRESS.md#field-trial-0530)。
+当前开发版为 0.78.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。隔离实例已更新到 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
 
 [果园、剥皮与工坊备木](work/integration/EXCHANGE.md#orchard-0780)沿用市集问价和四站任务。OrchardRoutes 读取实际配方，OrchardPlan 管理种苗、鲜果、林肥和木材的分配，OrchardDesk 展示可替代工艺。StationPlan 仅在配方允许的格子补板和台阶。未收集的副产物不会充作纸浆或肥料。
+
+沉浸工程园艺玻璃罩的服务端主方块在生产前后核对进度、肥效、电量、水量与四个产出槽的数量。`ClocheSaveMixin` 只在数值变化时通知所在区块需要保存。`ClocheCheckpoint` 仅保留上一组数值，物资和生产进度仍由原设备读写。
 
 [渔业、沿海备餐与活鱼放养](work/integration/EXCHANGE.md#coast-0770)复用潜水行程和市集。CoastRoutes 校验现用配方，CoastPlan 统一分配熟鱼、可烟熏的生鱼、海带与行粮原料。ProvisionOrder 先分配成品，再分配各人能提供的材料，最后单列尚待供液的替代方案。厨房和远征共用站点库存，CoastPond 单独核对活鱼，仅读取鱼种和数量。
 

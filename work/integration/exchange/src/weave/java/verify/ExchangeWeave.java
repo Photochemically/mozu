@@ -75,6 +75,7 @@ public final class ExchangeWeave extends P2Weave {
             new Target("blusunrize.immersiveengineering.common.fluids.ArrayFluidHandler","drain","amountPort",1,"pull"),
             new Target("blusunrize.immersiveengineering.common.fluids.ArrayFluidHandler","drain","typedPort",1,"pull"),
             new Target("blusunrize.immersiveengineering.common.fluids.ArrayFluidHandler","fill","fillPort",2,"supply"),
+            new Target("blusunrize.immersiveengineering.common.blocks.metal.ClocheBlockEntity","tickServer","clocheSave",2,"changed"),
             new Target("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity","tickServer","bufferOutput",1,"load"),
             new Target("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity$ConnectorEnergyStorage","receiveEnergy","bufferInput",4,"deposit"),
             new Target("blusunrize.immersiveengineering.common.blocks.metal.EnergyConnectorBlockEntity$ConnectorEnergyStorage","extractEnergy","bufferPull",1,"load"),

@@ -24,6 +24,7 @@
     "ConnectorDrawMixin",
     "PumpFlowMixin",
     "PumpPortMixin",
+    "ClocheSaveMixin",
     "TankQueueMixin",
     "FermenterQueueMixin",
     "ArcReservationMixin",
