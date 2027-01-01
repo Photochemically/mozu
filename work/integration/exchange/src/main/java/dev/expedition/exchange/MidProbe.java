@@ -80,7 +80,7 @@ final class MidProbe {
         }
     }
 
-    private static boolean valid(ServerPlayer p,MidRecipe m){
+    static boolean valid(ServerPlayer p,MidRecipe m){
         try {
             Recipe<?> r=p.server.getRecipeManager().byKey(ResourceLocation.parse(m.id)).orElse(null);
             if(r==null)return false;

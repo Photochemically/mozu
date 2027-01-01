@@ -28,7 +28,13 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
     record Base(HaulPlan.Planner planner,Map<String,List<Site>> samples,boolean bad,String other){}
     static Base collect(ServerPlayer p,JourneyBook trip,PackingPlan next,DepartureBag bag){
         require(trip==null?next!=null:p.getUUID().equals(trip.owner()),"Not the owner");
-        var mode=next==null?trip.mode():next.mode();
+        return collect(p,trip,next,bag,next==null?trip.mode():next.mode());
+    }
+    // No destination or receipt. Use only the shared stock and specimen checks, never reserve a fictitious trip.
+    static Base atHome(ServerPlayer p){
+        return collect(p,null,null,null,Mode.PATH);
+    }
+    private static Base collect(ServerPlayer p,JourneyBook trip,PackingPlan next,DepartureBag bag,Mode mode){
         var stock=new HashMap<Bundle,Integer>();
         var carried=new HashMap<String,Integer>();
         for(var s:p.getInventory().items){
@@ -59,7 +65,10 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
                     samples.computeIfAbsent(id,k->new ArrayList<>()).add(site);
                 }
             }
-            for(String id:SampleCover.select(samples,k->planner.sampleCost(k,other)))planner.sample(id);
+            // Without a route, all candidate specimens are equally valuable. Avoid using an offhand
+            // item as proof that a sample in the main inventory can be spent.
+            if(trip==null && next==null)samples.keySet().forEach(planner::sample);
+            else for(String id:SampleCover.select(samples,k->planner.sampleCost(k,other)))planner.sample(id);
         }
         return new Base(planner,samples,bad,other);
     }

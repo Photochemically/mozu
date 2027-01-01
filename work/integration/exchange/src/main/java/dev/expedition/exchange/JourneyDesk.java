@@ -159,7 +159,8 @@ final class JourneyDesk {
         }
         if(page==1)TravelDesk.summary(p,j,closed);
         if(closed && page==1 && HaulDesk.enabled() && j.changes().stream().anyMatch(row->row.delta()>0))
-            p.sendSystemMessage(Component.literal("卸货前可查看留样、加工和收购。").append(action("整理收获","trip sort")));
+            p.sendSystemMessage(Component.literal("卸货前可查看留样、加工和收购。").append(action("整理收获","trip sort"))
+                .append(FirstDesk.enabled(p)?action("分三类",ReturnDesk.LAST):Component.empty()));
         if(closed && page==1 && loaded.finds() && hasMaterials(j))
             p.sendSystemMessage(Component.literal("带回的材料还可制粉。").append(action("查再加工","trip reuse")));
         if(!closed){

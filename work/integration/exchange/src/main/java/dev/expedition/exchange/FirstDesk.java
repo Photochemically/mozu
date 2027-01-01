@@ -21,6 +21,7 @@ final class FirstDesk {
     private static final String VISIT=FieldPath.BASE+"early_expedition";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("start").executes(c->show(c.getSource().getPlayerOrException(),"camp"));
+        root.then(ReturnDesk.commands(false));
         for(String key:new String[]{"craft","kit","door"})
             root.then(literal(key).executes(c->show(c.getSource().getPlayerOrException(),key)));
         return root;
@@ -61,7 +62,7 @@ final class FirstDesk {
         if(entered && stage==Catalog.Stage.EARLY && !started && !Exchange.done(p,FieldPath.BASE+"early_crafting")){
             var b=FirstBag.read(p,false);
             if(b.n(PIECE)>=9&&recipe(p,"born_in_chaos_v1:pileof_dark_metal_d"))
-                return Component.literal("带回的暗金属碎片能在工作台摆满九格，做成一堆。").append(action("补给用途","start kit"));
+                return Component.literal("带回的暗金属碎片能在工作台摆满九格，做成一堆。").append(action("整理收获",ReturnDesk.BAG));
         }
         if(!introductory(stage,entered,started,task))return null;
         var hearth=Trail.route(p,FieldPath.BASE+"hearth");
@@ -93,6 +94,7 @@ final class FirstDesk {
         if(!key.equals("craft")&&Trail.route(p,FieldPath.BASE+"handwork").total()>0)title.append(action("工坊","start craft"));
         if(!key.equals("kit"))title.append(action("补给","start kit"));
         if(!key.equals("door"))title.append(action(pocket(p)?"退路":"进门","start door"));
+        if(!pocket(p))title.append(action("整理",ReturnDesk.BAG));
         p.sendSystemMessage(title.append(action("首页","")));
         switch(key){
             case "craft" -> workshopPage(p,b);

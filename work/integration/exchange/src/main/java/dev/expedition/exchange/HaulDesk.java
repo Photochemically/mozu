@@ -20,6 +20,7 @@ final class HaulDesk {
     static boolean enabled(){return JourneyLog.enabled() && loaded.haulPage()>0;}
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("sort").executes(c->show(c.getSource().getPlayerOrException(),"all",1,null));
+        root.then(ReturnDesk.commands(true));
         for(var kind:List.of("all","keep","work","trade")){
             root.then(literal(kind).executes(c->show(c.getSource().getPlayerOrException(),kind,1,null))
                 .then(argument("page",IntegerArgumentType.integer(1,100)).executes(c->
@@ -59,6 +60,7 @@ final class HaulDesk {
         if(data!=null && data.contains(JourneyBook.LIVE))return fail(p,"还有行程未收队。请回程后先用 /mozu trip return 清点。");
         try{
             var trip=JourneyBook.get(data,p.getUUID(),true);
+            if(trip==null && kind.equals("all") && page==1 && id==null && FirstDesk.enabled(p))return ReturnDesk.bag(p);
             if(trip==null)return fail(p,"请先完成一趟远征，再来整理收获。");
             if(trip.changes().stream().noneMatch(c->c.delta()>0))return fail(p,"扣除自动补货后，上次行程没有净增物资。");
             var bag=HaulBag.inspect(p,trip);
@@ -76,6 +78,7 @@ final class HaulDesk {
                 .withStyle(ChatFormatting.GOLD).append(action("全部 "+all.size(),"trip sort"))
                 .append(action("先留 "+keep.size(),"trip sort keep")).append(action("加工 "+work.size(),"trip sort work"))
                 .append(action("交易 "+bids.size(),"trip sort trade")).append(action("主手","trip sort hand"));
+            if(FirstDesk.enabled(p))header.append(action("分三类",ReturnDesk.LAST));
             header.append(OutlookDesk.link(trip.extended())).append(PackingDesk.current()).append(SourceDesk.current(p));
             if(TravelDesk.enabled())header.append(action("本趟见闻","trip notes last 1 "+trip.key()));
             p.sendSystemMessage(header);

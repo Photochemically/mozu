@@ -460,7 +460,7 @@ public final class Exchange {
         player.sendSystemMessage(title);
         var links=Component.empty();
         if(FieldPath.available(player))links.append(action("生活手记","path"));
-        if(FirstDesk.enabled(player))links.append(action("落脚与进门","start"));
+        if(FirstDesk.enabled(player))links.append(action("落脚与进门","start")).append(action("整理背包",ReturnDesk.BAG));
         if(MidDesk.available(player))links.append(action("中期路线","path mid"));
         if(MasterDesk.available(player))links.append(action("高阶研习","path master"));
         var personal=ledger(player);

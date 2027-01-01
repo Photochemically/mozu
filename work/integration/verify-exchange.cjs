@@ -769,6 +769,12 @@ function inspect(config=cfg) {
       'rewardLink','expedition:library_cloth','expedition:sigil_unnaming_mixing','create:item_application/brass_casing_from_log']);
     contains('FirstBag',['ServerChunkCache','m_7131_','m_8055_','CampMeal','FieldWear','RepairWatch']);
     contains('FirstSteps$Bag',['born_in_chaos_v1:pieceofdarkmetal','dimdoors:stable_fabric','DepartureLights']);
+    contains('FirstDesk',['ReturnDesk']);
+    contains('HaulDesk',['ReturnDesk','trip sort brief']);
+    contains('ReturnDesk',['start sort','trip sort brief','JourneyBook','clearHands','atHome','ReturnProbe','ReturnPlan']);
+    contains('ReturnPlan$Stock',['HaulPlan','surplus','raw','SourceBill','treasure']);
+    contains('ReturnProbe',['WorkScan','MidProbe','BlastingRecipe','SmeltingRecipe','dark_metal_pile_compacting','library_cloth']);
+    contains('ReturnProbe$Create',['CompactingRecipe','getRollableResults','getChance','getRequiredHeat','getFluidIngredients','getFluidResults']);
     contains('FirstSteps$Rule',['firstSteps','lights','meals','blocks','slots']);
   }
   const householdLinks=config.modules.field_path && config.modules.progression?payload('expedition_exchange/field_path'):null;

@@ -800,6 +800,12 @@ test('落脚与首次进门复用手记，四项行装建议可独立停用',()=
       assert.equal(pages.some(page=>page.includes(cmd)),enabled,cmd);
   }
 });
+test('回家整理与原有起步开关一致，没有重复发书',()=>{
+  if(!config.modules.field_guide)return;
+  const page=built.book.pages.map(require('./guide.cjs').plain).find(p=>p.startsWith('补给来源'));
+  assert.equal(page.includes('/mozu start sort'),!!(config.modules.field_start&&config.modules.field_path&&config.modules.progression));
+  assert.equal(built.files.get('kubejs/server_scripts/expedition_guide.js').content.match(/event\.player\.give\(/g).length,1);
+});
 test('取件后核对只在可记目标的版本出现，保留原有领取和进度数据',()=>{
   const m=config.modules;
   if(!m.field_guide)return;
