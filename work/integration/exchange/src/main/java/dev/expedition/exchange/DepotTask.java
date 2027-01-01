@@ -22,6 +22,7 @@ record DepotTask(Purpose purpose,int rounds,String colour,StationTrip trip) {
         FRAME(Job.SHOP,"build frame","展示框"),
         STUDY(Job.SHOP,"build study","书房"),
         WINDOW(Job.SHOP,"build window","玻璃窗"),
+        NURSERY(Job.SHOP,"build nursery","露天果园"),
         COAST(Job.KITCHEN,"build coast","沿海备餐"),
         CARE(Job.SHOP,"build care","蜂蜜与牛奶"),
         BREW(Job.SHOP,"build brew","酿造底料"),

@@ -247,6 +247,17 @@ function inspect(config=cfg) {
   contains('MarketRoutes$Crusher',['CrusherRecipe','immersiveengineering:crusher/glowstone']);
   contains('MarketRoutes$Wheel',['CrushingRecipe','create:crushing/glowstone']);
   contains('CoastPond',['MarketGoods','quote','absent']);
+  contains('Exchange',['OrchardDesk','orchard']);
+  contains('Catalog',['OrchardPlan','orchard']);
+  contains('MarketDesk',['market orchard','OrchardDesk','OrchardPlan']);
+  contains('OrchardDesk',['Expedition Exchange orchard','OrchardRoutes','RationRecipes','depot plan build nursery']);
+  contains('OrchardRoutes$Engineering',['SawmillRecipe','FermenterRecipe','ClocheRecipe','secondaryStripping','secondaryOutputs']);
+  contains('OrchardRoutes$Create',['CompactingRecipe','MixingRecipe','expedition:grove_','BenchPlan']);
+  contains('StationPlan',['OrchardPlan','boards']);
+  contains('StationSurvey',['OrchardPlan','nursery','OrchardRoutes']);
+  contains('StationSurvey$Workshop',['OrchardRoutes','cut']);
+  if(config.modules.field_orchard && config.modules.orchard_processing && config.modules.field_market && config.modules.field_care && config.modules.field_brewing)
+    assert.deepEqual(payload('expedition_exchange/orchard'),{schema:1,orchard:[{oak:1,dark:4,apples:4}]});
   contains('Exchange',['coast mix=','CoastRoutes']);
   contains('Catalog',['CoastPlan','coast']);
   contains('MarketDesk',['MarketGoods$Shop','CoastRoutes','market coast']);

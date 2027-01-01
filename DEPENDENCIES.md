@@ -28,6 +28,8 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+[0.78.0 果园、剥皮与工坊备木](work/integration/EXCHANGE.md#orchard-0780)使用同版联动包和 `expedition-exchange-0.78.0.jar`。沿用机械动力和沉浸工程。独立开关 `orchard_processing` 控制两种栽培、八种剥皮和林肥。`field_orchard` 依赖这些工艺及市集、酿造和解毒备品。工坊盘点另需开启站点和任务，合并清单沿用批次开关。没有新增模组。测试样品生成器不属于安装包。
+
 [0.77.0 渔业、沿海备餐与活鱼放养](work/integration/EXCHANGE.md#coast-0770)使用同版联动包和 `expedition-exchange-0.77.0.jar`。沿用现有模组和指南。关闭 `field_coast` 或缺少行粮、出发清单、市集、解毒备品、酿造任一模块时，沿海行粮、渔夫规则和对应 JEI 说明一同停用。独立的 `coast_processing` 控制沉浸工程海带种植与机械动力鱼肥加工，流浪商人原版活鱼仍沿用原生菜单。
 
 [0.76.0 市集问价与流浪商人换货](work/integration/EXCHANGE.md#market-0760)使用同版联动包与 `expedition-exchange-0.76.0.jar`。沿用原有 Forge、机械动力与沉浸工程版本，无新增依赖。`field_market` 需要同时启用 `field_care` 和 `field_brewing` 才会生成规则与 JEI 说明。`wandering_barter` 可单独关闭，已生成商品留在商人存档中。

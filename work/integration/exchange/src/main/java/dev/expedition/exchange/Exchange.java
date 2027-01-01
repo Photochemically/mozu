@@ -262,6 +262,7 @@ public final class Exchange {
         if(finds!=null)summary+=finds.summary();
         var rations=state.rations()?RationShelf.check(player):null;
         if(rations!=null)summary+=rations.summary();
+        boolean orchardOk=!state.orchard() || OrchardDesk.check(player);
         boolean coastOk=true;
         if(state.coast()){
             try{
@@ -286,7 +287,7 @@ public final class Exchange {
         if(state.roster())summary+=" · 整套备料已启用";
         if(!consistent)summary+=" · 防具属性与穿戴不符";
         if (!state.invalid().isEmpty()) summary+=" · 数据未通过校验 "+String.join(", ",state.invalid());
-        boolean ok=coastOk && (!DiscoveryDesk.enabled() || sites==Discovery.Site.values().length) && (machines==null || machines.ok()) && (finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (sites+rows+valid+requests+expected+paths+pieces+specialties+surveys+state.departure().profiles().size()+(machines==null?0:machines.bottles()+machines.hands())+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
+        boolean ok=orchardOk && coastOk && (!DiscoveryDesk.enabled() || sites==Discovery.Site.values().length) && (machines==null || machines.ok()) && (finds==null || finds.ok()) && (rations==null || rations.ok()) && recipeReady && matched==surveys && graded.expected()==graded.valid() && ready==specialties && consistent && armor==pieces && state.invalid().isEmpty() && supported==expected && available==paths && (sites+rows+valid+requests+expected+paths+pieces+specialties+surveys+state.departure().profiles().size()+(machines==null?0:machines.bottles()+machines.hands())+(finds==null?0:finds.items())+(rations==null?0:rations.foods())+(state.loadout()?1:0)+(state.roster()?1:0))>0 && requests==active.demand().size()
                 && rows==active.orders().size() && valid==active.nodes().size() && present==criteria.size();
         player.sendSystemMessage(Component.literal(summary).withStyle(ok?ChatFormatting.GREEN:ChatFormatting.RED));
         LogUtils.getLogger().info("Expedition Exchange check orders={}/{} demand={}/{} choices={}/{} advancements={}/{} service={}/{}",

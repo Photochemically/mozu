@@ -1,0 +1,41 @@
+{
+  "id": "field_orchard",
+  "title": "果园留种、鲜果问价与工坊备木",
+  "requires": [
+    "expedition_exchange",
+    "create",
+    "immersiveengineering",
+    "kubejs"
+  ],
+  "dependsOn": [],
+  "resources": {
+    "kubejs/data/expedition/expedition_exchange/orchard.json": {
+      "schema": 1,
+      "orchard": [
+        {
+          "oak": 1,
+          "dark": 4,
+          "apples": 4
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:oak_sapling": [
+      "输入 /mozu market orchard 查看补种和鲜果缺口。农民偶尔卖苹果，流浪商人偶尔带树苗。",
+      "输入 /mozu market orchard glass 另算两座玻璃罩的栽培用料。"
+    ],
+    "minecraft:dark_oak_sapling": [
+      "露天补一棵要留四株，按二乘二种下。剪叶会失去自然掉落机会，别靠剪下的树叶算收成。",
+      "输入 /mozu depot plan build nursery 查看两种树苗和树木肥料。"
+    ],
+    "minecraft:oak_log": [
+      "徒手合成四块木板。带锯片的沉浸工程锯木机可出六块，还能收集剥皮和锯切的木屑。",
+      "输入 /mozu depot plan build study 盘点书房缺料。木屑要先收进仓库再用。"
+    ],
+    "minecraft:oak_planks": [
+      "普通书架用六块木板和三本书。雕纹书架把书换成三个木台阶。",
+      "开工前可用 /mozu market orchard 看现有原木能出多少板和木屑。"
+    ]
+  }
+}

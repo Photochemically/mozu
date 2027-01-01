@@ -6,17 +6,32 @@ import static dev.expedition.exchange.MarketGoods.*;
 /** A timed intention is bound to the exact player session. A receipt is bound to one open menu. */
 final class MarketVisits<P,M,V> {
     record Goal(BrewPlan.Medicine medicine,boolean longer,boolean plus,boolean plant,Selection selection){
-        enum Selection { BREW, SHORE, POND }
+        enum Selection { BREW, SHORE, POND, ORCHARD, GLASS, KITCHEN, GLASS_KITCHEN }
+        boolean relevant(Shop shop,Offer o){
+            if(!o.known(shop))return false;
+            if(pond())return CoastPond.relevant(shop,o);
+            return orchard()?OrchardPlan.relevant(o):!OrchardPlan.seed(o.result());
+        }
+        boolean glass(){return selection==Selection.GLASS || selection==Selection.GLASS_KITCHEN;}
+        boolean kitchen(){return selection==Selection.KITCHEN || selection==Selection.GLASS_KITCHEN;}
+        boolean orchard(){return glass() || kitchen() || selection==Selection.ORCHARD;}
+        static Goal trees(boolean glass){return trees(glass,false);}
+        static Goal trees(boolean glass,boolean kitchen){
+            var layout=kitchen?(glass?Selection.GLASS_KITCHEN:Selection.KITCHEN):(glass?Selection.GLASS:Selection.ORCHARD);
+            return new Goal(null,false,false,false,layout);
+        }
         boolean coast(){return selection==Selection.SHORE;}
         boolean pond(){return selection==Selection.POND;}
         static Goal stocking(){return new Goal(null,false,false,false,Selection.POND);}
         Goal(BrewPlan.Medicine medicine,boolean longer,boolean plus,boolean plant){this(medicine,longer,plus,plant,Selection.BREW);}
         static Goal shore(boolean longer){return new Goal(null,longer,false,false,Selection.SHORE);}
         String key(){
+            if(orchard())return "market orchard"+(glass()?" glass":"")+(kitchen()?" kitchen":"");
             return "market "+(pond()?"pond":coast()?"coast":medicine==null?"kit":medicine.key())+(longer?" long":"")
                 +(plus?" plus":"")+(plant?" plant":"");
         }
         String label(){
+            if(orchard())return (glass()?"玻璃罩栽培":"露天补种")+(kitchen()?"与厨房注蜜":"与鲜果");
             return (longer?"长途 · ":"")+(pond()?"活鱼放养":coast()?"沿海行粮":medicine==null?"酿造底料":medicine.label(plus)+(plant?" · 工业":" · 酿造台"));
         }
     }
@@ -61,7 +76,7 @@ final class MarketVisits<P,M,V> {
     }
     void trade(P p,M menu,V vendor,Shop shop,Offer o,StockQuote next){
         var v=shops.get(p);
-        if(v!=null && v.menu==menu && v.vendor==vendor && v.shop==shop && (v.goal.pond()?CoastPond.relevant(shop,o):o.known(shop)) && o.left()<o.max())
+        if(v!=null && v.menu==menu && v.vendor==vendor && v.shop==shop && v.goal.relevant(shop,o) && o.left()<o.max())
             v.receipt.record(o,shop==Shop.ROAD?null:next);
     }
     Visit<M,V> close(P p,M menu){

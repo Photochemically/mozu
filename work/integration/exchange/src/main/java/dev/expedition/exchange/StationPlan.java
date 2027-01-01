@@ -276,6 +276,8 @@ final class StationPlan {
 
     interface Craft {
         boolean known(RoomPlan.Piece piece);
+        default boolean slabs(String species){return false;}
+        default OrchardPlan.Cut cut(OrchardPlan.Log log){return OrchardPlan.Cut.NONE;}
         default Set<BookBinding.Route> bindings(){return Set.of();}
         boolean accepts(RoomPlan.Piece piece,int index,String item);
     }
@@ -305,7 +307,7 @@ final class StationPlan {
         var bill=BenchPlan.preview(inputs,ids,this::left,(slot,id)->craft.accepts(slot.piece(),slot.index(),id));
         for(int i=0;i<ids.size();i++)hold(r,ids.get(i),bill.used().get(i));
         var incomplete=new HashSet<RoomPlan.Piece>();
-        var deficits=bill.deficits();
+        var deficits=OrchardPlan.boards(this,r,bill.deficits(),craft);
         int books=(int)deficits.stream().filter(c->c.example().equals(BookBinding.BOOK)).count();
         int bound=books==0?0:BookBinding.prepare(this,r,books,craft.bindings());
         for(var cell:deficits){

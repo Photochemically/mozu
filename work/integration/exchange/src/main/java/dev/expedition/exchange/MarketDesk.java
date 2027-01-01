@@ -45,6 +45,9 @@ public final class MarketDesk {
                 p.sendSystemMessage(Component.literal("已收起问价单。"));return 1;
             }));
         root.then(route("pond",Goal.stocking()));
+        root.then(route("orchard",Goal.trees(false))
+            .then(route("kitchen",Goal.trees(false,true)))
+            .then(route("glass",Goal.trees(true)).then(route("kitchen",Goal.trees(true,true)))));
         root.then(route("coast",Goal.shore(false)).then(route("long",Goal.shore(true))));
         root.then(route("kit",new Goal(null,false,false,false))
             .then(route("long",new Goal(null,true,false,false))));
@@ -74,6 +77,7 @@ public final class MarketDesk {
         if(goal!=null)line.append(action("重算",goal.key())).append(action("收起","market off"));
         line.append("\n").append(action("三瓶底料","market kit")).append(action("长途底料","market kit long"))
             .append(action("选剂量","brew"));
+        if(loaded.orchard())line.append("\n").append(action("果园补种","market orchard")).append(action("玻璃罩","market orchard glass"));
         if(loaded.coast())line.append("\n").append(action("沿海行粮","market coast")).append(action("长途鱼餐","market coast long")).append(action("活鱼放养","market pond"));
         for(var med:Medicine.values())line.append(action(med.title,"market "+med.key()));
         p.sendSystemMessage(line);
@@ -94,7 +98,11 @@ public final class MarketDesk {
             title.append(action("换单","market")).append(action("收起","market off"));
             p.sendSystemMessage(title);
             if(goal.pond())pond(p,supply.pond());
-            else details(p,supply,supply.list.reserve(supply.bag));
+            else{
+                var reserved=supply.list.reserve(supply.bag);
+                if(goal.orchard())OrchardDesk.report(p,goal,supply.bag,reserved);
+                details(p,supply,reserved);
+            }
             visits.select(p,goal,p.server.getTickCount(),loaded.marketMinutes());
             p.sendSystemMessage(Component.literal("接下来 "+loaded.marketMinutes()+" 分钟内打开农民、牧师、"+(loaded.coast()?"渔夫、":"")+"流浪商人的菜单查看实价。按游戏时间计，离线或重新加载数据后清除。"));
             return 1;
@@ -127,6 +135,9 @@ public final class MarketDesk {
                 throw new IllegalArgumentException("Changed brew");
             bill=BrewPlan.plan(med,stock,target,goal.plus(),goal.plant());
         }
+        if(goal.orchard() && (!loaded.orchard() || goal.glass() && !OrchardRoutes.glass(p)
+                || goal.kitchen() && RationRecipes.amount(p,FieldRation.RUIN)<=0))
+            throw new IllegalArgumentException("Disabled orchard");
         CoastPlan.Request coast=null;
         if(goal.pond()){
             if(!loaded.coast())throw new IllegalArgumentException("Disabled pond");
@@ -146,11 +157,12 @@ public final class MarketDesk {
             String key=id(s);
             if(CoastPlan.LIVE.contains(key)){
                 if(loaded.coast() && s.getCount()==1)live.merge(key,1,Integer::sum);
-            }else if((key.startsWith("minecraft:") || coast!=null && CoastPlan.IMPORTS.contains(key)) && plain(s))
+            }else if((key.startsWith("minecraft:") || goal.orchard() && OrchardPlan.DUST.equals(key) || coast!=null && CoastPlan.IMPORTS.contains(key)) && plain(s))
                 bag.merge(key,s.getCount(),Integer::sum);
         }
         var off=p.getOffhandItem();
         if(loaded.coast() && off.getCount()==1 && CoastPlan.LIVE.contains(id(off)))live.merge(id(off),1,Integer::sum);
+        if(goal.orchard())return new Supply(OrchardPlan.order(goal.glass(),!goal.kitchen() && FarmOrders.enabled(catalog())),bag,Map.of());
         var rule=loaded.care();
         var routes=goal.pond() || goal.coast()?new Routes(Set.of(),false,false,0,0):MarketRoutes.live(p,bill,goal.plant());
         return new Supply(new ListForTrip(bill,routes,rule.bottles(goal.longer()),rule.milk(),coast),bag,live);
@@ -265,7 +277,7 @@ public final class MarketDesk {
             out.getCount(),o.getMaxUses()-o.getUses(),o.getMaxUses());
     }
     private static boolean visible(Offer o,Shop shop){
-        return o!=null && (loaded.coast() || !o.displayOnly()) && o.known(shop);
+        return o!=null && (loaded.orchard() || !OrchardPlan.seed(o.result())) && (loaded.coast() || !o.displayOnly()) && o.known(shop);
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void opening(PlayerContainerEvent.Open e){
@@ -290,7 +302,7 @@ public final class MarketDesk {
             int slot=0;
             for(var raw:menu.getOffers()){
                 var o=readOffer(raw,++slot);
-                if(visible(o,shop) && (!goal.pond() || CoastPond.relevant(shop,o)))offers.add(o);
+                if(visible(o,shop) && goal.relevant(shop,o))offers.add(o);
             }
             if(offers.size()>10)p.sendSystemMessage(Component.literal("本次只统计窗口里前十笔可核实的相关报价。"));
             var visible=offers.stream().limit(10).toList();
@@ -332,7 +344,7 @@ public final class MarketDesk {
         }
         line.append("\n本店按顺序合计可收 "+q.income()+"、补缺需付 "+q.spent()+" 颗绿宝石。卖款不会提前抵扣。");
         if(!q.released().isEmpty())line.append("\n买成品可省下自有材料 ").append(names(q.released()));
-        if((q.spent()>0 || goal.pond()) && !q.after().shortfall().isEmpty())line.append("\n按建议采购后还缺 ").append(names(q.after().shortfall()));
+        if((q.spent()>0 || goal.pond() || goal.orchard()) && !q.after().shortfall().isEmpty())line.append("\n按建议采购后还缺 ").append(names(q.after().shortfall()));
         line.append(shop==Shop.ROAD?"\n流浪商人不补货。":"\n村民补货可能调价，重开再查。");
         p.sendSystemMessage(line.append("自动填充仍会取用预留品，成交前核对两格。"));
     }

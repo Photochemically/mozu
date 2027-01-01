@@ -61,6 +61,14 @@ final class StationSurvey {
         private final Map<String,ItemStack> examples=new HashMap<>();
         private Set<BookBinding.Route> bindings;
         Workshop(ServerPlayer p){player=p;}
+        private final Map<OrchardPlan.Log,OrchardPlan.Cut> cuts=new HashMap<>();
+        public boolean slabs(String species){
+            String board=species+"_planks";
+            return loaded.orchard() && known(new RoomPlan.Piece(species+"_slab",6,3,board,board,board));
+        }
+        public OrchardPlan.Cut cut(OrchardPlan.Log log){
+            return loaded.orchard()?cuts.computeIfAbsent(log,k->OrchardRoutes.cut(player,k)):OrchardPlan.Cut.NONE;
+        }
         public Set<BookBinding.Route> bindings(){
             if(bindings==null){
                 bindings=EnumSet.noneOf(BookBinding.Route.class);
@@ -102,6 +110,7 @@ final class StationSurvey {
     static boolean tasksEnabled(){return enabled() && loaded.taskMinutes()>0;}
     static boolean available(DepotTask task){
         if(!tasksEnabled())return false;
+        if(task.purpose()==DepotTask.Purpose.NURSERY)return loaded.orchard();
         if(task.purpose()==DepotTask.Purpose.COAST)return loaded.coast();
         if(task.purpose()==DepotTask.Purpose.CARE)return loaded.care().enabled();
         if(task.purpose()==DepotTask.Purpose.BREW)return BrewDesk.enabled();
@@ -114,6 +123,7 @@ final class StationSurvey {
     private static java.util.function.BiConsumer<DepotTask,StationPlan> evaluator(ServerPlayer p,List<DepotTask> tasks){
         var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
         var bench=new Workshop(p);
+        boolean mulch=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.NURSERY) && OrchardRoutes.mulch(p);
         var sea=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.COAST)?CoastRoutes.live(p):null;
         var brewing=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.BREW || t.purpose()==DepotTask.Purpose.CARE)
             ?BrewRoutes.parts(p.level()):Set.<BrewPlan.Part>of();
@@ -130,6 +140,7 @@ final class StationSurvey {
             var job=task.purpose().job;
             if(task.purpose().order())task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
             else if(job==Job.FARM)plan.farm(herds,c->valid(p,c));
+            else if(task.purpose()==DepotTask.Purpose.NURSERY)OrchardPlan.nursery(plan,mulch);
             else if(task.purpose()==DepotTask.Purpose.COAST)
                 CoastPlan.kitchen(plan,sea,loaded.departure().target(FieldKits.Mode.DIVE,false).meals());
             else if(task.purpose()==DepotTask.Purpose.CARE)CarePlan.kit(plan,loaded.care(),brewing);

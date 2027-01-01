@@ -1,0 +1,375 @@
+{
+  "id": "orchard_processing",
+  "title": "果树栽培、湿法剥皮与林肥",
+  "requires": [
+    "create",
+    "immersiveengineering"
+  ],
+  "dependsOn": [],
+  "recipes": {
+    "grove_strip_oak": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:oak_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_oak_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_dark_oak": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:dark_oak_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_dark_oak_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_spruce": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:spruce_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_spruce_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_birch": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:birch_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_birch_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_jungle": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:jungle_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_jungle_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_acacia": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:acacia_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_acacia_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_cherry": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:cherry_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_cherry_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_strip_mangrove": {
+      "type": "create:compacting",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:mangrove_log"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "minecraft:stripped_mangrove_log"
+        },
+        {
+          "item": "immersiveengineering:dust_wood"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_mulch": {
+      "type": "create:mixing",
+      "ingredients": [
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:dust_wood"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "immersiveengineering:dust_wood"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:bone_meal"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:bone_meal"
+        },
+        {
+          "type": "forge:nbt",
+          "item": "minecraft:rotten_flesh"
+        },
+        {
+          "fluid": "minecraft:water",
+          "amount": 250,
+          "nbt": {}
+        }
+      ],
+      "results": [
+        {
+          "item": "create:tree_fertilizer"
+        }
+      ],
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "create"
+        },
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_oak": {
+      "type": "immersiveengineering:cloche",
+      "input": {
+        "item": "minecraft:oak_sapling"
+      },
+      "render": {
+        "type": "generic",
+        "block": "minecraft:oak_sapling"
+      },
+      "results": [
+        {
+          "item": "minecraft:apple"
+        }
+      ],
+      "soil": {
+        "item": "minecraft:rooted_dirt"
+      },
+      "time": 1600,
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    },
+    "grove_dark_oak": {
+      "type": "immersiveengineering:cloche",
+      "input": {
+        "item": "minecraft:dark_oak_sapling"
+      },
+      "render": {
+        "type": "generic",
+        "block": "minecraft:dark_oak_sapling"
+      },
+      "results": [
+        {
+          "item": "minecraft:apple"
+        }
+      ],
+      "soil": {
+        "item": "minecraft:rooted_dirt"
+      },
+      "time": 1600,
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "immersiveengineering"
+        }
+      ]
+    }
+  },
+  "jeiInfo": {
+    "minecraft:rooted_dirt": [
+      "在园艺玻璃罩里用缠根泥土作土壤，放入橡树或深色橡树树苗。供电供水，一轮只结一个苹果。树苗留在罩内。"
+    ],
+    "minecraft:stripped_oak_log": [
+      "机械动力的工作盆加 250 mB 水，压一根带皮橡木原木，得到去皮原木和一份木屑。另七种常见原木也适用。",
+      "按树种分批进料。去皮后还能锯成板，不能再剥一层。"
+    ],
+    "create:tree_fertilizer": [
+      "在工作盆里搅拌两份木屑、两份骨粉、一块腐肉和 250 mB 水，得一份树木肥料。",
+      "木屑也能造纸。要搭书房，先算好装订缺多少纸。"
+    ]
+  }
+}

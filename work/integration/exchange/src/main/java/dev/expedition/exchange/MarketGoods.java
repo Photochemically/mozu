@@ -13,7 +13,7 @@ final class MarketGoods {
         FARM("农民","wheat potato carrot beetroot pumpkin melon","bread apple cookie pumpkin_pie golden_carrot glistering_melon_slice"),
         TEMPLE("牧师","rotten_flesh gold_ingot rabbit_foot scute glass_bottle nether_wart","redstone glowstone lapis_lazuli ender_pearl experience_bottle"),
         PIER("渔夫","cod salmon tropical_fish pufferfish","cod_bucket"),
-        ROAD("流浪商人","","sugar_cane brown_mushroom red_mushroom glowstone slime_ball gunpowder poppy allium oxeye_daisy dandelion melon_seeds pumpkin_seeds wheat_seeds beetroot_seeds pumpkin sea_pickle kelp tropical_fish_bucket pufferfish_bucket");
+        ROAD("流浪商人","","sugar_cane brown_mushroom red_mushroom glowstone slime_ball gunpowder poppy allium oxeye_daisy dandelion melon_seeds pumpkin_seeds wheat_seeds beetroot_seeds pumpkin sea_pickle kelp oak_sapling dark_oak_sapling tropical_fish_bucket pufferfish_bucket");
         final String title;
         final Set<String> sell,buy;
         Shop(String title,String sell,String buy){this.title=title;this.sell=ids(sell);this.buy=ids(buy);}
