@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="counters-01030"></a>
+[0.103.0 海与灰的接招](work/integration/EXCHANGE.md#counters-01030)搭配同版联动包与 `expedition-exchange-0.103.0.jar`，双端同版。本次构建 3,082,706 字节，SHA-256 `2e744034e1d5032abb6ab1553d3b91acbcc49d86da37dc4ee23a012bfcf439d9`。沿用现有模组。神化冒险模块可用时通过 SocketHelper 查询防具副本上的有效宝石。未增加实体、物品、数据包前置或持久记录，继承上一版余响注册与存档要求。未安装到实例。
+
 <a id="afterglow-01020"></a>
 [0.102.0 残照与区域变化](work/integration/EXCHANGE.md#afterglow-01020)配套同版联动包与 `expedition-exchange-0.102.0.jar`。本次构建 3,060,071 字节，SHA-256 `86accd9f0c3cf57378ca81b5293f4eeef037677da5e6f88d115a2456c405b2f0`。无新增第三方模组。新增物品 `expedition_exchange:weightless_echo` 与区域记录 `expedition_regional_passages`。双端需配同版，升级前备份，回退应还原配套存档。旧余响仍可使用，旧版组件不认识新注册物品。未更新隔离实例。
 

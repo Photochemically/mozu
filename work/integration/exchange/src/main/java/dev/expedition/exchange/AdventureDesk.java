@@ -76,6 +76,7 @@ final class AdventureDesk {
             lights.count()+" 处街区已亮灯。夜里进灯圈，循金迹疾行。举火把可再战。";
         p.sendSystemMessage(Component.literal((lights.count()>0?"◆ ":"◇ ")+"城里最后一盏灯 · "+lead)
             .withStyle(lights.count()>0?ChatFormatting.AQUA:ChatFormatting.GRAY));
+        var kit=CounterKit.worn(p);
         for(var mark:Mark.values()){
             if(mark==Mark.NAME && !LimboField.shore() && !state.has(mark))continue;
             String hint=switch(mark){
@@ -87,6 +88,11 @@ final class AdventureDesk {
             var line=Component.literal((state.has(mark)?"◆ ":"◇ ")+mark.title+" · "+
                 (state.has(mark)?mark.gift(loaded.rations()):hint))
                 .withStyle(state.has(mark)?ChatFormatting.AQUA:ChatFormatting.GRAY);
+            if(mark==Mark.SEA || mark==Mark.ASH){
+                var details=Component.literal(CounterTell.notes(mark==Mark.SEA,kit,!loaded.sets().parts().isEmpty()));
+                line.append(Component.literal(" [接招]").withStyle(style->style.withColor(ChatFormatting.GOLD)
+                    .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,details))));
+            }
             if(mark==Mark.NAME && LimboField.shore())line.append(action("边狱","limbo"));
             p.sendSystemMessage(line);
         }

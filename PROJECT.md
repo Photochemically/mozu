@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.102.0 联动包与独立 Forge 组件 expedition_exchange。联机双端配同版组件，旧版余响可手动转换。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.103.0 联动包与独立 Forge 组件 expedition_exchange。联机双端配同版组件，旧版余响可手动转换。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[中期首领与配装](work/integration/EXCHANGE.md#counters-01030)由 BossCounters 在原版首领战中跟踪被锁定玩家。CounterKit 复用套装、附魔与可选的神化宝石，CounterBeat 判定每一轮接招和反击，CounterTell 负责提示与见闻。战斗状态只在内存里，继续沿用世界胜利与区域变化。
 
 [残照与区域变化](work/integration/EXCHANGE.md#afterglow-01020)沿用 WorldChapter 的海、灰、龙胜利标记。AfterglowHunt 处理残照的攻击、格挡和离场，EchoRelic 提供独立余响物品。RegionVisits 和 RouteWalk 跟踪玩家当前通过的亮点，RegionSite 只检查已加载的地形。RegionPaths 独立保存首次走通的地点，重访时 RegionScene 按当下地形投影。没有增加个人任务账本。
 

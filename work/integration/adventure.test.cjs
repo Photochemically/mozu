@@ -30,6 +30,11 @@ test('quiet starts run no login script, both manuals require deliberate crafting
   assert.match(JSON.parse(old[3]).text,/消失片刻/);
   const added=small.out.tag.pages.map(p=>JSON.parse(p).text);
   assert.match(added[1],/水门.*后来者/);
+  assert.match(added[1],/光束.*墙后.*高音.*近身重击/);
+  assert.match(added[2],/凋灵.*高音.*世界见闻/);
+  const previous=recipes(assemble({...config,version:'0.102.0'})).get('expedition:field_notes').out.tag.pages;
+  assert.doesNotMatch(previous.join(''),/高音|近身重击/);
+  assert.deepEqual([...previous].slice(3),[...small.out.tag.pages].slice(3));
   assert.match(added[2],/灰渡.*灭火/);
   assert.match(added[3],/紫框.*迎面举盾.*红影/);
   for(const raw of small.out.tag.pages){

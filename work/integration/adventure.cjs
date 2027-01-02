@@ -18,6 +18,10 @@ exports.script=(reference,rations,version)=>{
     pages[2]='灰烬\n\n凋灵死后，灰中有路。去下界的要塞或灵魂沙峡谷，循金柱过灰渡。尽头的白光能灭火。\n\n着火时持下界之星，蹲下对空使用。'+(rations?'\n余烬蜜果能短暂护身。':'');
     pages[3]='天尽头\n\n龙死后，外岛还有残照。脚下起了紫框，就让开，或迎面举盾。它隐去后，留心第二重红影。\n\n握住余响对空使用。下坠时蹲下使用，可收住横移。';
   }
+  if(!/^0\.10[012]\./.test(version)){
+    pages[1]='深海\n\n神殿里，光束盯住你时，躲到墙后。听见高音，也可蓄足力近身重击。\n\n胜后穿过三道水门，替后来者留一口气。水下持海洋之心蹲用可疾泳。'+(rations?'\n潜潮莓果能明目。':'');
+    pages[2]='灰烬\n\n凋灵盯住你时，也有那声高音。想换个接法，翻看世界见闻。\n\n胜后去下界要塞或灵魂沙峡谷，过灰渡能灭火。持下界之星蹲用亦可。'+(rations?'\n余烬蜜果能护身。':'');
+  }
   const notes={title:'无名者的笔记',author:'佚名',generation:0,pages:pages.map(text=>JSON.stringify({text}))};
   return 'const expeditionNotes = '+JSON.stringify(notes,null,2)+';\n'+
     'const expeditionGuideData = '+JSON.stringify(reference,null,2)+';\n'+

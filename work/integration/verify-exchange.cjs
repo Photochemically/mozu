@@ -760,6 +760,14 @@ function inspect(config=cfg) {
   contains('Exchange',['WorldEvents','AdventureDesk','boss','tools']);
   contains('Exchange',['LightCourt','LastLight','LightSite']);
   contains('Exchange',['AfterglowHunt','EchoRelic','RegionVisits']);
+  contains('Exchange',['BossCounters']);
+  contains('BossCounters',['LivingTickEvent','LivingEquipmentChangeEvent','LivingAttackEvent','AttackEntityEvent','LivingDamageEvent',
+    'ServerTickEvent','EntityLeaveLevelEvent','ServerStoppedEvent','CounterBeat','CounterKit','CounterTell','WitherSkull']);
+  contains('BossCounters$Duel',['present','locked','LightCourt','CounterKit','advance']);
+  contains('CounterBeat',['guard','beam','skull','strike','echo','retain']);
+  contains('CounterKit',['SuitEffects','ArmorTags','EnhancementSafety','CounterKit$Socket']);
+  contains('CounterKit$Socket',['SocketHelper','streamValidGems','enableAdventure']);
+  contains('AdventureDesk',['CounterTell','CounterKit']);
   contains('AfterglowHunt',['LivingTickEvent','LivingAttackEvent','EnderEntity','LivingKnockBackEvent','EntityLeaveLevelEvent']);
   contains('AfterglowHunt$Cast',['AfterglowRhythm','mob','pulse','target','LightScene']);
   contains('WorldEvents',['EchoRelic','catchFall','convert']);
