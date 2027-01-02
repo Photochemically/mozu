@@ -427,7 +427,7 @@ public final class Exchange {
         var opening=choice==null && work==null?FirstDesk.home(player,stage,next,task):null;
         if(choice!=null) {
             player.sendSystemMessage(Component.literal(choice.title()+" · 二选一，回车确认 ").append(choices(choice))
-                .append(FirstDesk.useful(player,choice)?action("怎么用","start kit"):
+                .append(FirstDesk.useful(player,choice)?action("怎么用","start kit "+choice.id()):
                         choice.id().equals("master")&&MasterDesk.available(player)?StudyUseDesk.link():Component.empty()));
         } else if(work!=null) {
             player.sendSystemMessage(work);
@@ -464,7 +464,10 @@ public final class Exchange {
         player.sendSystemMessage(title);
         var links=Component.empty();
         if(FieldPath.available(player))links.append(action("生活手记","path"));
-        if(FirstDesk.enabled(player))links.append(action("落脚与进门","start")).append(action("整理背包",ReturnDesk.BAG));
+        if(FirstDesk.enabled(player)){
+            links.append(action("起步与行程","start"));
+            if(!JourneyDesk.active(player))links.append(action("整理背包",ReturnDesk.BAG));
+        }
         if(MidDesk.available(player))links.append(action("中期路线","path mid"));
         if(MasterDesk.available(player))links.append(action("高阶研习","path master"));
         var personal=ledger(player);
@@ -550,7 +553,7 @@ public final class Exchange {
             default -> Growth.remaining(groups);
         }).withStyle(ChatFormatting.GOLD);
         if(state==Claims.Status.READY)seen(player,id);
-        if(FirstDesk.useful(player,node))header.append(action("怎么用","start kit"));
+        if(FirstDesk.useful(player,node))header.append(action("怎么用","start kit "+node.id()));
         if(node.id().equals("master")&&MasterDesk.available(player))header.append(StudyUseDesk.link());
         if(!all)header.append(action("全部路线","rewards "+id+" all"));
         player.sendSystemMessage(header.append(action("全部奖励","rewards")));
@@ -689,7 +692,7 @@ public final class Exchange {
                 .append(" ×"+payout.getCount()).withStyle(ChatFormatting.GREEN);
         if(milestone){
             seen(player,node.id());
-            if(FirstDesk.useful(player,node))receipt.append(action("怎么用","start kit"));
+            if(FirstDesk.useful(player,node))receipt.append(action("怎么用","start kit "+node.id()));
             if(node.id().equals("master")&&MasterDesk.available(player))receipt.append(StudyUseDesk.link());
             var remaining=catalog().nodes().stream().filter(n->status(player,n)==Claims.Status.READY).toList();
             if(!remaining.isEmpty()){

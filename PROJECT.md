@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.96.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.97.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.97.0 起步、出发与回程](work/integration/EXCHANGE.md#flow-0970)把已摆放工位、随身材料和起步进度分开判断。SurvivalFlow 只读选择下一步，JourneyDesk 用原行程标识区分预览与收队，用 ReturnOrder 现有修订号核对再次出发。ReturnDesk 和 HaulDesk 在分类、翻页和物品详情沿用同一趟回程记录。没有新存档字段、周期扫描、附加奖励或自动转移。
 
 [0.96.0 行装、工坊与基地提示精简](work/integration/EXCHANGE.md#focus-0960)由 NextAdvice 在本次查询内决定优先显示的操作。行装复用个人随身检查、可制量、装备暂缓和同程余单。工坊复用已选工序与材料缺口，基地复用当前散货分配与拆包预测。提示不发起取货、不预留共享库存、不新增定时扫描或持久数据。原有完整清单从明细进入。
 

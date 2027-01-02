@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.ModList;
 
 import static dev.expedition.exchange.FirstSteps.*;
+import static dev.expedition.exchange.SurvivalFlow.recorded;
 import static dev.expedition.exchange.FirstSteps.Good.*;
 import static dev.expedition.exchange.Exchange.action;
 import static net.minecraft.commands.Commands.literal;
@@ -20,9 +21,13 @@ final class FirstDesk {
     private FirstDesk(){}
     private static final String VISIT=FieldPath.BASE+"early_expedition";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
-        var root=literal("start").executes(c->show(c.getSource().getPlayerOrException(),"camp"));
+        var root=literal("start").executes(c->show(c.getSource().getPlayerOrException(),"auto"));
         root.then(ReturnDesk.commands(false)).then(SpendDesk.commands());
-        for(String key:new String[]{"craft","kit","door"})
+        var kit=literal("kit").executes(c->show(c.getSource().getPlayerOrException(),"kit"));
+        for(String id:new String[]{"craft","field"})
+            kit.then(literal(id).executes(c->show(c.getSource().getPlayerOrException(),"kit",id)));
+        root.then(kit);
+        for(String key:new String[]{"craft","camp","door"})
             root.then(literal(key).executes(c->show(c.getSource().getPlayerOrException(),key)));
         return root;
     }
@@ -40,9 +45,6 @@ final class FirstDesk {
         return ModList.get().isLoaded("expedition_bridge") &&
             p.server.getAdvancements().getAdvancement(ResourceLocation.parse(VISIT))!=null;
     }
-    private static boolean recorded(Trail.Route route,String key){
-        return route.total()>0 && route.pending().stream().noneMatch(row->row.contains(key));
-    }
     private static boolean pocket(ServerPlayer p){
         return p.level().dimension().location().toString().equals("dimdoors:dungeon_pockets");
     }
@@ -57,7 +59,10 @@ final class FirstDesk {
         return workshop(b,recorded(route,"fiber"),recorded(route,"alloy"),recipe(p,"create:crafting/materials/andesite_alloy"));
     }
     static MutableComponent home(ServerPlayer p,Catalog.Stage stage,Growth.Milestone next,Trail.Route task){
-        if(!enabled(p)||p.level().dimension()!=Level.OVERWORLD)return null;
+        if(!enabled(p))return null;
+        if(pocket(p))return Component.literal("先记住出口，留好返程的路。").append(action("看退路","start door"));
+        if(JourneyDesk.active(p))return JourneyDesk.onRoad();
+        if(p.level().dimension()!=Level.OVERWORLD)return null;
         boolean entered=Exchange.done(p,VISIT),started=next!=null&&next.started();
         if(entered && stage==Catalog.Stage.EARLY && !started && !Exchange.done(p,FieldPath.BASE+"early_crafting")){
             var b=FirstBag.read(p,false);
@@ -68,20 +73,41 @@ final class FirstDesk {
         var hearth=Trail.route(p,FieldPath.BASE+"hearth");
         if(stage==Catalog.Stage.START&&!hearth.finished()){
             var hint=camp(p,FirstBag.read(p,true),hearth);
-            return Component.literal(hint.title()+" · "+hint.detail()).append(action("落脚","start"));
+            return Component.literal(hint.title()+" · "+hint.detail()).append(action("落脚","start camp"));
         }
         var hand=Trail.route(p,FieldPath.BASE+"handwork");
         if(stage==Catalog.Stage.START && hand.total()>0&&!hand.finished()){
             var hint=craft(p,FirstBag.read(p,false),hand);
             return Component.literal("工坊起步 · "+hint.title()).append(action("看做法","start craft"))
-                .append(action("先去探索","start door"));
+                .append(bridge(p)?action("先去探索","start door"):Component.empty());
         }
         if(bridge(p) && Exchange.rewardState(p,"field")==Claims.Status.LOCKED)
-            return Component.literal("想去地牢？先看看随身带了什么。").append(action("进门准备","start door")).append(action("补给用途","start kit"));
+            return Component.literal("想去地牢？先看看随身带了什么。").append(action("进门准备","start door"));
         return null;
     }
-    private static int show(ServerPlayer p,String key){
+    private static int show(ServerPlayer p,String key){return show(p,key,"");}
+    private static int show(ServerPlayer p,String key,String focus){
         if(!enabled(p))return Exchange.fail(p,"当前未启用起步建议。");
+        boolean live=JourneyDesk.active(p);
+        if(key.equals("auto")){
+            var kit=SurvivalFlow.readyKit(Exchange.rewardState(p,"field"),Exchange.rewardState(p,"craft"));
+            var choice=SurvivalFlow.home(pocket(p),live,Trail.route(p,FieldPath.BASE+"hearth"),
+                Trail.route(p,FieldPath.BASE+"handwork"),!kit.isEmpty(),
+                bridge(p),Exchange.done(p,VISIT));
+            switch(choice){
+                case TRIP -> {p.sendSystemMessage(JourneyDesk.onRoad());return 1;}
+                case CLAIM -> {key="kit";focus=kit;}
+                case FREE -> {
+                    var row=Component.literal("起步已完成。").append(action("整理背包",ReturnDesk.BAG));
+                    if(Exchange.loaded.departure().enabled())row.append(action("准备出发","trip"));
+                    p.sendSystemMessage(row.append(action("回看落脚","start camp")).append(action("首页","")));
+                    return 1;
+                }
+                case POCKET,DOOR -> key="door";
+                case CAMP -> key="camp";
+                case CRAFT -> key="craft";
+            }
+        }
         if(key.equals("camp")&&pocket(p))key="door";
         var b=FirstBag.read(p,!pocket(p)&&(key.equals("camp")||key.equals("door")));
         var title=Component.literal(switch(key){
@@ -90,30 +116,36 @@ final class FirstDesk {
             case "kit" -> "补给用途";
             default -> "落脚";
         }).withStyle(ChatFormatting.GOLD);
-        if(!key.equals("camp")&&!pocket(p))title.append(action("落脚","start"));
-        if(!key.equals("craft")&&Trail.route(p,FieldPath.BASE+"handwork").total()>0)title.append(action("工坊","start craft"));
-        if(!key.equals("kit"))title.append(action("补给","start kit"));
-        if(!key.equals("door"))title.append(action(pocket(p)?"退路":"进门","start door"));
-        if(!pocket(p))title.append(action("整理",ReturnDesk.BAG));
+        if(!key.equals("camp")&&!pocket(p)&&!live)title.append(action("落脚","start camp"));
+        if(!key.equals("craft")&&!pocket(p)&&!live&&Trail.route(p,FieldPath.BASE+"handwork").total()>0)
+            title.append(action("工坊","start craft"));
+        if((!key.equals("kit")||!focus.isEmpty())&&(Exchange.reward("craft")!=null||Exchange.reward("field")!=null))
+            title.append(action("全部补给","start kit"));
+        if(!key.equals("door")&&(pocket(p)||bridge(p)&&!live))title.append(action(pocket(p)?"退路":"进门","start door"));
+        if(live)title.append(action("途中余量","trip status"));
+        else if(!pocket(p))title.append(action("整理",ReturnDesk.BAG));
         p.sendSystemMessage(title.append(action("首页","")));
         switch(key){
             case "craft" -> workshopPage(p,b);
             case "door" -> doorPage(p,b);
-            case "kit" -> kit(p,b);
+            case "kit" -> kit(p,b,focus);
             default -> {
                 var route=Trail.route(p,FieldPath.BASE+"hearth");
                 tip(p,camp(p,b,route));
                 p.sendSystemMessage(Component.literal("手记 · "+(recorded(route,"light")?"照明已记":"待记普通火把或灯笼")
                     +" · "+(recorded(route,"meal")?"口粮已记":"待记面包等口粮")).append(action("生活手记","path")));
                 line(p,"随身照明 "+b.n(LIGHT)+" · 旅粮 "+b.n(MEAL)+" · "+stations(b));
-                if(!route.finished())line(p,"天黑前封好落脚处，照亮入口，记下坐标。工坊和探索可以任选。");
             }
         }
         return 1;
     }
     private static String stations(Bag b){
-        if(b.has(BENCH))return b.has(FURNACE)?"附近或随身有工作台和熔炉":"附近或随身有工作台";
-        return b.has(FURNACE)?"附近或随身有熔炉":"未见工作台或熔炉";
+        var items=new java.util.StringJoiner(" · ");
+        if(b.has(BENCH))items.add("附近有工作台");
+        else if(b.has(CARRIED_BENCH))items.add("随身有工作台");
+        if(b.has(FURNACE))items.add("附近有熔炉");
+        else if(b.has(CARRIED_FURNACE))items.add("随身有熔炉");
+        return items.length()==0?"未见工作台或熔炉":items.toString();
     }
     private static void line(ServerPlayer p,String s){p.sendSystemMessage(Component.literal(s));}
     private static void tip(ServerPlayer p,Hint h){
@@ -123,56 +155,67 @@ final class FirstDesk {
     private static void workshopPage(ServerPlayer p,Bag b){
         var hand=Trail.route(p,FieldPath.BASE+"handwork");
         if(hand.total()>0){
-            line(p,"从田里到工坊 · "+(recorded(hand,"fiber")?"纤维已记":"待取工业大麻纤维")+" · "+(recorded(hand,"alloy")?"合金已记":"待取安山合金"));
             if(!hand.finished())tip(p,craft(p,b,hand));
-        }
-        dark(p,b);
-        var craft=Exchange.reward("craft");
-        if(craft!=null){
-            boolean linked=craft.requirements().stream().anyMatch(g->g.contains(hand.id())&&g.contains(FieldPath.BASE+"early_crafting"));
-            p.sendSystemMessage(Component.literal(linked?"从田里到工坊、初次工业加工任选其一，共用一份。":craft.title()).append(Exchange.rewardLink(p,"craft")));
-        }
+            p.sendSystemMessage(Component.literal(SurvivalFlow.craftStatus(b,hand)).append(action("手记","path")));
+        }else line(p,"当前未启用工坊起步手记。");
+        if(hand.finished()||b.has(PIECE)||b.has(PILE)||b.has(INGOT))dark(p,b);
+        rewardStep(p,"craft");
+    }
+    private static void rewardStep(ServerPlayer p,String id){
+        var state=Exchange.rewardState(p,id);
+        if(state==Claims.Status.READY||state==Claims.Status.INVALID)
+            p.sendSystemMessage(Component.literal(Exchange.reward(id).title()).append(Exchange.rewardLink(p,id)));
+        else if(state==Claims.Status.CLAIMED&&useful(p,Exchange.reward(id)))
+            p.sendSystemMessage(Component.literal("已选补给").append(action("怎么用","start kit "+id)));
     }
     private static void doorPage(ServerPlayer p,Bag b){
         var r=Exchange.loaded.firstSteps();
+        tip(p,pocket(p)?inside(b,r):door(b,r,b.n(LIGHT)>=r.lights()||DepartureLights.torch(p)));
+        if(pocket(p)){
+            if(bridge(p))rewardStep(p,"field");
+            return;
+        }
         var counts=Component.empty();
         count(counts,"照明",b.n(LIGHT),r.lights());
         count(counts,"旅粮",b.n(MEAL),r.meals());
         count(counts,"垫脚",b.n(BLOCK),r.blocks());
         count(counts,"空格",b.n(SPACE),r.slots());
-        p.sendSystemMessage(counts);
-        tip(p,pocket(p)?inside(b,r):door(b,r,b.n(LIGHT)>=r.lights()||DepartureLights.torch(p)));
-        line(p,"只算背包与副手的常规物资，空格只算主背包。"+(pocket(p)?"":"可带镐和盾，优先选低阶门。"));
-        if(Exchange.done(p,VISIT)){
-            p.sendSystemMessage(Component.literal("首次探索已记。").append(Exchange.rewardLink(p,"field")));
-        }else if(bridge(p)){
-            line(p,"首次通过探索门落地才登记。奖励门和落入边狱不计。入口以当前世界设置为准。");
-        }else line(p,"当前缺少首次探索登记支持，可先在地面发展。");
-        var links=Component.empty().append(action("重新检查","start door"));
-        if(Exchange.loaded.departure().enabled())links.append(action("按目的地细查","trip"));
-        p.sendSystemMessage(links);
+        p.sendSystemMessage(counts.append(action("重查","start door")));
+        var note=Component.literal("背包与副手的常规物资，空格只算主背包。");
+        if(Exchange.loaded.departure().enabled()&&!JourneyDesk.active(p))note.append(action("选目的地","trip"));
+        p.sendSystemMessage(note);
+        if(bridge(p)){
+            if(!Exchange.done(p,VISIT))line(p,"先选低阶门，首次进入探索门才登记。奖励门和落入边狱不计。");
+            else rewardStep(p,"field");
+        }
     }
     private static void count(MutableComponent row,String label,int have,int want){
         row.append(Component.literal(label+" "+have+"/"+want+"  ").withStyle(have>=want?ChatFormatting.GREEN:ChatFormatting.YELLOW));
     }
     private static void dark(ServerPlayer p,Bag b){
+        if(!bridge(p)&&!b.has(PIECE)&&!b.has(PILE)&&!b.has(INGOT))return;
         var text=metal(b,Exchange.done(p,VISIT),Exchange.done(p,FieldPath.BASE+"mid_processing"),
             recipe(p,"born_in_chaos_v1:pileof_dark_metal_d"),recipe(p,"born_in_chaos_v1:dark_metalngot_k"));
         if(!text.isEmpty())line(p,text);
     }
-    private static void kit(ServerPlayer p,Bag b){
-        if(Exchange.reward("craft")==null&&Exchange.reward("field")==null)line(p,"当前未启用二选一补给。");
+    private static void kit(ServerPlayer p,Bag b,String focus){
+        boolean shown=false;
         for(String id:new String[]{"craft","field"}){
             var n=Exchange.reward(id);
-            if(n==null||!useful(p,n))continue;
+            if(n==null||!useful(p,n)||!focus.isEmpty()&&!focus.equals(id))continue;
             var state=Exchange.rewardState(p,id);
-            var row=Component.literal(n.title()+" ").withStyle(ChatFormatting.GOLD).append(Exchange.rewardLink(p,id));
-            if(state==Claims.Status.CLAIMED){
-                var pick=Exchange.ledger(p).getCompound(Claims.KEY).getString(id);
-                row.append(" · ").append(Exchange.stack(n.reward(pick)).getHoverName());
-            }else if(state==Claims.Status.READY||state==Claims.Status.LOCKED)row.append(" · 二选一");
+            if(defer(p,n)&&state==Claims.Status.LOCKED)continue;
+            shown=true;
+            var chosen=state==Claims.Status.CLAIMED?Exchange.ledger(p).getCompound(Claims.KEY).getString(id):"";
+            var row=Component.literal(n.title()+" ").withStyle(ChatFormatting.GOLD);
+            if(state==Claims.Status.CLAIMED)row.append("已领");
+            else row.append(Exchange.rewardLink(p,id));
+            if(state==Claims.Status.READY||state==Claims.Status.LOCKED)row.append(" · 二选一");
             p.sendSystemMessage(row);
-            for(var reward:new Catalog.Bundle[]{n.gear(),n.materials()}){
+            if(state==Claims.Status.INVALID)continue;
+            for(var pick:new String[]{"gear","materials"}){
+                if(!SurvivalFlow.showReward(focus,id,state,chosen,pick))continue;
+                var reward=n.reward(pick);
                 String item=reward.item(),hint=use(item);
                 if(hint.isEmpty())continue;
                 int count=switch(item){
@@ -189,6 +232,8 @@ final class FirstDesk {
                 p.sendSystemMessage(Component.literal("随身 "+count+" · ").append(Exchange.stack(reward).getHoverName()).append(" · "+hint));
             }
         }
+        if(!shown)line(p,"当前没有对应的起步补给。");
+        if(!focus.isEmpty())return;
         dark(p,b);
         if(b.has(BLANK)&&recipe(p,"expedition:sigil_unnaming_mixing"))
             line(p,"符石坯片 "+b.n(BLANK)+"/6 · 留到六片，配三枚燧石，加热搅拌出七枚除名符石。");

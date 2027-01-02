@@ -19,6 +19,7 @@ final class DepartureDesk {
     private DepartureDesk(){}
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("trip").executes(c->show(c.getSource().getPlayerOrException(),null,false));
+        root.then(literal("routes").executes(c->show(c.getSource().getPlayerOrException(),null,false,true)));
         for(var m:Mode.values()){
             root.then(literal(m.key()).executes(c->show(c.getSource().getPlayerOrException(),m,false))
                 .then(literal("more").executes(c->show(c.getSource().getPlayerOrException(),m,false,true)))
@@ -51,6 +52,10 @@ final class DepartureDesk {
     private static int show(ServerPlayer p,Mode selected,boolean extended,boolean more){
         var config=Exchange.loaded.departure();
         if(!config.enabled())return Exchange.fail(p,"出发清单未启用");
+        if(selected==null&&!more&&JourneyDesk.active(p)){
+            p.sendSystemMessage(JourneyDesk.onRoad());
+            return 1;
+        }
         var bag=new DepartureBag(p,selected==null || selected==Mode.DIVE);
         if(selected==null){
             var routes=Component.literal("短途 · 悬停查随身缺项，点选看备料").withStyle(ChatFormatting.GOLD);
@@ -77,7 +82,7 @@ final class DepartureDesk {
             var key="trip "+selected.key();
             var path=TripCrew.key(selected,extended);
             var header=Component.literal(title(selected)+(extended?" · 长途":" · 短途")).withStyle(ChatFormatting.GOLD)
-                .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip"));
+                .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip routes"));
             if(more){
                 p.sendSystemMessage(header.append(TripGearDesk.link(selected,extended))
                     .append(BrewDesk.trips()?BrewDesk.link(selected,extended):Component.empty())
@@ -108,7 +113,7 @@ final class DepartureDesk {
         }
         if(selected==null || more)GoalDesk.shortcut(p,selected,extended);
         JourneyDesk.links(p,selected,extended);
-        if(bag.skipped>0)p.sendSystemMessage(Component.literal("未计异常或数据过大的物品堆 ×"+bag.skipped)
+        if(bag.skipped>0&&(more||selected==null))p.sendSystemMessage(Component.literal("未计异常或数据过大的物品堆 ×"+bag.skipped)
             .withStyle(ChatFormatting.YELLOW));
         return 1;
     }

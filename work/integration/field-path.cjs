@@ -33,7 +33,7 @@ function expand(modules){
   // Point to a shortcut only when the journal, route goals and supply planner can all verify it.
   const journey=get('field_journey');
   if(get('field_start') && journey?.jeiInfo && get('field_notes')?.jeiInfo && get('field_goals')?.jeiInfo && get('field_logistics')){
-    journey.jeiInfo['minecraft:ender_chest'][1]='途中用 /mozu trip status 查实耗和换装变化。回家先用 /mozu trip return 确认收队。';
+    journey.jeiInfo['minecraft:ender_chest'][1]='途中用 /mozu trip status 查消耗和换装。回家先用 /mozu trip return 看净变化，确认收队再卸货。';
     journey.jeiInfo['minecraft:ender_chest'][3]='在 /mozu trip log 点快补，按现有穿戴和随身材料补同程缺口。亲自开箱才取货。';
     journey.jeiInfo['minecraft:barrel'][1]='用 /mozu trip pack 看眼下能做的一步，悬停查随身缺项。点备料明细查工具与做法，快补需亲自开桶。';
     journey.tooltips['minecraft:ender_chest'][0]='从途中余量或回程记录点快补，亲自开箱补一次。';
@@ -101,9 +101,9 @@ function expand(modules){
 // Keep page identities, one-based navigation and the original one-time grant.
 function opening(book){
   const pages=new Map([
-    ['上手建议','上手建议\n\n/mozu start 看手边能做的事。先找树，四块木板做工作台。没煤时可用木板作燃料，把原木烧成木炭。\n\n记下落脚点，封好缺口。先照亮住处，再留一些火把给路上。'],
+    ['上手建议','上手建议\n\n/mozu start 看手边能做的事。四块木板做工作台，做好先放下。没煤时用木板作燃料，把原木烧成木炭。\n\n记下落脚点，封好缺口。先照亮住处，再留一些火把给路上。'],
     ['探索注意','探索注意\n\n/mozu start door 查随身照明、旅粮、垫脚方块和空位。备好退路，先找出口。不要在口袋里试睡。\n\n首次探索按实际落地登记。奖励门和掉进边狱都不计入。'],
-    ['补给来源','补给来源\n\n村庄、神殿和失落城市的建筑里可能有补给。\n\n/mozu start kit 查补给用途。九份暗金属碎片摆满工作台，合成一堆再送进高炉。\n\n回家用 /mozu start sort。没记行程也能点「怎么花」，先记现状，收好后看结果。']
+    ['补给来源','补给来源\n\n村庄、神殿和失落城市的建筑里可能有补给。\n\n/mozu start kit 查补给用途。九份暗金属碎片摆满工作台，合成一堆再送进高炉。\n\n没记行程用 /mozu start sort。点「怎么花」，先记现状，收好后看结果。']
   ]);
   book.guidePages=book.guidePages.map(page=>{
     if(page.startsWith('初次进入\n'))return page.replace('带光源，记好基地坐标。','/mozu start 从空手到进门');

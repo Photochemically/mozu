@@ -148,7 +148,8 @@ final class PackingDesk {
         }
         if(!automatic){
             text.append(checkLink(plan)).append(TripGearDesk.link(plan.mode(),plan.extended()));
-            if(!live)text.append(action(result.ready()?"记下行程":"照常出发",path+" start"+(f==Focus.ALL?"":" "+f.key())));
+            if(TransitDesk.pending(p))text.append(TransitDesk.cancelLink(p));
+            else if(!live)text.append(action(result.ready()?"记下行程":"照常出发",path+" start"+(f==Focus.ALL?"":" "+f.key())));
         }
         p.sendSystemMessage(text);
     }
@@ -219,7 +220,7 @@ final class PackingDesk {
         if(bag.made().supply()!=null)nav.append(action("目标生产",path+" line "+plan.focus().key()));
         if(HaulDesk.enabled())nav.append(action("看分料",refresh+" split"));
         if(live)nav.append(action("途中余量","trip status"));
-        else nav.append(action("换重点",path+" aim")).append(action("记下行程",path+" start"+
+        else if(!TransitDesk.pending(p))nav.append(action("换重点",path+" aim")).append(action("记下行程",path+" start"+
             (plan.focus()==Focus.ALL?"":" "+plan.focus().key())));
         p.sendSystemMessage(nav.append(GoalDesk.link(m,plan.extended())).append(action("通用清单",path)));
     }

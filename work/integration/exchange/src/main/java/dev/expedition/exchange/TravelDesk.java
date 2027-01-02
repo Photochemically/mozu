@@ -52,7 +52,7 @@ final class TravelDesk {
             else receipt.append(" · 行前图鉴未能记下");
         }
         p.sendSystemMessage(receipt.append(action("途中余量","trip status")).append(" 返回后先清点再卸货")
-            .append(action("回程清点","trip return")));
+            .append(action("回程清点","trip return check "+trip.key())));
     }
     static void finish(ServerPlayer p,CompoundTag tag,JourneyBook live){
         if(!enabled())return;
@@ -89,6 +89,10 @@ final class TravelDesk {
         if(tag==null)return fail(p,"个人记录无法读取。");
         if(tag.contains(JourneyBook.LIVE)){
             p.sendSystemMessage(Component.literal("这趟行程的重点已经记好。").append(action("查看途中见闻","trip notes")));
+            return 0;
+        }
+        if(TransitDesk.pending(p)){
+            p.sendSystemMessage(Component.literal("领料后再选行程重点。").append(TransitDesk.cancelLink(p)));
             return 0;
         }
         var from=capture(p,tag,mode);

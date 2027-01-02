@@ -2,6 +2,8 @@ package dev.expedition.exchange;
 
 import java.util.*;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,21 +21,29 @@ final class ReturnDesk {
     private ReturnDesk(){}
     static final String BAG="start sort",LAST="trip sort brief";
     static LiteralArgumentBuilder<CommandSourceStack> commands(boolean receipt){
-        var root=literal(receipt?"brief":"sort").executes(c->show(c.getSource().getPlayerOrException(),receipt,null,1));
-        for(var g:Group.values())root.then(literal(g.key)
-            .executes(c->show(c.getSource().getPlayerOrException(),receipt,g,1))
-            .then(argument("page",IntegerArgumentType.integer(1,41)).executes(c->
-                show(c.getSource().getPlayerOrException(),receipt,g,IntegerArgumentType.getInteger(c,"page")))));
+        var root=literal(receipt?"brief":"sort");
+        categories(root,receipt,false);
+        if(receipt){
+            var key=argument("receipt",StringArgumentType.word());
+            categories(key,true,true);
+            root.then(literal("from").then(key));
+        }
         return root;
     }
-    static int bag(ServerPlayer p){return show(p,false,null,1);}
+    private static void categories(ArgumentBuilder<CommandSourceStack,?> root,boolean receipt,boolean bound){
+        root.executes(c->show(c.getSource().getPlayerOrException(),receipt,null,1,null,
+            bound?StringArgumentType.getString(c,"receipt"):null));
+        for(var g:Group.values())root.then(literal(g.key)
+            .executes(c->show(c.getSource().getPlayerOrException(),receipt,g,1,null,bound?StringArgumentType.getString(c,"receipt"):null))
+            .then(argument("page",IntegerArgumentType.integer(1,41)).executes(c->
+                show(c.getSource().getPlayerOrException(),receipt,g,IntegerArgumentType.getInteger(c,"page"),null,
+                    bound?StringArgumentType.getString(c,"receipt"):null))));
+    }
+    static int bag(ServerPlayer p){return show(p,false,null,1,null,null);}
     static int spend(ServerPlayer p,String view,int page){
-        return show(p,false,null,page,view);
+        return show(p,false,null,page,view,null);
     }
-    private static int show(ServerPlayer p,boolean receipt,Group group,int page){
-        return show(p,receipt,group,page,null);
-    }
-    private static int show(ServerPlayer p,boolean receipt,Group group,int page,String spend){
+    private static int show(ServerPlayer p,boolean receipt,Group group,int page,String spend,String expected){
         if(!FirstDesk.enabled(p)||p instanceof FakePlayer||p.isSpectator()||!p.isAlive()||p.isRemoved()
             ||p.server.getPlayerList().getPlayer(p.getUUID())!=p)return fail(p,"当前无法查看起步整理。");
         if(receipt&&!HaulDesk.enabled())return fail(p,"上趟清单未启用，可用 /mozu start sort 查背包。");
@@ -45,6 +55,7 @@ final class ReturnDesk {
         try{
             var trip=HaulDesk.enabled()?JourneyBook.get(data,p.getUUID(),true):null;
             if(receipt && trip==null)return fail(p,"还没有回程记录。用 /mozu start sort 可直接查背包。");
+            if(receipt && !SurvivalFlow.matches(trip,expected))return fail(p,"这趟已过期。用 /mozu trip log 核对最新回程。");
             HaulPlan haul;
             boolean bad;
             if(trip==null){
@@ -64,16 +75,18 @@ final class ReturnDesk {
                 return SpendDesk.show(p,new SpendProbe(p,stock),spend,page);
             }
             var result=group==null?ReturnProbe.inspect(p,stock):sort(stock,Set.of(),new WorkFloor(Map.of(),Set.of()));
-            String cmd=receipt?LAST:BAG;
-            var title=Component.literal(receipt?"上趟净增 · "+JourneyDesk.title(trip):"当前主背包 · 含旧物")
-                .withStyle(ChatFormatting.GOLD).append(action("重查",cmd));
-            if(receipt)title.append(action("全背包",BAG)).append(action("原清单","trip sort"));
-            else if(trip!=null)title.append(action("上趟净增",LAST));
-            title.append(action(receipt?"全背包取舍":"怎么花",SpendDesk.ROOT)).append(action("补给用途","start kit"));
-            if(SpendFollow.active(p))title.append(SpendView.link(p));
-            p.sendSystemMessage(title);
-            if(receipt)p.sendSystemMessage(note("只按上趟净增与当前余量的交集试算。净增已扣自动补货。"));
-            else p.sendSystemMessage(note("含快捷栏，不含穿戴、副手和箱子。"+(trip==null?"不推断来源。":"已沿用上趟清单的留样和备料。")));
+            String cmd=receipt?LAST+" from "+trip.key():BAG;
+            if(group==null){
+                var title=Component.literal(receipt?"上趟净增 · "+JourneyDesk.title(trip):"当前主背包 · 含旧物")
+                    .withStyle(ChatFormatting.GOLD).append(action("重查",cmd));
+                if(receipt)title.append(action("全背包",BAG)).append(action("原清单","trip sort from "+trip.key()));
+                else if(trip!=null)title.append(action("上趟净增",LAST+" from "+trip.key()));
+                title.append(action(receipt?"全背包取舍":"怎么花",SpendDesk.ROOT));
+                if(SpendFollow.active(p))title.append(SpendView.link(p));
+                p.sendSystemMessage(title);
+                if(receipt)p.sendSystemMessage(note("只按上趟净增与当前余量的交集试算。净增已扣自动补货。"));
+                else p.sendSystemMessage(note("含快捷栏，不含穿戴、副手和箱子。"+(trip==null?"不推断来源。":"已沿用上趟清单的留样和备料。")));
+            }
             if(bad)p.sendSystemMessage(note("收藏记录需核对，暂停加工建议。"));
             if(receipt&&incomplete)p.sendSystemMessage(note("途中有死亡或漏记物资，暂停本趟加工建议。"));
             if(stock.pinned()){
@@ -85,8 +98,8 @@ final class ReturnDesk {
                 p.sendSystemMessage(note(receipt?"本趟没有净增。":"主背包里没有可整理的物品。"));
                 return 1;
             }
-            if(group==null)overview(p,result,cmd);
-            else return list(p,result,cmd,group,page);
+            if(group!=null)return list(p,result,cmd,group,page,receipt?trip:null);
+            overview(p,result,cmd);
             return 1;
         }catch(RuntimeException|LinkageError problem){
             com.mojang.logging.LogUtils.getLogger().debug("Cannot review carried supplies",problem);
@@ -99,17 +112,6 @@ final class ReturnDesk {
         return stack.isEmpty()?Component.literal(id):stack.getItem().getDescription();
     }
     private static void overview(ServerPlayer p,Result result,String cmd){
-        for(var g:Group.values()){
-            var rows=result.group(g);
-            var line=Component.empty().append(action(g.title+" "+rows.size()+" 种",cmd+" "+g.key));
-            for(int i=0;i<Math.min(2,rows.size());i++){
-                var row=rows.get(i);
-                line.append(i==0?"  ":"、").append(Component.empty().append(label(row.id()))
-                    .withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,Component.literal(row.use())))));
-            }
-            if(rows.size()>2)line.append(" 等");
-            p.sendSystemMessage(line);
-        }
         var step=result.first();
         if(step!=null){
             var site=step.site();
@@ -127,13 +129,21 @@ final class ReturnDesk {
             p.sendSystemMessage(line);
         }
         var links=Component.empty();
-        if(MidDesk.available(p))links.append(action("中期备料","path mid base"));
-        if(DiscoveryDesk.enabled())links.append(action("查收藏","traces"));
-        if(MasterDesk.available(p))links.append(action("高阶用途","path master"));
-        links.append(action("回首页",""));
-        p.sendSystemMessage(links);
+        for(var g:Group.values()){
+            var rows=result.group(g);
+            if(rows.isEmpty())continue;
+            var sample=Component.empty();
+            for(int i=0;i<Math.min(3,rows.size());i++){
+                var row=rows.get(i);
+                if(i>0)sample.append("\n");
+                sample.append(label(row.id())).append(" · "+row.use());
+            }
+            links.append(action(g.title+" "+rows.size()+" 种",cmd+" "+g.key)
+                .withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,sample))));
+        }
+        p.sendSystemMessage(links.append(action("回首页","")));
     }
-    private static int list(ServerPlayer p,Result result,String cmd,Group g,int page){
+    private static int list(ServerPlayer p,Result result,String cmd,Group g,int page,JourneyBook trip){
         var rows=result.group(g);
         int size=loaded.haulPage()>0?loaded.haulPage():5;
         int pages=Math.max(1,(rows.size()+size-1)/size);
@@ -146,10 +156,10 @@ final class ReturnDesk {
         if(rows.isEmpty())p.sendSystemMessage(note("这组暂无物资。"));
         for(var row:rows.subList((page-1)*size,Math.min(page*size,rows.size()))){
             var line=Component.empty();
-            if(cmd.equals(LAST))line.append(action(label(row.id()),"trip sort item "+row.id())).append(" 净增 "+row.gain());
+            if(trip!=null)line.append(action(label(row.id()),"trip sort from "+trip.key()+" item "+row.id())).append(" 净增 "+row.gain());
             else line.append(label(row.id()));
             line.append(" · 现有 "+row.held());
-            if(row.group()==Group.WORK || cmd.equals(LAST) || (row.free()>0&&row.free()<row.held()))
+            if(row.group()==Group.WORK || trip!=null || (row.free()>0&&row.free()<row.held()))
                 line.append(" · 普通余量 "+row.free());
             p.sendSystemMessage(line.append(note("  "+row.use())));
         }

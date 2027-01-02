@@ -530,7 +530,7 @@ function inspect(config=cfg) {
   contains('PackingPlan',['GoalSurvey','GoalBook','GoalLimbo','TravelRecord$Focus']);
   contains('PackingTool',['ShapedRecipe','ShapelessRecipe','RationRecipes','forge:ingots/copper','forge:gems/amethyst','forge:rods/wooden']);
   contains('PackingSplit',['HaulMarket','FieldRation','Departure','FieldFind']);
-  for(const entry of classes.filter(name=>name.startsWith(prefix+'Packing') || name.startsWith(prefix+'NextAdvice') || name.startsWith(prefix+'DepartureCheck') || name.startsWith(prefix+'SampleCover'))){
+  for(const entry of classes.filter(name=>name.startsWith(prefix+'Packing') || name.startsWith(prefix+'NextAdvice') || name.startsWith(prefix+'SurvivalFlow') || name.startsWith(prefix+'DepartureCheck') || name.startsWith(prefix+'SampleCover'))){
     const pool=jar.read(entry).toString('latin1');
     for(const method of ['SupplyTeams','SupplyRefill','PlayerTickEvent','ServerTickEvent','getPersistentData',
         'broadcastSystemMessage','setItem','giveExperienceLevels','deliver','setStackInSlot','teleportTo','getChunk',
@@ -586,7 +586,7 @@ function inspect(config=cfg) {
   assert.deepEqual(payload('expedition_exchange/goals'),{schema:1,goals:[{pageSize:5}]});
   contains('Catalog',['haul','pageSize','haulPage']);
   contains('JourneyDesk',['HaulDesk','trip sort']);
-  contains('HaulDesk',['HaulBag','HaulDeals','BestiaryDesk','DiscoveryDesk','YieldPreview','trip sort trade']);
+  contains('HaulDesk',['HaulBag','HaulDeals','BestiaryDesk','DiscoveryDesk','YieldPreview','trip sort from ',' trade','SurvivalFlow']);
   contains('HaulBag',['GradedMarket','RepairWatch','DiscoveryDesk','Bestiary','RationRecipes','DepartureLights','FindShelf']);
   contains('HaulMarket',['HaulMarket$Search','HaulMarket$Basket']);
   contains('HaulDeals',['TradeDesk','WorkshopPrices','HaulMarket','MerchantMenu','HaulBag']);
@@ -816,7 +816,11 @@ function inspect(config=cfg) {
       'rewardLink','expedition:library_cloth','expedition:sigil_unnaming_mixing','create:item_application/brass_casing_from_log']);
     contains('FirstBag',['ServerChunkCache','m_7131_','m_8055_','CampMeal','FieldWear','RepairWatch']);
     contains('FirstSteps$Bag',['born_in_chaos_v1:pieceofdarkmetal','dimdoors:stable_fabric','DepartureLights']);
-    contains('FirstDesk',['ReturnDesk','SpendDesk']);
+    contains('FirstDesk',['ReturnDesk','SpendDesk','SurvivalFlow','craftStatus','showReward']);
+    contains('SurvivalFlow',['home','gate','replace','matches','review','changes','revision']);
+    contains('JourneyDesk',['SurvivalFlow','SUGGEST_COMMAND','trip log last ','trip sort brief from ']);
+    contains('ReturnDesk',['SurvivalFlow','trip sort from ','receipt']);
+    contains('DepartureDesk',['routes','onRoad']);
     contains('ReturnDesk',['SpendDesk','SpendProbe','start spend']);
     contains('SpendDesk',['start spend','ReturnDesk','SpendPlan','ArmorBench','HaulBag','service set details']);
     contains('SpendProbe',['SpendPlan','WorkScan','RepairRoster','RepairShelf','MidProbe','MasterProbe','TradeDesk','ArmorBench','SupplyJob','dark_plate_compacting','minecraft:bucket']);

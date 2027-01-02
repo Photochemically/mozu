@@ -19,7 +19,7 @@ final class FirstSteps {
             return new Rule(integer(r,"lights",64),integer(r,"meals",64),integer(r,"blocks",64),integer(r,"slots",36));
         }
     }
-    enum Good { LOG,PLANK,STICK,COAL,ROCK,PICK,BENCH,FURNACE,WHEAT,RAW,
+    enum Good { LOG,PLANK,STICK,COAL,ROCK,PICK,BENCH,FURNACE,CARRIED_BENCH,CARRIED_FURNACE,WHEAT,RAW,
         HOME_LIGHT,HOME_MEAL,LIGHT,MEAL,BLOCK,SPACE,STRIPPED,BRASS,CLOTH,PAPER,
         PIECE,PILE,INGOT,STABLE,BLANK,GOGGLES,SHIELD,FIBER,ALLOY,ANDESITE,NUGGET }
     private static final Set<String> MEALS=Set.of("bread","baked_potato","cooked_chicken","cooked_beef","cooked_cod","cooked_salmon");
@@ -57,8 +57,8 @@ final class FirstSteps {
                 case "coal","charcoal" -> add(COAL,count);
                 case "stick" -> add(STICK,count);
                 case "iron_nugget" -> add(NUGGET,count);
-                case "crafting_table" -> add(BENCH,count);
-                case "furnace" -> add(FURNACE,count);
+                case "crafting_table" -> add(CARRIED_BENCH,count);
+                case "furnace" -> add(CARRIED_FURNACE,count);
                 case "cobblestone","cobbled_deepslate","blackstone" -> {add(ROCK,count);add(BLOCK,count);}
                 case "stone","dirt","deepslate","netherrack","bricks","stone_bricks","tuff","diorite","granite" -> add(BLOCK,count);
                 case "andesite" -> {add(ANDESITE,count);add(BLOCK,count);}
@@ -81,11 +81,13 @@ final class FirstSteps {
         return new Hint("先找一棵树","空手取原木，打开背包拆木板，"+purpose+"。天黑前找个落脚处。");
     }
     private static Hint table(Bag b){
+        if(b.has(CARRIED_BENCH))return new Hint("摆好工作台","背包或副手已有工作台，放在身边就能用。");
         return b.n(PLANK)>=4?new Hint("放下工作台","在背包里用四块木板摆满四格，做好后放在落脚处。")
             :wood(b,"四块木板做工作台");
     }
     private static Hint fire(Bag b){
         if(!b.has(FURNACE)){
+            if(b.has(CARRIED_FURNACE))return new Hint("摆好熔炉","把随身的熔炉放在身边，留好燃料。");
             if(!b.has(BENCH))return table(b);
             if(b.n(ROCK)>=8)return new Hint("搭个熔炉","在工作台沿外圈放八块圆石一类的石料，做好后放下。");
             if(!b.has(PICK)){
@@ -112,7 +114,7 @@ final class FirstSteps {
             :new Hint("留一根原木","再取一根原木烧木炭，木板留作燃料。");
     }
     static Hint food(Bag b){
-        if(b.n(WHEAT)>=3 && (b.has(BENCH)||!b.has(RAW)))
+        if(b.n(WHEAT)>=3 && (b.has(BENCH)||!b.has(RAW)||b.has(CARRIED_BENCH)&&!canCook(b)))
             return b.has(BENCH)?new Hint("做一份面包","在工作台把三份小麦横排。"):table(b);
         if(b.has(RAW)){
             var step=fire(b);
@@ -121,14 +123,28 @@ final class FirstSteps {
         }
         return new Hint("找一份吃的","三份小麦能做面包，也可以烤土豆、鸡肉、牛肉、鳕鱼或鲑鱼。");
     }
+    private static boolean canCook(Bag b){
+        return b.has(RAW) && b.has(FURNACE) && (b.has(PLANK)||b.has(COAL));
+    }
+    private static Hint prepare(Bag b,boolean mealNeeded,boolean torch){
+        // Prefer a meal we can actually finish over a shopping trip for lights.
+        // Keep the last plank for charcoal if a log is already on hand.
+        boolean immediate=torch && (b.has(COAL)?b.has(STICK)||b.n(PLANK)>=2
+            :b.has(FURNACE) && b.has(PLANK) && (b.has(LOG)||b.has(STRIPPED)));
+        if(!immediate && mealNeeded){
+            if((b.has(BENCH)||b.has(CARRIED_BENCH)) && b.n(WHEAT)>=3)return food(b);
+            if(canCook(b) && (!b.has(COAL)||b.n(COAL)>1||b.has(PLANK)||!torch))return food(b);
+        }
+        return lighting(b,torch);
+    }
     static Hint settle(Bag b,boolean lightRecorded,boolean mealRecorded,boolean torch){
-        if(!lightRecorded&&!b.has(HOME_LIGHT))return lighting(b,torch);
+        if(!lightRecorded&&!b.has(HOME_LIGHT))return prepare(b,!mealRecorded&&!b.has(HOME_MEAL),torch);
         if(!mealRecorded&&!b.has(HOME_MEAL))return food(b);
         return new Hint("记住落脚处","照亮入口，记下坐标。留好回家的路。");
     }
     static Hint door(Bag b,Rule r,boolean torch){
         if(b.n(SPACE)<r.slots)return new Hint("腾出背包","再空出 "+(r.slots-b.n(SPACE))+" 格，给沿途发现和首次补给留位置。");
-        if(b.n(LIGHT)<r.lights)return lighting(b,torch);
+        if(b.n(LIGHT)<r.lights)return prepare(b,b.n(MEAL)<r.meals,torch);
         if(b.n(MEAL)<r.meals)return food(b);
         if(b.n(BLOCK)<r.blocks)return new Hint("补些垫脚方块","再带 "+(r.blocks-b.n(BLOCK))+" 块泥土、圆石或普通木板等，用来搭回程路。");
         return new Hint("轻装齐了","先记门外坐标，进去先找出口。分岔口把火把插在同一侧。不要在口袋里试睡。");
@@ -136,8 +152,11 @@ final class FirstSteps {
     static Hint workshop(Bag b,boolean fiberRecorded,boolean alloyRecorded,boolean alloyRecipe){
         if(!alloyRecorded&&!b.has(ALLOY)&&alloyRecipe && (fiberRecorded||b.has(FIBER)||b.n(ANDESITE)>=2&&b.n(NUGGET)>=2)){
             int rock=Math.max(0,2-b.n(ANDESITE)),iron=Math.max(0,2-b.n(NUGGET));
-            return new Hint("合成安山合金",rock+iron==0?"背包四格里，对角放两块安山岩，另两格放铁粒。"
-                :"两块安山岩和两颗铁粒交错摆满四格。还缺安山岩 "+rock+"，铁粒 "+iron+"。");
+            if(rock+iron==0)return new Hint("合成安山合金","背包四格里，对角放两块安山岩，另两格放铁粒。");
+            var lack=new StringJoiner("、");
+            if(rock>0)lack.add("安山岩 "+rock);
+            if(iron>0)lack.add("铁粒 "+iron);
+            return new Hint("备齐合金材料","还缺"+lack+"。凑齐后在背包里交错摆满四格。");
         }
         if(!fiberRecorded&&!b.has(FIBER))return new Hint("收集工业大麻纤维","从草丛找工业大麻种子，在耕地种下，留出上方空间，成熟后收割。");
         if(!alloyRecorded&&!b.has(ALLOY))return new Hint("备一份安山合金","查看当前配方或找现成合金。");
