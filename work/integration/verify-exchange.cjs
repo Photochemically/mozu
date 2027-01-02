@@ -734,7 +734,14 @@ function inspect(config=cfg) {
   contains('WorkOrder',['MasterPlan','ForgeSupply','ForgePlan','WorkFloor']);
   contains('SourceDesk',['WorkDesk','WorkScan','WorkOrder']);
   contains('ForgeDesk',['WorkOrder','WorkDesk']);
-  contains('MasterDesk',['WorkOrder','WorkDesk']);
+  contains('MasterDesk',['WorkOrder','WorkDesk','StudyRoute$Budget','StudyView','StudyCare']);
+  contains('StudyRoute$Budget',['WorkFloor','MasterPlan','rank','rate','WEAVE_BASE','COMPACT_BASE']);
+  contains('StudyCare',['RepairShelf','RepairRoster','allocated','critical','residual','urgent']);
+  contains('StudyView',['intermediates','visits','StudyRoute','service set details','path master','rewards master','link']);
+  contains('MasterProbe',['StudyCare','remaining','StudyRoute$Budget']);
+  contains('ForgeDesk',['StudyCare','StudyRoute','SourceProbe','residual']);
+  contains('MidProbe',['StudyCare','MasterPlan','remaining']);
+  contains('WorkOrder',['StudyCare','StudyView','StudyRoute$Cost']);
   contains('SourceDesk',['SourceProbe','SourceMap','SUGGEST_COMMAND','SupplyJob','DepotTransfer','JourneyLog','PackingDesk']);
   contains('SourceProbe',['ForgeDesk','MasterDesk','SourceBill','MidProbe']);
   contains('DepotTransfer',['SourceBill','MaterialRun','DepotTickets$Material','SourceProbe']);
@@ -752,7 +759,7 @@ function inspect(config=cfg) {
   contains('ForgeDesk',['MasterSupply','SupplyChoice','routes','study','WorkshopQuote']);
   contains('MasterSupply',['PrecisionRecipes','SupplyChoice','MasterDesk','MasterReturn']);
   contains('MasterReturn',['HaulBag','HaulPlan','JourneyBook','trip sort']);
-  contains('MidDesk',['MidProbe','MidGoal','path mid','works','rewardState','rewards master']);
+  contains('MidDesk',['MidProbe','MidGoal','path mid','works','rewardState','StudyView','link']);
   contains('TradeDesk',['MidReserve']);
   contains('MidPlan',['together','joint','suggest','closest']);
   contains('MidGoal',['consume_item','materials','Trail']);

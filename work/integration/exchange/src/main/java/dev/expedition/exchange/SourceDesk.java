@@ -124,6 +124,7 @@ final class SourceDesk {
             }
             if(follow || op.equals("pin"))WorkFollow.begin(p,job,order);
             else if(op.equals("next"))WorkFollow.refresh(p,job,order);
+            if(!op.equals("pin"))order.explain(p);
             if(op.equals("next"))WorkDesk.show(p,job,order,quote);
             else if(op.equals("pin"))p.sendSystemMessage(WorkDesk.brief(p,job,order,quote));
             else display(p,job,quote,order);

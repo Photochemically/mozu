@@ -34,15 +34,22 @@ final class ForgeDesk {
         root.then(literal("ask").executes(c->WorkshopQuote.request(c.getSource().getPlayerOrException(),scope,extra)));
         var goal=SupplyJob.forge(scope,extra);
         root.then(SourceDesk.commands(goal));
-        root.then(literal("study").executes(c->show(c.getSource().getPlayerOrException(),scope,extra,"study"))
-                .then(SourceDesk.commands(goal.study())));
+        var study=literal("study").executes(c->show(c.getSource().getPlayerOrException(),scope,extra,"study"))
+                .then(SourceDesk.commands(goal.study()));
+        for(var track:MasterGoods.Track.values()){
+            String id=track.command();
+            study.then(literal(id).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,"study "+id))
+                    .then(SourceDesk.commands(goal.study(id))));
+        }
+        root.then(study);
         for(String view:List.of("supply","repairs","craft","stock","assembly","arm","routes"))
             root.then(literal(view).executes(c->show(c.getSource().getPlayerOrException(),scope,extra,view)));
         return root;
     }
     private static Component name(String id){return sample(id).getHoverName();}
     private record Bag(Map<String,Integer> stock,Map<String,ItemStack> types,Set<String> owned,List<ItemStack> other){}
-    private static Bag read(ServerPlayer p){
+    private static Bag read(ServerPlayer p,StudyCare priority){
+        var held=new HashMap<>(priority.urgent());
         var types=new TreeMap<String,ItemStack>();
         types.put(INGOT,sample(INGOT));
         for(var part:PARTS){
@@ -54,10 +61,12 @@ final class ForgeDesk {
         var owned=new HashSet<String>();
         if(Exchange.loaded.roster() && !p.getOffhandItem().isEmpty())owned.add(CareerOrders.id(p.getOffhandItem()));
         for(var stack:p.getArmorSlots())if(!stack.isEmpty())owned.add(CareerOrders.id(stack));
-        for(var stack:p.getInventory().items){
-            if(stack.isEmpty())continue;
-            String id=CareerOrders.id(stack);
+        for(var original:p.getInventory().items){
+            if(original.isEmpty())continue;
+            String id=CareerOrders.id(original);
             owned.add(id);
+            var stack=StudyCare.residual(original,id,held);
+            if(stack.isEmpty())continue;
             if(types.containsKey(id)){
                 if(stack.getCount()<=stack.getMaxStackSize() && ItemStack.isSameItemSameTags(stack,types.get(id)))
                     stock.merge(id,stack.getCount(),Integer::sum);
@@ -108,11 +117,15 @@ final class ForgeDesk {
         return show(p,scope,extra,view,null);
     }
     private record Quote(Bag bag,Set<Part> active,List<Part> expected,List<Part> jobs,ForgeProjects.Options options,
-                         List<Route> routes,Care care,List<Repair> repairs,Plan safe,boolean partial){}
+                         List<Route> routes,Care care,List<Repair> repairs,Plan safe,boolean partial,StudyCare priority){}
     private static Quote quote(ServerPlayer p,String scope,String extra,boolean arm){
-        var bag=read(p);
         var active=new LinkedHashSet<Part>();
         for(var part:PARTS)if(matches(p,part))active.add(part);
+        var care=care(p,active);
+        var covered=new HashSet<String>();
+        for(var worn:care.items())covered.add(worn.place());
+        var priority=StudyCare.read(p,covered);
+        var bag=read(p,priority);
         var expected=select(scope,bag.owned());
         var jobs=expected.stream().filter(active::contains).toList();
         if((active.isEmpty() && !arm) || (!expected.isEmpty() && jobs.isEmpty()))return null;
@@ -123,11 +136,10 @@ final class ForgeDesk {
         var sides=options.routes();
         var routes=sides.stream().map(ForgeProjects.Side::route).toList();
         if(arm)routes=routes.stream().map(Route::arm).toList();
-        var care=care(p,active);
         var repairs=care.items().stream().map(Worn::repair).toList();
         var safe=plan(jobs,bag.stock(),routes,repairs,care.minimum(),true);
         boolean partial=jobs.size()!=expected.size() || !care.rejected().isEmpty();
-        return new Quote(bag,active,expected,jobs,options,routes,care,repairs,safe,partial);
+        return new Quote(bag,active,expected,jobs,options,routes,care,repairs,safe,partial,priority);
     }
     private static Map<String,Integer> committed(Bag bag,ForgeProjects.Side side,ForgeSupply.Allocation allocation){
         var spent=new HashMap<>(allocation.used());
@@ -149,10 +161,14 @@ final class ForgeDesk {
             order.forge(q.safe(),allocation);
             ForgeProjects.next(order,q.safe(),side);
         }
-        var plan=goal.research()?MasterDesk.additional(p,goal.track(),used,SupplyChoice.planned(allocation.estimate()),order):null;
-        var cost=SourceProbe.price(p,SupplyChoice.shortages(allocation.estimate()),side.bill().deficits(),plan,used,order);
+        var gaps=SupplyChoice.shortages(allocation.estimate());
+        var ore=SourceProbe.ore(p,q.priority().exclude(used));
+        var budget=goal.research()?MasterProbe.read(p,used,order==null?WorkScan.inspect(p):order.floor,q.priority(),StudyRoute.allocate(ore,gaps).remaining()):null;
+        var plan=goal.research()?MasterDesk.additional(p,goal.track(),used,SupplyChoice.planned(allocation.estimate()),order,budget):null;
+        if(order!=null&&!goal.research())order.priority(q.priority());
+        var cost=SourceProbe.price(p,gaps,side.bill().deficits(),plan,used,order,ore);
         if(order!=null && !goal.parts() && cost.missing().containsKey(MasterGoods.SHEET)
-                && (plan==null || !plan.needs(MasterGoods.POWDER)) && MasterProbe.sheetReady(p,used))
+                && (plan==null || !plan.needs(MasterGoods.POWDER)) && MasterProbe.sheetReady(p,q.priority().exclude(used)))
             order.sheet(1);
         return cost;
     }
@@ -178,7 +194,9 @@ final class ForgeDesk {
             p.sendSystemMessage(Component.literal("配方不可核对，已排除 ").append(name(job.item())));
         for(String id:care.rejected())p.sendSystemMessage(Component.literal("未能核价，未预留 ").append(name(id)));
         String path="forge "+scope+(extra.isEmpty()?"":" "+extra);
-        if(view.equals("routes") || view.equals("study")){
+        boolean study=view.equals("study")||view.startsWith("study ");
+        if(!study)StudyView.care(p,q.priority().urgent(),Map.of(),q.priority().limited());
+        if(view.equals("routes") || study){
             if(partial)return Exchange.fail(p,"有未能核价的装备或配方，暂不合算来源。");
             var side=sides.get(safe.route());
             if(!side.name().isEmpty())p.sendSystemMessage(ShelfGuide.details(side.name()+" · 另备",side.bill()));
@@ -189,11 +207,12 @@ final class ForgeDesk {
             if(safe.stones()>0)p.sendSystemMessage(Component.literal("含多余法石 "+safe.stones()+" 枚，保留每种的首枚。").append(action("维修",path+" repairs")));
             var other=remaining(bag,side);
             var allocation=allocate(p,bag,other,safe);
-            if(view.equals("study")){
-                p.sendSystemMessage(WorkDesk.link(SupplyJob.forge(scope,extra).study()).append(SourceDesk.link(SupplyJob.forge(scope,extra).study())));
-                return MasterDesk.study(p,path,allocation.estimate(),committed(bag,side,allocation));
+            if(study){
+                String branch=view.equals("study")?"both":view.substring(6);
+                var job=SupplyJob.forge(scope,extra).study(branch);
+                return MasterDesk.study(p,job,allocation.estimate(),committed(bag,side,allocation),q.priority());
             }
-            MasterSupply.compare(p,path,safe,allocation,other,offer);
+            MasterSupply.compare(p,SupplyJob.forge(scope,extra),safe,allocation,other,offer);
             if(sides.size()>1){
                 var alternatives=sides.stream().map(s->plan(jobs,bag.stock(),List.of(s.route()),repairs,care.minimum(),true)).toList();
                 int index=SupplyChoice.conserve(alternatives,safe);

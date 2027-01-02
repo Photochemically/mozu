@@ -12,8 +12,9 @@ import static dev.expedition.exchange.MidGoods.*;
 
 final class MasterProbe {
     private MasterProbe(){}
-    static MasterPlan.Stock read(ServerPlayer p,Map<String,Integer> committed,WorkFloor floor){
-        var blocked=new HashMap<>(committed);
+    static StudyRoute.Budget read(ServerPlayer p,Map<String,Integer> committed,WorkFloor floor,StudyCare care,
+                                  Map<SourceBill.Metal,StudyRoute.Ore> ore){
+        var blocked=care.exclude(committed);
         var methods=EnumSet.noneOf(MasterCraft.class);
         for(var method:values())if(verified(p,method))methods.add(method);
         var exact=new HashSet<String>();
@@ -31,24 +32,39 @@ final class MasterProbe {
             if(!machines.isEmpty())alloys.put(step.product(),String.join("或",machines.stream().map(ForgeSupply.Machine::label).toList()));
         }
         var held=new HashMap<String,Integer>();
+        var urgent=new HashMap<String,Integer>();
+        var routine=new HashMap<String,Integer>();
+        var categories=new HashMap<String,String>();
         var devices=floor.equipment();
         for(var s:p.getInventory().items){
             if(!WorkshopPrices.plain(s) || s.getCount()>s.getMaxStackSize())continue;
             String id=CareerOrders.id(s);
             if(!ItemStack.isSameItemSameTags(s,ForgeGuide.sample(id)))continue;
-            int count=MasterPlan.remaining(blocked,id,s.getCount());
-            if(count==0)continue;
-            if(exact.contains(id))held.merge(id,count,Integer::sum);
-            else {
-                String found=null;
-                for(String key:tags)if(s.is(TagKey.create(Registries.ITEM,ResourceLocation.parse(key.substring(1))))){
-                    if(found!=null){found=null;break;}
-                    found=key;
-                }
-                if(found!=null)held.merge(found,count,Integer::sum);
+            String found=exact.contains(id)?id:null;
+            if(found==null)for(String key:tags)if(s.is(TagKey.create(Registries.ITEM,ResourceLocation.parse(key.substring(1))))){
+                if(found!=null){found=null;break;}
+                found=key;
             }
+            if(found==null)continue;
+            categories.put(id,found);
+            int count=MasterPlan.remaining(blocked,id,s.getCount());
+            if(count>0)held.merge(found,count,Integer::sum);
         }
-        return new MasterPlan.Stock(held,methods,devices,alloys,MidDesk.commonPending(p));
+        // An iron ingot can pay for a repair OR join a recipe tag, never both.
+        categories.forEach((id,key)->{
+            int n=care.urgent().getOrDefault(id,0);
+            if(n>0)urgent.merge(key,n,Integer::sum);
+            int optional=care.routine().getOrDefault(id,0);
+            if(optional>0)routine.merge(key,optional,Integer::sum);
+        });
+        boolean protect=false;
+        if(MidDesk.available(p)){
+            var base=MidDesk.pending(p,MidPlan.Way.BASE);
+            if(base==null)throw new IllegalArgumentException("Changed workshop criteria");
+            protect=!base.isEmpty();
+        }
+        var stock=new MasterPlan.Stock(held,methods,devices,alloys,protect,care.urgent().keySet());
+        return new StudyRoute.Budget(stock,floor,ore,urgent,routine,care.limited());
     }
     static boolean sheetReady(ServerPlayer p,Map<String,Integer> committed){
         if(!verified(p,STURDY))return false;
@@ -67,6 +83,7 @@ final class MasterProbe {
     }
     static boolean verified(ServerPlayer p,MasterCraft m){
         try{
+            if(m==WEAVE_BASE||m==COMPACT_BASE)return MidProbe.valid(p,m==WEAVE_BASE?MidRecipe.FABRIC:MidRecipe.PRESS);
             var r=p.server.getRecipeManager().byKey(ResourceLocation.parse(m.id)).orElse(null);
             if(r==null)return false;
             if(m==STURDY)return Create.sheet(r);

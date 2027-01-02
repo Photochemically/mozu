@@ -29,24 +29,24 @@ final class MidCounter {
     private static String page(Way way,FieldRation meal){
         return "path mid "+way.key()+(meal==null?"":" "+meal.mode.key());
     }
-    private static int count(ServerPlayer p,String id){
+    private static int count(ServerPlayer p,Stock stock,String id){
         if(id.isEmpty())return 0;
         var sample=ForgeGuide.sample(id);
         if(sample.isEmpty())return 0;
         int total=0;
         for(var s:p.getInventory().items)if(!s.isEmpty()&&s.getCount()<=Math.min(64,s.getMaxStackSize())
                 &&RepairWatch.safe(s)&&ItemStack.isSameItemSameTags(s,sample))total+=s.getCount();
-        return total;
+        return Math.max(0,total-stock.care().urgent().getOrDefault(id,0));
     }
     private static List<Option> list(ServerPlayer p,Stock s,Quote local,Set<String> pending,boolean complete){
         if(local.done()||local.way()!=Way.INDUSTRY&&local.way()!=Way.TRIP)return List.of();
         var rows=new ArrayList<Option>();
-        int money=count(p,CURRENCY);
+        int money=count(p,s,CURRENCY);
         for(var good:Good.values()){
             if(good.way!=local.way()||!good.needed(s,pending,local.meal()))continue;
             var offer=offer(good,Exchange.catalog());
             if(offer==null||ForgeGuide.sample(good.item).isEmpty()||!good.nativeOffer()&&ForgeGuide.sample(good.second).isEmpty())continue;
-            var option=compare(offer,s,pending,local.meal(),local,complete,money,count(p,good.second));
+            var option=compare(offer,s,pending,local.meal(),local,complete,money,count(p,s,good.second));
             if(option!=null)rows.add(option);
         }
         return rank(rows);
@@ -113,7 +113,7 @@ final class MidCounter {
             p.sendSystemMessage(row);
             p.sendSystemMessage(hover(after,tip));
         }
-        p.sendSystemMessage(Component.literal("各单分别比较。支付只查主背包，实价和余单以开窗为准。").withStyle(ChatFormatting.GRAY));
+        p.sendSystemMessage(Component.literal("各单分别比较。支付只查主背包扣除急修后的余量，实价和余单以开窗为准。").withStyle(ChatFormatting.GRAY));
         return 1;
     }
 
@@ -152,8 +152,9 @@ final class MidCounter {
             var good=offer.good();
             var active=MidDesk.enabled(Exchange.catalog(),Exchange.loaded.rations());
             var pending=active.contains(good.way)&&MidDesk.available(p)?MidDesk.pending(p,good.way):null;
+            var s=MidProbe.read(p,good.way==Way.TRIP,false);
             if(pending==null||!offer.equals(offer(good,Exchange.catalog()))||
-                    !good.needed(MidProbe.read(p,good.way==Way.TRIP,false),pending,ticket.meal())){
+                    !good.needed(s,pending,ticket.meal())){
                 p.sendSystemMessage(Component.literal("需求已变化，暂缓采购。").append(action("关窗后重查",page(good.way,ticket.meal()))));
                 return;
             }
@@ -163,7 +164,7 @@ final class MidCounter {
             else if(row.isOutOfStock()||row.getUses()>=row.getMaxUses())out.append(" · 售罄，等补货");
             else{
                 int price=row.getCostA().getCount(),left=row.getMaxUses()-row.getUses();
-                var pay=payment(offer,price,left,count(p,CURRENCY),count(p,good.second));
+                var pay=payment(offer,price,left,count(p,s,CURRENCY),count(p,s,good.second));
                 out.append(" ×"+offer.output()+" · 现价 "+price+" 绿宝石");
                 if(offer.second()>0)out.append(" + ").append(name(good.second)).append(" ×"+offer.second());
                 out.append(" · 余 "+left+" 单");

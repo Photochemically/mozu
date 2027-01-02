@@ -771,6 +771,7 @@ test('高阶研习仍为任选一条，手册能找到合并备料与渠道比�
   if(!m.field_guide || !m.progression || !m.field_path || !m.milestone_choices)return;
   const page=built.book.pages.map(require('./guide.cjs').plain).find(p=>p.startsWith('三条高阶路线\n'));
   assert(page?.includes('/mozu path master') && page.includes('任选一条'));
+  assert.equal(page.includes('急修先留料'),!!(m.field_start&&m.set_service));
   assert.equal(page.includes('/mozu forge fill routes'),!!m.relic_forging);
 });
 test('材料目标入口与远征、工坊备料桶的启用状态相符',()=>{

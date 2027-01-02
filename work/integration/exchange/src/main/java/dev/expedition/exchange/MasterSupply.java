@@ -19,8 +19,9 @@ final class MasterSupply {
         if(Exchange.loaded.departure().enabled())hint.append(action("出发清单","trip"));
         p.sendSystemMessage(hint);
     }
-    static void compare(ServerPlayer p,String path,ForgePlan.Plan plan,ForgeSupply.Allocation allocation,
+    static void compare(ServerPlayer p,SupplyJob base,ForgePlan.Plan plan,ForgeSupply.Allocation allocation,
                         List<ItemStack> other,WorkshopQuote.Offer live){
+        String path=base.path();
         var prep=allocation.estimate();
         var missing=new LinkedHashMap<>(SupplyChoice.shortages(prep));
         if(live==null)MasterReturn.show(p,allocation.used(),Map.of());
@@ -34,7 +35,7 @@ final class MasterSupply {
         destinations(p,missing.keySet());
         if(MasterDesk.available(p)){
             MasterDesk.overlap(p,SupplyChoice.planned(prep));
-            p.sendSystemMessage(action("做完这套再研习",path+" study"));
+            p.sendSystemMessage(Component.literal("先留本套用料，再选研习").append(StudyView.branches(p,base)));
         }
     }
     private static MutableComponent describe(String label,PrecisionPlan.Route route){

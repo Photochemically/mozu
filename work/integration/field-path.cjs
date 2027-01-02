@@ -71,7 +71,7 @@ function expand(modules){
       '机电合流 · 电子管和铁或钢机械零件。','秘艺入门 · 裂隙珍珠和宝石切割台或回收台。',
       ...(food?['远行前夜 · 黄铜机壳、坚韧布料，吃一份行粮。']:[])].join('\n');
     if(page.startsWith('三条高阶路线\n'))return ['三条高阶路线','工业巅峰、星线与合金、符石与秘宝任选一条，共用一份补给。',
-      '/mozu path master','点「下一步」查工位。',
+      '/mozu path master',get('field_start')&&get('set_service')?'下一步，急修先留料。':'点「下一步」查工位。',
       ...(get('relic_forging')?['/mozu forge fill routes',get('precision_supply')?'以太、维修与机械师供货':'查以太、维修和加工。']:[]),
       ...(get('field_departure')?['/mozu trip source',...(get('field_journey')?['记下目标，取件后自动核对','/mozu trip next']:[]),...(get('base_depot')&&get('field_journey')?
         ['确认后开「工坊备料」桶']:['按缺料查去处。'])]:[])].join('\n');

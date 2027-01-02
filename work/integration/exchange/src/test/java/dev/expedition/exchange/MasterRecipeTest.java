@@ -47,8 +47,8 @@ class MasterRecipeTest {
                         cells.add(c==' '?EMPTY:key(data.getAsJsonObject("key").getAsJsonObject(""+c)));
                 }
             }else{
-                assertEquals(method==PRESS?"create:pressing":"create:mixing",kind);
-                if(method==PRESS)assertFalse(data.has("heatRequirement"));
+                assertEquals(method==COMPACT_BASE?"create:compacting":method==PRESS?"create:pressing":"create:mixing",kind);
+                if(method==PRESS||method==COMPACT_BASE)assertFalse(data.has("heatRequirement"));
                 else assertEquals(method==INFUSE?"superheated":"heated",data.get("heatRequirement").getAsString());
                 for(var input:data.getAsJsonArray("ingredients"))cells.add(key(input.getAsJsonObject()));
             }
@@ -59,6 +59,6 @@ class MasterRecipeTest {
             assertEquals(method.units,out.has("count")?out.get("count").getAsInt():1);
             assertFalse(out.has("chance")||out.has("nbt"));
         }
-        assertEquals(18,unique.size());
+        assertEquals(20,unique.size());
     }
 }

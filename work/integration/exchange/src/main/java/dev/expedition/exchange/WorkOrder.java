@@ -10,6 +10,20 @@ final class WorkOrder {
     final WorkFloor floor;
     private Set<String> pending=Set.of();
     private boolean tracked;
+    private Map<String,Integer> urgent=Map.of(),routine=Map.of();
+    private boolean limited;
+    void priority(StudyCare care){
+        urgent=care.urgent();
+        limited=care.limited();
+    }
+    void study(StudyRoute.Budget budget,StudyRoute.Cost cost){
+        urgent=budget.urgent();
+        limited=budget.partial();
+        routine=cost.tradeoff();
+    }
+    void explain(net.minecraft.server.level.ServerPlayer player){
+        StudyView.care(player,urgent,routine,limited);
+    }
     void track(Set<String> goals){pending=Set.copyOf(goals);tracked=true;}
     boolean registered(){return tracked && pending.isEmpty();}
     Set<String> pending(){return pending;}

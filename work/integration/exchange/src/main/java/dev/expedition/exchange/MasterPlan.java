@@ -9,8 +9,12 @@ import static dev.expedition.exchange.MidGoods.*;
 final class MasterPlan {
     private MasterPlan(){}
     record Stock(Map<String,Integer> items,Set<MasterCraft> methods,Set<String> devices,
-                 Map<String,String> alloys,boolean protect){
+                 Map<String,String> alloys,boolean protect,Set<String> kept){
+        Stock(Map<String,Integer> items,Set<MasterCraft> methods,Set<String> devices,Map<String,String> alloys,boolean protect){
+            this(items,methods,devices,alloys,protect,Set.of());
+        }
         Stock {
+            kept=Set.copyOf(kept);
             items=Map.copyOf(items);methods=Set.copyOf(methods);devices=Set.copyOf(devices);alloys=Map.copyOf(alloys);
         }
         int count(String key){return items.getOrDefault(key,0);}
@@ -107,7 +111,7 @@ final class MasterPlan {
     private static List<Option> options(String key,Stock s){
         var list=new ArrayList<Option>();
         var allowed=GOALS.get(key);
-        for(var product:allowed)if(s.count(product)>0)return List.of(new Option(key,product,null,true));
+        for(var product:allowed)if(s.count(product)>0||s.kept.contains(product))return List.of(new Option(key,product,null,true));
         for(var product:allowed){
             int count=list.size();
             if(!product.equals(FIBER))for(var m:MasterCraft.values())

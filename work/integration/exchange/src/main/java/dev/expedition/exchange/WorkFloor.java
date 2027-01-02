@@ -34,6 +34,7 @@ final class WorkFloor {
         final String block,label;
         Tool(String block,String label){this.block=block;this.label=label;}
         static Tool craft(MasterCraft m){
+            if(m==MasterCraft.COMPACT_BASE)return COMPACT;
             if(m==MasterCraft.STURDY)return FILL;
             if(m.station.equals(LOOM))return WEAVE;
             if(m.station.equals(BENCH))return TABLE;

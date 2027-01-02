@@ -14,18 +14,22 @@ record SupplyJob(String scope,String extra,String track,boolean parts) {
             require(extra.isEmpty() && !parts && Set.of("industry","arcana","both").contains(track),"Unknown study");
         }else{
             require(SCOPES.contains(scope) && Set.of("","eye","sight","both").contains(extra)
-                    && (track.isEmpty() || track.equals("both") && !parts),"Unknown workshop target");
+                    && (track.isEmpty() || Set.of("industry","arcana","both").contains(track) && !parts),"Unknown workshop target");
         }
     }
     static SupplyJob master(String track){return new SupplyJob("","",track,false);}
     static SupplyJob forge(String scope,String extra){return new SupplyJob(scope,extra,"",false);}
-    SupplyJob study(){return new SupplyJob(scope,extra,"both",false);}
+    SupplyJob study(){return study("both");}
+    SupplyJob study(String branch){
+        require(forge()&&!parts&&!branch.isEmpty(),"Study needs a workshop route");
+        return new SupplyJob(scope,extra,branch,false);
+    }
     SupplyJob components(boolean direct){return new SupplyJob(scope,extra,track,direct);}
     boolean forge(){return !scope.isEmpty();}
     boolean research(){return !track.isEmpty();}
     String path(){
         if(!forge())return "path master "+track;
-        return "forge "+scope+(extra.isEmpty()?"":" "+extra)+(research()?" study":"");
+        return "forge "+scope+(extra.isEmpty()?"":" "+extra)+(research()?" study"+(track.equals("both")?"":" "+track):"");
     }
     String command(){return path()+" source"+(parts?" parts":"");}
     String detail(){return path()+(forge()&&!research()?" routes":"");}
@@ -41,7 +45,7 @@ record SupplyJob(String scope,String extra,String track,boolean parts) {
         };
         return name+switch(extra){
             case "eye" -> "＋超维之眼"; case "sight" -> "＋书架"; case "both" -> "＋超维之眼与书架"; default -> "";
-        }+(research()?"＋研习":parts?" · 现成件":" · 加工料");
+        }+(research()?"＋"+master(track).title():parts?" · 现成件":" · 加工料");
     }
     CompoundTag write(UUID owner){
         var tag=new CompoundTag();

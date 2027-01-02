@@ -101,6 +101,7 @@ final class MidDesk {
         todo.forEach((way,missing)->{
             if(focus==null || way==focus || way==BASE)plans.put(way,options(way,missing,stock,complete,target));
         });
+        StudyView.care(p,stock.care().urgent(),Map.of(),stock.care().limited());
         if(buy)return MidCounter.show(p,stock,best(plans.get(focus)),todo.get(focus),complete,good);
         if(focus==null)overview(p,plans,complete,extra,stock);
         else detail(p,plans,focus,stock,complete,extra,todo.get(focus));
@@ -196,8 +197,7 @@ final class MidDesk {
             p.sendSystemMessage(hover(line,summary(q)));
         }
         if(optional){
-            if(Exchange.reward("master")!=null)p.sendSystemMessage(Component.empty().append(
-                    action("高阶研习",MasterDesk.available(p)?"path master":"rewards master")));
+            if(Exchange.reward("master")!=null)p.sendSystemMessage(StudyView.link(p,stock));
         }else if(state==Claims.Status.LOCKED && !(base && extra)){
             var suggested=suggest(quotes);
             var line=Component.literal("建议先看").append(link(suggested));
@@ -288,6 +288,7 @@ final class MidDesk {
         if(q.done()){
             p.sendSystemMessage(Component.literal("本项已经登记，不必重做。"));
             if(!complete)p.sendSystemMessage(Component.literal("接下来凑齐成熟产线。").append(link(BASE)));
+            else if(extra&&Exchange.reward("master")!=null)p.sendSystemMessage(StudyView.link(p,stock));
             nextTools(p,q);
             return;
         }

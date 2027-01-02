@@ -23,7 +23,11 @@ final class MidPlan {
     }
     record Meal(FieldRation food,FieldRation.Route route){}
     record Stock(Map<String,Integer> items,int biggestFabric,Set<String> devices,
-                 Set<MidRecipe> methods,List<Meal> meals,Set<FieldRation> edible,Map<String,WorkFloor.Site> sites) {
+                 Set<MidRecipe> methods,List<Meal> meals,Set<FieldRation> edible,Map<String,WorkFloor.Site> sites,StudyCare care) {
+        Stock(Map<String,Integer> items,int biggestFabric,Set<String> devices,Set<MidRecipe> methods,
+              List<Meal> meals,Set<FieldRation> edible,Map<String,WorkFloor.Site> sites){
+            this(items,biggestFabric,devices,methods,meals,edible,sites,StudyCare.NONE);
+        }
         Stock(Map<String,Integer> items,int biggestFabric,Set<String> devices,Set<MidRecipe> methods,
               List<Meal> meals,Set<FieldRation> edible){
             this(items,biggestFabric,devices,methods,meals,edible,Map.of());
@@ -38,6 +42,7 @@ final class MidPlan {
         }
         int count(String key){return items.getOrDefault(key,0);}
         boolean has(String key){return count(key)>0;}
+        boolean owns(String key){return has(key)||care.urgent().containsKey(key);}
         boolean sees(String key){return devices.contains(key);}
     }
 
@@ -252,7 +257,7 @@ final class MidPlan {
             return draft;
         }
         boolean need(String key,String... choices){
-            return pending.contains(key)&&Arrays.stream(choices).noneMatch(stock::has);
+            return pending.contains(key)&&Arrays.stream(choices).noneMatch(stock::owns);
         }
         void fabric(MidRecipe method,int n){
             if(method==FABRIC)ensureLoom();

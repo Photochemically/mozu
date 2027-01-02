@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="study-0910"></a>
+[0.91.0 工坊与研习共用备料](work/integration/EXCHANGE.md#study-0910)配套同版联动包与 `expedition-exchange-0.91.0.jar`，组件 2,734,540 字节，SHA-256 `5d6dc13fd19d01b9fcccb08874b2e02c075e8c83949fd23b85693a8f3c5137ab`。沿用现有 Forge、维度门织机、机械动力、沉浸工程、寂静装备和神化接口。未新增模组。单路组合沿用既有记录格式，升级后新记的单路组合须用同版组件读取。未安装。
+
 <a id="workshop-0900"></a>
 [0.90.0 工坊选路与问价](work/integration/EXCHANGE.md#workshop-0900)配套同版联动包与 `expedition-exchange-0.90.0.jar`，组件 2,707,190 字节，SHA-256 `d9d488bf2e0718c9fbf0adc58dbd94f65d520f49846539cf9825f291e7aeb19c`。沿用现有 Forge 交易开窗、机械动力、维度门与沉浸工程接口。原生机械师离线核对使用锁定的 Immersive Engineering 10.2.0-183 与 JDK 17 的 javap。没有新增模组、存档字段或安装步骤，未安装到游戏。
 

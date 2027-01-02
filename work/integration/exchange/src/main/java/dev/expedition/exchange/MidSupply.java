@@ -32,8 +32,8 @@ final class MidSupply {
         boolean matches(String id){return id.equals("immersiveengineering:"+job);}
         boolean needed(Stock stock,Set<String> pending,FieldRation meal){
             if(!pending.contains(criterion)||stock.sees(item)||this!=DRAWING&&stock.has(item))return false;
-            if(criterion.equals("component")&&(stock.has(IRON_ID)||stock.has(STEEL_ID)))return false;
-            if(criterion.equals("tube")&&stock.has(TUBE_ID))return false;
+            if(criterion.equals("component")&&(stock.owns(IRON_ID)||stock.owns(STEEL_ID)))return false;
+            if(criterion.equals("tube")&&stock.owns(TUBE_ID))return false;
             if(way==TRIP&&(meal==null||stock.has(meal.item)||!stock.edible().contains(meal)
                     ||this!=MIXER_KIT&&!meal.food.equals(item)))return false;
             return true;
@@ -98,7 +98,7 @@ final class MidSupply {
             String station=g==Good.GRID?CRAFTER:MIX_LINE;
             sites.put(station,new WorkFloor.Site(station,Level.PLACE,null,"还需摆放、动力与连线"));
         }
-        var after=new Stock(counts,s.biggestFabric(),seen,s.methods(),s.meals(),s.edible(),sites);
+        var after=new Stock(counts,s.biggestFabric(),seen,s.methods(),s.meals(),s.edible(),sites,s.care());
         var preview=best(options(g.way,pending,after,baseDone,food));
         if(ORDER.compare(preview,local)>=0)return null;
         if(g==Good.GRID&&preview.jobs().stream().noneMatch(j->j.station().equals(CRAFTER)))return null;

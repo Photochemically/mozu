@@ -59,7 +59,7 @@ final class MidWorkshop {
         return List.copyOf(out);
     }
     private static void collect(Stock s,Set<String> pending,List<String> list,String key,String... ids){
-        if(pending.contains(key))for(var id:ids)if(s.has(id)){list.add(id);break;}
+        if(pending.contains(key))for(var id:ids)if(s.owns(id)){list.add(id);break;}
     }
     // Size the first executable run from actual stock. Never credit a planned intermediate.
     record Step(Job job,Site site,int runs){}

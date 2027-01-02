@@ -7,6 +7,8 @@ import static dev.expedition.exchange.MasterGoods.PEARL;
 
 /** One batch per invocation. Empty positions are significant on both grids. */
 enum MasterCraft {
+    WEAVE_BASE(MidRecipe.FABRIC.id,LOOM,FABRIC_ID,1,THREAD,THREAD,THREAD,THREAD),
+    COMPACT_BASE(MidRecipe.PRESS.id,PRESS_LINE,FABRIC_ID,1,THREAD,THREAD,THREAD,THREAD),
     STAR_LOOM("expedition:astral_fiber_weaving",LOOM,FIBER,2,FABRIC_ID,STAR,FABRIC_ID),
     STAR_MIX("expedition:astral_fiber_mixing","加热搅拌",FIBER,2,FABRIC_ID,FABRIC_ID,STAR),
     DIRECT("expedition:direct_astral_fiber","加热搅拌",FIBER,2,THREAD,THREAD,THREAD,THREAD,THREAD,THREAD,THREAD,THREAD,STAR),
@@ -40,6 +42,7 @@ enum MasterCraft {
         if(station.equals(LOOM))return "维度门织机";
         if(station.equals(BENCH))return "工作台";
         if(station.equals(CRAFTER))return "动力合成";
+        if(station.equals(PRESS_LINE))return "工作盆辊压";
         if(station.equals(RAM))return "辊压机";
         return station;
     }

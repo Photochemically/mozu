@@ -24,6 +24,7 @@ class SupplyJobTest {
             for(String extra:List.of("","eye","sight","both")){
                 var job=SupplyJob.forge(scope,extra);
                 goals.add(job);goals.add(job.study());goals.add(job.components(true));
+                goals.add(job.study("industry"));goals.add(job.study("arcana"));
             }
         var root=new CompoundTag();
         assertNull(SupplyJob.read(root,me));
@@ -35,7 +36,7 @@ class SupplyJobTest {
             assertEquals(Set.of("Owner","Scope","Extra","Track","Parts"),job.write(me).getAllKeys());
             assertFalse(job.command().contains("take"));
         }
-        assertEquals(87,goals.size());
+        assertEquals(143,goals.size());
         assertEquals("forge fill both study source",goal.command());
         assertEquals("forge fill both study",goal.detail());
         assertEquals("forge care source parts",SupplyJob.forge("care","").components(true).command());

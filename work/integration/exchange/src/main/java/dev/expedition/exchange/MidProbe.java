@@ -25,6 +25,8 @@ final class MidProbe {
     static Stock read(ServerPlayer p,boolean food,boolean local){
         var items=new HashMap<String,Integer>();
         var seen=new HashSet<String>();
+        var care=StudyCare.read(p,Set.of());
+        var held=new HashMap<>(care.urgent());
         int stack=0;
         for(var bag:List.of(p.getInventory().items,p.getInventory().offhand))for(var s:bag){
             if(s.isEmpty() || !RepairWatch.safe(s) || s.getCount()>Math.min(64,s.getMaxStackSize()))continue;
@@ -33,7 +35,8 @@ final class MidProbe {
             // Only count unmodified supplies. A fresh damageable item may carry a zero damage tag.
             if(s.hasTag() && !ItemStack.isSameItemSameTags(s,ForgeGuide.sample(key)))continue;
             if(EQUIPMENT.contains(key))seen.add(key);
-            int n=s.getCount();
+            int n=bag==p.getInventory().items?MasterPlan.remaining(held,key,s.getCount()):s.getCount();
+            if(n==0)continue;
             if(FABRIC_ID.equals(key))stack=Math.max(stack,n);
             items.merge(key,n,Integer::sum);
             // Exact hemp is reserved for hand meals before it can join the fabric tag.
@@ -56,7 +59,7 @@ final class MidProbe {
             edible.add(ration);
             for(var route:FieldRation.Route.values())if(RationRecipes.valid(p,ration,route))meals.add(new Meal(ration,route));
         }
-        return new Stock(items,stack,seen,methods,meals,edible,MidWorkshop.sites(floor,seen.contains(PRINT)));
+        return new Stock(items,stack,seen,methods,meals,edible,MidWorkshop.sites(floor,seen.contains(PRINT)),care);
     }
 
     static boolean valid(ServerPlayer p,MidRecipe m){
