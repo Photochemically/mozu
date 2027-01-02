@@ -59,7 +59,7 @@ public final class JourneyLog {
             var item=BuiltInRegistries.ITEM.getOptional(id);
             if(item.isPresent())used+=p.getStats().getValue(Stats.ITEM_USED,item.get());
         }
-        return new Snapshot(stock(bag,mode),air,capacity,used,p.getStats().getValue(Stats.CUSTOM,Stats.DEATHS),skipped,contents);
+        return new Snapshot(stock(bag,mode),air,capacity,used,p.getStats().getValue(Stats.CUSTOM,Stats.DEATHS),skipped,contents,JourneyBalance.Ability.of(mode,bag));
     }
     static void attach(ServerPlayer p,CompoundTag ledger){
         p.getPersistentData().put(Player.PERSISTED_NBT_TAG,ledger);
@@ -102,6 +102,27 @@ public final class JourneyLog {
             if(mode!=null)recordUse(p,mode,Use.POTION);
         }
     }
+    private static void checkEmpty(ServerPlayer p,UUID key,Use use,int count){
+        try{
+            if(!eligible(p) || p.getAbilities().instabuild || !JourneyDesk.clearHands(p))return;
+            var root=Exchange.ledger(p);
+            var live=get(root,p.getUUID(),false);
+            if(live==null || !live.key().equals(key) || live.notified(use))return;
+            var bag=DepartureBag.supplies(p);
+            if(!JourneyBalance.depleted(key,use,count,live,stock(bag,live.mode()),bag.skipped==0))return;
+            if(use==Use.POWDER && PackingDesk.enabled()){
+                var notes=TravelRecord.find(root,live,false);
+                if(notes==null || !TravelDesk.accepts(live.mode(),notes.focus()))return;
+                var plan=PackingPlan.inspect(p,live.mode(),live.extended(),notes.focus());
+                if(!plan.powder() || plan.uncertain())return;
+            }
+            root.put(LIVE,live.notifiedOnce(use).write());
+            p.sendSystemMessage(Component.literal((use==Use.POWDER?"这趟的显迹粉":"这趟的行粮与对应药水")
+                +"已用完。").append(Exchange.action("查看余量","trip status")));
+        }catch(RuntimeException|LinkageError unavailable){
+            // A missing optional reader cannot interrupt a successful use or mark the reminder as delivered.
+        }
+    }
     private static void recordUse(ServerPlayer p,Mode mode,Use use){
         if(!eligible(p) || p.getAbilities().instabuild)return;
         var ledger=Exchange.ledger(p);
@@ -111,12 +132,15 @@ public final class JourneyLog {
             if(live.mode()!=mode)return;
             var next=live.use(use);
             ledger.put(LIVE,next.write());
-            // Advise once when the departure stock has been spent. Exchanges en route may change the remainder.
-            boolean powder=use==Use.POWDER;
-            int spent=powder?next.powdersUsed():next.mealsUsed()+next.potionsUsed();
-            int carried=powder?live.start().carried().powders():live.start().carried().meals();
-            if(spent==carried)p.sendSystemMessage(Component.literal((powder?"显迹粉":"行粮与药水")
-                +"已用到出发时的携带量。").append(Exchange.action("查看余量","trip status")));
+            // Finish fires before the used stack is replaced. Re-read once on the server queue, after the hand settles.
+            if(!next.notified(use)){
+                int count=next.spent(use);
+                UUID key=next.key();
+                var level=p.level();
+                p.server.tell(new net.minecraft.server.TickTask(p.server.getTickCount(),()->{
+                    if(p.level()==level)checkEmpty(p,key,use,count);
+                }));
+            }
         }catch(RuntimeException invalid){
             // A malformed record stays intact. Never interrupt a successful native consumption.
         }

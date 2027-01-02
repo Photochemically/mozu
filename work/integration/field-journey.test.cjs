@@ -46,14 +46,15 @@ test('Forge finish receives the pre-use copy and a result, open follows menu ass
   const file=path.join(base,'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge',version,'forge-'+version+'.jar');
   const command=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin','javap'):'javap';
   const bytes=execFileSync(command,['-classpath',file,'-p','-c','net.minecraft.server.level.ServerPlayer',
-    'net.minecraft.world.entity.LivingEntity','net.minecraft.world.item.ItemStack','net.minecraft.world.inventory.ChestMenu',
+    'net.minecraft.util.thread.BlockableEventLoop','net.minecraft.world.entity.LivingEntity','net.minecraft.world.item.ItemStack','net.minecraft.world.inventory.ChestMenu',
     'net.minecraft.world.level.block.EnderChestBlock'],{encoding:'utf8',maxBuffer:8*1024*1024});
   const body=signature=>{
     const i=bytes.lastIndexOf(signature);
     assert(i>=0,signature);
     return bytes.slice(i).split(/\r?\n\r?\n/)[0];
   };
-  ordered(body('protected void completeUsingItem();'),'ItemStack.copy:','ItemStack.finishUsingItem:','ForgeEventFactory.onItemUseFinish:');
+  ordered(body('protected void completeUsingItem();'),'ItemStack.copy:','ItemStack.finishUsingItem:','ForgeEventFactory.onItemUseFinish:','setItemInHand:','stopUsingItem:');
+  ordered(body('public void tell(R);'),'pendingRunnables:','java/util/Queue.add:','LockSupport.unpark:');
   assert.match(body('public java.util.OptionalInt openMenu('),/putfield[^\n]*Field containerMenu:[\s\S]*PlayerContainerEvent\$Open\."<init>"[\s\S]*IEventBus.post:/);
   ordered(body('public void restoreFrom('),'getPersistentData:','String PlayerPersisted','String PlayerPersisted','CompoundTag.put:');
   ordered(bytes,'PlayerEnderChestContainer.setActiveChest:','Player.openMenu:');

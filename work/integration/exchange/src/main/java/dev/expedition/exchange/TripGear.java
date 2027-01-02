@@ -14,8 +14,10 @@ record TripGear(boolean lens,Set<Mode> survey,Breathing air,boolean reliableHead
     }
     boolean supplied(){
         if(!reliableHead || air==null || air.state()!=SupplyState.CONNECTED)return false;
-        var gauge=air.worn();
-        return gauge.uncertain()==0 && gauge.capacity()>0 && gauge.stored()<=gauge.capacity()
+        return half(air.worn());
+    }
+    static boolean half(FieldSupplies.Gauge gauge){
+        return gauge.tanks()>0 && gauge.uncertain()==0 && gauge.capacity()>0 && gauge.stored()<=gauge.capacity()
             && gauge.stored()>=gauge.capacity()/2+gauge.capacity()%2;
     }
     boolean single(Mode m){return lens && survey.contains(m);}

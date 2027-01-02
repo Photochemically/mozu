@@ -12,7 +12,7 @@ import static dev.expedition.exchange.FieldKits.Mode;
 /** Inspect worn functional slots only. No player, tag or mutable stack survives the query. */
 final class TripWear {
     private TripWear(){}
-    private static boolean reliable(ItemStack stack){
+    static boolean reliable(ItemStack stack){
         if(stack.isEmpty() || stack.getCount()!=1 || !RepairWatch.safe(stack))return false;
         var copy=stack.copy();
         if(!FieldWear.usable(copy) || ArmorTags.read(copy.getTag())==null)return false;

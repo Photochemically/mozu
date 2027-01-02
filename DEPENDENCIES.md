@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="restock-0940"></a>
+[0.94.0 途中换装与返程快补](work/integration/EXCHANGE.md#restock-0940)配套同版联动包与 `expedition-exchange-0.94.0.jar`，组件 2,814,093 字节，SHA-256 `a1eff36fdcdf69276ca59094bc6a8417d3a612515d61417d8c206a78ce8e8a9b`。无新增依赖。沿用个人行程记录，新增可选的 Ability 和 Warned 整数，支持读旧行程。旧版严格检查字段数量，回退须同时恢复升级前的玩家数据备份。未安装。
+
 <a id="departure-0930"></a>
 [0.93.0 穿戴与远征备料](work/integration/EXCHANGE.md#departure-0930)配套同版联动包与 `expedition-exchange-0.93.0.jar`，组件 2,795,656 字节，SHA-256 `29769ab598d3704bf659ee62dec81299db0b4a9f610b2e5ad2e86110897b984d`。复用机械动力气罐、Curios 功能槽、神秘遗物、现有装备强化、研习及远征接口。未新增依赖、存档字段或世界配置。未安装。
 

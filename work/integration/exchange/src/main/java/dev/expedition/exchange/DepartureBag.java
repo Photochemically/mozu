@@ -15,8 +15,11 @@ final class DepartureBag {
     private final Map<String,Integer> bag=new HashMap<>(),raw=new HashMap<>();
     private final Map<Mode,Integer> bottles=new EnumMap<>(Mode.class);
     private boolean spareHelmet;
+    boolean reliableSpare;
     int skipped;
     boolean lens,compass;
+    private final Set<Mode> spares=EnumSet.noneOf(Mode.class);
+    boolean surveyInBag(Mode mode){return spares.contains(mode);}
     final Set<Mode> kits;
     final Departure.Lighting light;
     final Departure.Breathing air;
@@ -47,7 +50,11 @@ final class DepartureBag {
             if(s.is(Items.POTION))potion(s);
             if(dive && Mode.DIVE.heads.contains(id)){
                 var copy=s.copy();
-                if(FieldWear.usable(copy) && !SuitBag.bound(copy) && copy.canEquip(EquipmentSlot.HEAD,p))spareHelmet=true;
+                if(FieldWear.usable(copy) && !SuitBag.bound(copy) && copy.canEquip(EquipmentSlot.HEAD,p)){
+                    spareHelmet=true;
+                    try{reliableSpare|=TripWear.reliable(copy);}
+                    catch(RuntimeException | LinkageError unavailable){ /* Unverified spares cannot delay resupply. */ }
+                }
             }
             var ration=FieldRation.of(id);
             if(ration!=null){
@@ -60,6 +67,11 @@ final class DepartureBag {
         if(!personal){kits=Set.of();air=null;gear=TripGear.NONE;return;}
         var worn=worn(p);
         kits=Exchange.loaded.field().equipped(worn);
+        if(lens)for(var mode:Exchange.loaded.field().modes()){
+            if(mode==Mode.DIVE && !worn.head(mode) && !reliableSpare)continue;
+            if(!kits.contains(mode) && (worn.item(mode) || ready(mode.item)>0)
+                && (worn.head(mode) || mode.heads.stream().anyMatch(id->ready(id)>0)))spares.add(mode);
+        }
         air=dive?FieldSupplies.breathing(p,spareHelmet,worn.item(Mode.DIVE)):null;
         gear=skipped==0?TripWear.read(p,worn,kits,air,lens):TripGear.NONE;
     }

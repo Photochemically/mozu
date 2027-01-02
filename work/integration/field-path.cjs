@@ -30,6 +30,14 @@ function expand(modules){
       ?'挑选补给\n\n用 /mozu rewards 看补给。点「条件」查下一步，「全部路线」看其他做法。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。':page);
   }
   if(!path || !progress)return;
+  // Point to a shortcut only when the journal, route goals and supply planner can all verify it.
+  const journey=get('field_journey');
+  if(get('field_start') && journey?.jeiInfo && get('field_notes')?.jeiInfo && get('field_goals')?.jeiInfo && get('field_logistics')){
+    journey.jeiInfo['minecraft:ender_chest'][1]='途中用 /mozu trip status 查实耗和换装变化。回家先用 /mozu trip return 确认收队。';
+    journey.jeiInfo['minecraft:ender_chest'][3]='在 /mozu trip log 点快补，按现有穿戴和随身材料补同程缺口。亲自开箱才取货。';
+    journey.jeiInfo['minecraft:barrel'][1]='途中余量或回程记录里点快补，在确认时限内亲自开桶。换装或收到物资后只取仍缺的部分。';
+    journey.tooltips['minecraft:ender_chest'][0]='从途中余量或回程记录点快补，亲自开箱补一次。';
+  }
   const food=get('field_rations'),choices=get('milestone_choices');
   const recipes=food?.rations.map(r=>'ration_'+r.mode)??[];
   for(const id of recipes)assert.equal(food.recipes[id].type,'minecraft:crafting_shaped');

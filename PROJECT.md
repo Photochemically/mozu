@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.93.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.94.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.94.0 途中换装与返程快补](work/integration/EXCHANGE.md#restock-0940)把个人行程接到已确认使用和现货缺口。JourneyBook 的出发与收队快照可附两项能力，进行中的记录可附两类用尽提醒。JourneyBalance 把使用、自动补入和其他变化分开，复用个人生产清单。JourneySlip 把快补数量关联到本人行程和收队状态。ResupplyIntent 和 SupplyRefill 在确认和开箱时复核，原有取货与回滚路径不变。无新轮询或世界配置。
 
 [0.93.0 穿戴与远征备料](work/integration/EXCHANGE.md#departure-0930)把玩家当前穿戴接入个人出发清单。DepartureBag 收集随身成品和观测组合，TripWear 只读当前穿戴，TripGear 按目的地和行程长度调整个人建议数。行装核对、个人生产、补货、备药、问价和基地远征订单共用这个口径。TripGearDesk 在玩家主动请求时才比较装备和强化余料。队伍分料仍按通用量，历史行程只记实物。没有新增定时检查或存档字段。
 

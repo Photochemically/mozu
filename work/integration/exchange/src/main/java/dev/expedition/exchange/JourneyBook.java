@@ -10,7 +10,11 @@ import static dev.expedition.exchange.Catalog.require;
 /** The whole record is attached to the owner in the same save as their inventory.
  * No item NBT, location, team or authority to transfer items is persisted. */
 record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot start, Snapshot end,
-                   int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled,int honeyUsed,int milkUsed) {
+                   int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled,int honeyUsed,int milkUsed,int warned) {
+    JourneyBook(UUID owner,UUID key,Mode mode,boolean extended,Snapshot start,Snapshot end,
+                int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled,int honeyUsed,int milkUsed){
+        this(owner,key,mode,extended,start,end,mealsUsed,potionsUsed,powdersUsed,refilled,honeyUsed,milkUsed,0);
+    }
     JourneyBook(UUID owner,UUID key,Mode mode,boolean extended,Snapshot start,Snapshot end,
                 int mealsUsed,int potionsUsed,int powdersUsed,Map<String,Integer> refilled){
         this(owner,key,mode,extended,start,end,mealsUsed,potionsUsed,powdersUsed,refilled,0,0);
@@ -28,7 +32,11 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         }
         boolean empty(){return lights+meals+powders==0;}
     }
-    record Snapshot(Stock carried,long air,long capacity,long lightUses,int deaths,int skipped,Map<String,Integer> items){
+    record Snapshot(Stock carried,long air,long capacity,long lightUses,int deaths,int skipped,Map<String,Integer> items,
+                    JourneyBalance.Ability ability){
+        Snapshot(Stock carried,long air,long capacity,long lightUses,int deaths,int skipped,Map<String,Integer> items){
+            this(carried,air,capacity,lightUses,deaths,skipped,items,null);
+        }
         Snapshot {
             require(carried!=null && lightUses>=0 && lightUses<=16L*Integer.MAX_VALUE && deaths>=0
                 && skipped>=0 && skipped<=41 && items.size()<=41,"Unexpected counters");
@@ -56,21 +64,24 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
             var cargo=new CompoundTag();
             items.forEach(cargo::putInt);
             n.put("Cargo",cargo);
+            if(ability!=null)n.putInt("Ability",ability.bits());
             return n;
         }
         static Snapshot read(CompoundTag n){
-            require(n.size()==9 && n.contains("Cargo",Tag.TAG_COMPOUND),"Malformed snapshot");
+            var ability=n.contains("Ability")?JourneyBalance.Ability.read(num(n,"Ability")):null;
+            require(n.size()==(ability==null?9:10) && n.contains("Cargo",Tag.TAG_COMPOUND),"Malformed snapshot");
             var cargo=n.getCompound("Cargo");
             require(cargo.size()<=41,"Unbounded cargo");
             var items=new HashMap<String,Integer>();
             for(String id:cargo.getAllKeys())items.put(id,num(cargo,id));
             return new Snapshot(new Stock(num(n,"Lights"),num(n,"Meals"),num(n,"Powders")),
-                whole(n,"Air"),whole(n,"Capacity"),whole(n,"LightUses"),num(n,"Deaths"),num(n,"Skipped"),items);
+                whole(n,"Air"),whole(n,"Capacity"),whole(n,"LightUses"),num(n,"Deaths"),num(n,"Skipped"),items,ability);
         }
     }
     record Change(String id,int delta){}
     JourneyBook {
         require(owner!=null && key!=null && mode!=null && start!=null,"Invalid journey");
+        require((warned & ~3)==0,"Invalid depletion flags");
         require(refilled.size()<=20,"Too many refill types");
         refilled=Map.copyOf(refilled);
         refilled.forEach((id,n)->require(supply(id) && n>0 && n<=MAX_USE,"Bad refill"));
@@ -87,7 +98,7 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
             require(n>0 && n<=LIMIT,"Invalid transfer");
             bag.merge(id,n,(a,b)->Math.min(MAX_USE,a+b));
         });
-        return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,bag,honeyUsed,milkUsed);
+        return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,bag,honeyUsed,milkUsed,warned);
     }
     static JourneyBook start(UUID owner,Mode mode,boolean extended,Snapshot snapshot){
         return new JourneyBook(owner,UUID.randomUUID(),mode,extended,snapshot,null,0,0,0,Map.of());
@@ -95,17 +106,26 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
     JourneyBook use(Use use){
         if(end!=null)return this;
         return new JourneyBook(owner,key,mode,extended,start,null,
-            count(mealsUsed,use==Use.MEAL),count(potionsUsed,use==Use.POTION),count(powdersUsed,use==Use.POWDER),refilled,honeyUsed,milkUsed);
+            count(mealsUsed,use==Use.MEAL),count(potionsUsed,use==Use.POTION),count(powdersUsed,use==Use.POWDER),refilled,honeyUsed,milkUsed,warned);
     }
     JourneyBook drink(CarePlan.Drink kind){
         if(end!=null || kind==null)return this;
         return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,refilled,
-            count(honeyUsed,kind==CarePlan.Drink.HONEY_BOTTLE),count(milkUsed,kind==CarePlan.Drink.MILK_BUCKET));
+            count(honeyUsed,kind==CarePlan.Drink.HONEY_BOTTLE),count(milkUsed,kind==CarePlan.Drink.MILK_BUCKET),warned);
     }
     private static int count(int n,boolean add){return add?Math.min(MAX_USE,n+1):n;}
+    // Food and a suitable drink are one interchangeable reserve. Persist a hint only after a verified empty read.
+    private static int bit(Use use){return use==Use.POWDER?2:1;}
+    boolean notified(Use use){return (warned & bit(use))!=0;}
+    int spent(Use use){return use==Use.POWDER?powdersUsed:mealsUsed+potionsUsed;}
+    JourneyBook notifiedOnce(Use use){
+        if(end!=null || notified(use))return this;
+        return new JourneyBook(owner,key,mode,extended,start,null,mealsUsed,potionsUsed,powdersUsed,refilled,
+            honeyUsed,milkUsed,warned|bit(use));
+    }
     JourneyBook finish(Snapshot after){
         if(end!=null)return this;
-        return new JourneyBook(owner,key,mode,extended,start,Objects.requireNonNull(after),mealsUsed,potionsUsed,powdersUsed,refilled,honeyUsed,milkUsed);
+        return new JourneyBook(owner,key,mode,extended,start,Objects.requireNonNull(after),mealsUsed,potionsUsed,powdersUsed,refilled,honeyUsed,milkUsed,warned);
     }
     List<Change> changes(){
         if(end==null)return List.of();
@@ -136,6 +156,7 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         n.putInt("MealsUsed",mealsUsed);
         n.putInt("PotionsUsed",potionsUsed);
         n.putInt("PowdersUsed",powdersUsed);
+        if(warned!=0)n.putInt("Warned",warned);
         if(honeyUsed+milkUsed>0){
             var care=new CompoundTag();
             care.putInt("Honey",honeyUsed);
@@ -160,7 +181,8 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
             honey=num(care,"Honey");
             milk=num(care,"Milk");
         }
-        require(n.size()==(closed?10:9)+(n.contains("Care")?1:0) && n.contains("Refilled",Tag.TAG_COMPOUND) && n.hasUUID("Owner") && owner.equals(n.getUUID("Owner")) && n.hasUUID("Key")
+        int warned=n.contains("Warned")?num(n,"Warned"):0;
+        require(n.size()==(closed?10:9)+(n.contains("Warned")?1:0)+(n.contains("Care")?1:0) && n.contains("Refilled",Tag.TAG_COMPOUND) && n.hasUUID("Owner") && owner.equals(n.getUUID("Owner")) && n.hasUUID("Key")
             && n.contains("Start",Tag.TAG_COMPOUND) && n.contains("End",Tag.TAG_COMPOUND)==closed
             && n.contains("Long",Tag.TAG_BYTE) && (n.getByte("Long")==0 || n.getByte("Long")==1),"Wrong journey");
         var stock=n.getCompound("Refilled");
@@ -169,7 +191,7 @@ record JourneyBook(UUID owner, UUID key, Mode mode, boolean extended, Snapshot s
         for(String id:stock.getAllKeys())fills.put(id,num(stock,id));
         var mode=Arrays.stream(Mode.values()).filter(m->m.key().equals(n.getString("Mode"))).findFirst().orElseThrow();
         return new JourneyBook(owner,n.getUUID("Key"),mode,n.getBoolean("Long"),Snapshot.read(n.getCompound("Start")),
-            closed?Snapshot.read(n.getCompound("End")):null,num(n,"MealsUsed"),num(n,"PotionsUsed"),num(n,"PowdersUsed"),fills,honey,milk);
+            closed?Snapshot.read(n.getCompound("End")):null,num(n,"MealsUsed"),num(n,"PotionsUsed"),num(n,"PowdersUsed"),fills,honey,milk,warned);
     }
     static JourneyBook get(CompoundTag root,UUID owner,boolean closed){
         require(root!=null,"Invalid persisted data");

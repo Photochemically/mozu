@@ -38,6 +38,8 @@ final class JourneyDesk {
             .then(argument("tripId",StringArgumentType.word())
                 .executes(c->finish(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"tripId")))));
         root.then(literal("reuse").executes(c->reuse(c.getSource().getPlayerOrException())));
+        root.then(literal("catchup").then(argument("quote",StringArgumentType.word())
+            .executes(c->SupplyRefill.quoted(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"quote")))));
         root.then(literal("unarm").executes(c->SupplyRefill.cancel(c.getSource().getPlayerOrException())));
     }
     static void links(ServerPlayer p,Mode m,boolean extended){
@@ -49,7 +51,8 @@ final class JourneyDesk {
         if(m!=null){
             var key=TripCrew.key(m,extended);
             if(!active && PackingDesk.enabled())actions.append(action("查行装",key+" check"));
-            actions.append(action("记下行程",key+" start")).append(TravelDesk.aimLink(m,extended)).append(action("按通用量补齐",key+" refill"));
+            if(!active)actions.append(action("记下行程",key+" start")).append(TravelDesk.aimLink(m,extended));
+            if(!active || !PackingDesk.enabled() || !TripCrew.enabled())actions.append(action("按穿戴补齐",key+" refill"));
         }
         if(active)actions.append(action("途中余量","trip status")).append(PackingDesk.current()).append(action("回程清点","trip return"));
         if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
@@ -104,19 +107,58 @@ final class JourneyDesk {
     private static String air(Snapshot s){
         return s.air()<0?"未核实":s.capacity()==0?"无已装备气罐":s.air()+"/"+s.capacity();
     }
-    private static boolean goalStatus(ServerPlayer p,JourneyBook live,DepartureBag bag){
-        if(!PackingDesk.enabled() || !TripCrew.enabled())return false;
+    private static void goalStatus(ServerPlayer p,JourneyBook j,boolean closed,DepartureBag bag,String key){
+        var label=closed?"再走同程 · 按现有穿戴":"按当前穿戴";
         try{
-            var notes=TravelRecord.find(ledger(p),live,false);
-            if(notes==null || !TravelDesk.accepts(live.mode(),notes.focus()))return false;
-            var plan=PackingPlan.inspect(p,live.mode(),live.extended(),notes.focus());
+            if(bag.skipped!=0)throw new IllegalArgumentException("Incomplete inventory");
+            if(!PackingDesk.enabled() || !TripCrew.enabled()){
+                var need=bag.target(j.mode(),j.extended()).missing(JourneyLog.stock(bag,j.mode()));
+                var text=Component.literal(label+(need.empty()?" · 耗材已齐":" · 缺 "+ResupplyPlan.list(need)));
+                if(!need.empty() && !p.getAbilities().instabuild)text.append(action("按穿戴补齐",key+" refill"));
+                p.sendSystemMessage(text);
+                return;
+            }
+            var notes=TravelRecord.find(ledger(p),j,closed);
+            if(notes==null || !TravelDesk.accepts(j.mode(),notes.focus())){
+                p.sendSystemMessage(Component.literal("没有可核对的探索重点。").append(action("查普通行装",key)));
+                return;
+            }
+            var plan=PackingPlan.inspect(p,j.mode(),j.extended(),notes.focus());
             var supply=HaulBag.supplies(p,plan,bag);
-            var gap=supply.gaps(false);
-            var text=Component.literal(notes.focus().title+" · "+(supply.gaps(true).empty()?"消耗品已齐":
-                gap.empty()?"用随身材料即可补齐":"现制后还缺 "+ResupplyPlan.list(gap)));
-            p.sendSystemMessage(text.append(action("查行装","trip check")).append(action("生产与补货","trip pack line")));
-            return true;
-        }catch(RuntimeException | LinkageError unavailable){return false;}
+            var bill=JourneyBalance.plan(j,bag,supply);
+            var status=Component.literal(label+" · "+notes.focus().title);
+            if(bill.missing().empty())status.append(" · 耗材已齐");
+            else if(bill.gap().empty())status.append(" · 用随身材料即可补齐");
+            else status.append((bill.prepare()?" · 现制后还缺 ":" · 还缺 ")+ResupplyPlan.list(bill.gap()));
+            if(!p.getAbilities().instabuild && !bill.pause().isEmpty())status.append(" · "+bill.pause());
+            if(!bill.quick().empty() && !p.getAbilities().instabuild && !SupplyRefill.pending(p)){
+                var slip=new JourneySlip(j.key(),closed,bill.quick());
+                status.append(action("快补 "+ResupplyPlan.list(bill.quick()),"trip catchup "+slip.code()));
+            }
+            if(!bill.missing().empty())status.append(action("生产与补货","trip pack line"));
+            if(BrewDesk.trips() && bill.quick().meals()>0)
+                status.append(action("备药","brew "+j.mode().key()+(j.extended()?" long":"")));
+            if(SupplyRefill.pending(p))status.append(action("取消补货","trip unarm"));
+            p.sendSystemMessage(status.append(action("查行装","trip check")));
+            var start=j.start().ability();
+            var current=JourneyBalance.Ability.of(j.mode(),bag);
+            var detail=new StringJoiner(" · ");
+            if(start!=null){
+                String diff=start.change(current,supply.target().powders()>0);
+                if(!diff.isEmpty())detail.add(diff);
+            }
+            if(bag.air!=null && !bag.gear.supplied()){
+                if(bag.air.state()!=Departure.SupplyState.CONNECTED)detail.add(bag.air.advice());
+                else if(bag.air.worn().uncertain()>0)detail.add("部分气源待核");
+                else if(!bag.gear.reliableHead())detail.add("核对头盔耐久与穿戴");
+                else detail.add("储气不足一半，先补气");
+            }
+            if(detail.length()>0)p.sendSystemMessage(Component.literal((start==null?"当前装备 · ":"当前与出发对照 · ")+detail)
+                .append(TripGearDesk.link(j.mode(),j.extended())));
+        }catch(RuntimeException | LinkageError unavailable){
+            com.mojang.logging.LogUtils.getLogger().debug("Cannot verify journey supply projection",unavailable);
+            p.sendSystemMessage(Component.literal("装备、材料或目标待核，暂不建议补货。").append(action("重查",closed?"trip log":"trip status")));
+        }
     }
     private static int view(ServerPlayer p,boolean closed,int page){
         if(!JourneyLog.eligible(p))return fail(p,"当前不能查看行程");
@@ -124,49 +166,63 @@ final class JourneyDesk {
         try{j=get(ledger(p),p.getUUID(),closed);}
         catch(RuntimeException invalid){return fail(p,INVALID);}
         if(j==null)return fail(p,closed?"还没有回程记录":"尚未开始行程。先到 /mozu trip 选择目的地并记下行程。");
-        var active=j;
-        var bag=closed?null:new DepartureBag(p,j.mode()==Mode.DIVE);
-        if(!closed)j=j.finish(JourneyLog.snapshot(p,j.mode(),bag));
+        boolean current=page==1 && (!closed || !ledger(p).contains(LIVE));
+        if(!closed && !clearHands(p))return fail(p,"请先收好物品并关闭菜单，再清点途中余量。");
+        DepartureBag bag=null;
+        if(current && clearHands(p)){
+            try{
+                bag=DepartureBag.personal(p,j.mode());
+                if(!closed)j=j.finish(JourneyLog.snapshot(p,j.mode(),bag));
+            }catch(RuntimeException | LinkageError unavailable){
+                if(!closed)return fail(p,"暂时无法核对背包，行程记录仍在。");
+                bag=null;
+            }
+        }
         var key=TripCrew.key(j.mode(),j.extended());
         var before=j.start();
         var after=j.end();
-        var need=(closed?JourneyLog.target(j.mode(),j.extended()):bag.target(j.mode(),j.extended())).missing(after.carried());
         p.sendSystemMessage(Component.literal(title(j)+(closed?" · 回程记录":" · 途中余量")).withStyle(ChatFormatting.GOLD)
             .append(action("当前清单",key)).append(GoalDesk.link(j.mode(),j.extended())).append(OutlookDesk.link(j.extended())));
         if(page==1){
             p.sendSystemMessage(Component.literal("出发 "+stock(before.carried())+"\n"+(closed?"回程 ":"当前 ")+stock(after.carried())));
-            p.sendSystemMessage(Component.literal("本路线用掉行粮 "+j.mealsUsed()+"、药水 "+j.potionsUsed()+"、粉 "+j.powdersUsed()
-                +" · 各类灯具使用统计 "+(j.lightDelta()<0?"已重置":j.lightDelta()+" 次")));
-            if(loaded.care().enabled()){
-                var care=Component.literal("蜂蜜瓶与奶桶");
-                if(j.honeyUsed()+j.milkUsed()>0)care.append(" · 已记录饮用 "+j.honeyUsed()+" 瓶蜜、"+j.milkUsed()+" 桶奶");
-                p.sendSystemMessage(care.append(CareDesk.link(j.extended())));
+            var spent=new StringJoiner(" · ");
+            if(j.mealsUsed()>0)spent.add("行粮 "+j.mealsUsed());
+            if(j.potionsUsed()>0)spent.add("药水 "+j.potionsUsed());
+            if(j.powdersUsed()>0)spent.add("粉 "+j.powdersUsed());
+            if(j.honeyUsed()>0)spent.add("蜂蜜 "+j.honeyUsed());
+            if(j.milkUsed()>0)spent.add("牛奶 "+j.milkUsed());
+            if(j.lightDelta()!=0)spent.add("灯具统计 "+(j.lightDelta()<0?"已重置":j.lightDelta()+" 次"));
+            if(spent.length()>0){
+                var usage=Component.literal("已记使用 · "+spent);
+                if(loaded.care().enabled() && j.honeyUsed()+j.milkUsed()>0)usage.append(CareDesk.link(j.extended()));
+                p.sendSystemMessage(usage);
             }
-            if(!j.refilled().isEmpty())p.sendSystemMessage(Component.literal("途中自动补入 "
-                +j.refilled().values().stream().mapToInt(Integer::intValue).sum()+" 件，已从下方净变化中扣除。"));
-            if(j.mode()==Mode.DIVE)p.sendSystemMessage(Component.literal("穿戴储气 "+air(before)+" → "+air(after)+" · 换罐也会改变读数"));
+            var flow=JourneyBalance.flows(j).report();
+            if(!flow.isEmpty())p.sendSystemMessage(Component.literal(flow));
+            if(j.mode()==Mode.DIVE){
+                var gauge=Component.literal("穿戴储气 "+air(before)+" → "+air(after)+" · 换罐也会改变读数");
+                p.sendSystemMessage(gauge);
+            }
+            if(closed && before.ability()!=null){
+                var change=before.ability().change(after.ability(),true);
+                if(!change.isEmpty() && (bag==null || !Objects.equals(after.ability(),JourneyBalance.Ability.of(j.mode(),bag))))
+                    p.sendSystemMessage(Component.literal("收队时与出发对照 · "+change));
+            }
             if(before.deaths()!=after.deaths() || before.skipped()+after.skipped()>0)
                 p.sendSystemMessage(Component.literal("途中有死亡统计变化或未计入的物品，净变化可能包含遗失。").withStyle(ChatFormatting.YELLOW));
-            if(closed || !goalStatus(p,active,bag)){
-                var text=Component.literal((closed?"回程时按通用量":"按当前穿戴")+
-                    (need.empty()?"消耗品已齐":"仍缺 "+ResupplyPlan.list(need)));
-                if(closed && PackingDesk.enabled() && TripCrew.enabled())text.append(action("重新选重点",key+" aim"));
-                if(!need.empty())text.append(closed?action("重查现有装备",key):action("按穿戴补齐",key+" refill"));
-                if(BrewDesk.trips() && (need.meals()>0 || j.potionsUsed()>0))
-                    text.append(action("按现货备药","brew "+j.mode().key()+(j.extended()?" long":"")));
-                p.sendSystemMessage(text);
-            }
+            if(bag!=null)goalStatus(p,j,closed,bag,key);
+            else if(current)p.sendSystemMessage(Component.literal("同程补货待核。请收好物品并关窗后再试。").append(action("重查","trip log")));
         }
         if(page==1)TravelDesk.summary(p,j,closed);
-        if(closed && page==1 && HaulDesk.enabled() && j.changes().stream().anyMatch(row->row.delta()>0))
+        if(closed && current && HaulDesk.enabled() && j.changes().stream().anyMatch(row->row.delta()>0))
             p.sendSystemMessage(Component.literal("卸货前可查看留样、加工和收购。").append(action("整理收获","trip sort"))
                 .append(FirstDesk.enabled(p)?action("分三类",ReturnDesk.LAST):Component.empty()));
-        if(closed && page==1 && loaded.finds() && hasMaterials(j))
+        if(closed && current && loaded.finds() && hasMaterials(j))
             p.sendSystemMessage(Component.literal("带回的材料还可制粉。").append(action("查再加工","trip reuse")));
         if(!closed){
             p.sendSystemMessage(Component.literal("回程后、卸货前确认。").append(action("确认收队","trip return "+j.key())));
         }
-        if(page==1)SourceDesk.outlook(p,j.extended());
+        if(current)SourceDesk.outlook(p,j.extended());
         cargo(p,j,closed,page);
         return 1;
     }

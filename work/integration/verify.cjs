@@ -396,6 +396,15 @@ test('行程与一次补货仅增加规则、说明和查询入口',()=>{
   assert.deepEqual(Object.keys(module.resources),[path]);
   assert.deepEqual(JSON.parse(built.files.get(path).content),{schema:1,journey:[{refillSeconds:90}]});
 });
+test('途中与回程快补提示只在个人见闻与生产清单同时可用时显示',()=>{
+  const flags=config.modules;
+  const available=!!(flags.field_start && flags.field_path && flags.progression && flags.field_departure && flags.field_journey &&
+    flags.field_notes && flags.field_goals && flags.field_logistics &&
+    (flags.field_discoveries || flags.field_bestiary || flags.limbo_trial));
+  const journey=built.modules.find(m=>m.id==='field_journey');
+  assert.equal(!!journey?.tooltips?.['minecraft:ender_chest']?.some(text=>text.includes('快补')),available);
+  assert.equal(!!journey?.jeiInfo?.['minecraft:barrel']?.some(text=>text.includes('快补')),available);
+});
 test('远征生产配方与临时队伍边界',()=>{
   const field='kubejs/data/expedition/expedition_exchange/logistics.json';
   assert.equal(built.files.has(field),!!config.modules.field_logistics);

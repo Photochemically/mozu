@@ -617,7 +617,13 @@ function inspect(config=cfg) {
   contains('SupplyRefill',[' check ']);
   contains('JourneyDesk',['JourneyBook','JourneyLog','SupplyRefill','FindShelf','trip return ','trip reuse','trip log ']);
   contains('JourneyBook',['ExpeditionJourney1','ExpeditionReturn1','Owner','Refilled','MealsUsed','PowdersUsed','PotionsUsed','Start']);
-  contains('JourneyBook$Snapshot',['Cargo','Air','Capacity','LightUses','Deaths','Skipped']);
+  contains('JourneyBook$Snapshot',['Cargo','Air','Capacity','LightUses','Deaths','Skipped','Ability','JourneyBalance$Ability']);
+  contains('JourneyBook',['Warned','notifiedOnce']);
+  contains('JourneySlip',['TravelRecord','JourneyBook','get','resolve','limit']);
+  contains('JourneyBalance',['flows','depleted','JourneyBalance$Bill','JourneyBalance$Spares','JourneyBalance$Ability']);
+  contains('JourneyDesk',['JourneySlip','JourneyBalance','trip catchup ','trip pack line']);
+  contains('JourneyLog',['JourneyBalance','notifiedOnce','TickTask']);
+  contains('SupplyRefill',['JourneySlip','JourneyBalance','ResupplyIntent','quoted']);
   contains('JourneyLog',['LivingEntityUseItemEvent$Finish','CampMeal','FakePlayer','DepartureBag','DepartureLights','JourneyBook']);
   contains('FieldSurvey',['JourneyLog','powder']);
   contains('SupplyRefill',['RefillRequests','RefillPlan','JourneyBook','PlayerContainerEvent$Open','RightClickBlock','BarrelBlockEntity',

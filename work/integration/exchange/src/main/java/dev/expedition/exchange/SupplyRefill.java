@@ -69,27 +69,52 @@ public final class SupplyRefill {
             .append(action("取消补货","trip unarm")));
         return 1;
     }
-    private static Stock demand(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,DepartureBag bag){
+    private static Stock demand(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,DepartureBag bag,JourneySlip slip){
         if(!PackingDesk.enabled() || !TripCrew.enabled() || !TravelDesk.accepts(mode,focus))
             throw new IllegalArgumentException("Unavailable goal");
         var plan=PackingPlan.inspect(p,mode,extended,focus);
-        return HaulBag.supplies(p,plan,bag).gaps(full);
+        var supply=HaulBag.supplies(p,plan,bag);
+        if(slip==null)return supply.gaps(full);
+        var route=slip.resolve(ledger(p),p.getUUID());
+        Catalog.require(route.focus()==focus && route.trip().extended()==extended,"Different journey");
+        return JourneyBalance.plan(route.trip(),bag,supply).quick();
+    }
+    static int quoted(ServerPlayer p,String code){
+        disarm(p);
+        if(!JourneyLog.eligible(p))return fail(p,"当前不能开启补货");
+        try{
+            var slip=JourneySlip.parse(code);
+            var route=slip.resolve(ledger(p),p.getUUID());
+            return goal(p,route.trip().mode(),route.trip().extended(),route.focus(),false,slip);
+        }catch(RuntimeException invalid){
+            return fail(p,"此行程已变化，请重新查看途中余量或上次收获。");
+        }
     }
     private static int goal(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full){
+        return goal(p,mode,extended,focus,full,null);
+    }
+    private static int goal(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,JourneySlip slip){
         disarm(p);
         if(!JourneyLog.eligible(p) || p.getAbilities().instabuild || !JourneyDesk.clearHands(p))
             return fail(p,"请在生存或冒险模式下关闭菜单、收好物品再开启补货");
         try{
             var id=p.getUUID();
             var trip=ResupplyIntent.active(ledger(p),id,mode,extended,focus);
-            var need=demand(p,mode,extended,focus,full,DepartureBag.personal(p,mode));
+            var need=demand(p,mode,extended,focus,full,DepartureBag.personal(p,mode),slip);
+            if(slip!=null){
+                need=slip.limit(need);
+                if(need.empty()){
+                    p.sendSystemMessage(Component.literal("这张清单已无可快补的缺口。").append(action("重查",slip.closed()?"trip log":"trip status")));
+                    return 1;
+                }
+            }
             if(need.empty()){
                 p.sendSystemMessage(Component.literal(full?"成品已齐，无需补货。":"现货和随身可制量已够，无需从箱内补货。")
                     .append(action("查生产",TripCrew.key(mode,extended)+" line "+focus.key())));
                 return 1;
             }
             int seconds=loaded.refillSeconds();
-            var intent=new ResupplyIntent(id,trip,mode,extended,focus,full,need);
+            var intent=new ResupplyIntent(id,trip,mode,extended,focus,full,need,slip);
             requests.arm(id,mode,extended,now(),seconds,intent);
             p.sendSystemMessage(Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+" · "+focus.title+
                 (full?" · 直接补成品":" · 扣除可制量")+"，最多取 "+ResupplyPlan.list(need)+"。")
@@ -178,10 +203,15 @@ public final class SupplyRefill {
             if(intent==null)current=bag.target(mode,request.extended()).missing(JourneyLog.stock(bag,mode));
             else{
                 intent.check(ledger(p),p.getUUID());
-                current=demand(p,mode,request.extended(),intent.focus(),intent.full(),bag);
+                current=demand(p,mode,request.extended(),intent.focus(),intent.full(),bag,intent.slip());
             }
             var need=intent==null?current:intent.limit(current);
             if(need.empty()){
+                if(intent!=null && intent.slip()!=null){
+                    p.sendSystemMessage(Component.literal("没有仍需快补的原定物资，未取货。")
+                        .append(action("关箱重查",intent.slip().closed()?"trip log":"trip status")));
+                    return;
+                }
                 p.sendSystemMessage(Component.literal(current.empty()?"按当前方案已无需从箱内补货。":"缺口种类已变化，请关箱重新确认。"));
                 return;
             }

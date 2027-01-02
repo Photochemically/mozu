@@ -39,7 +39,7 @@ test('personal production, restock, workshops and brewing follow the same target
     StationSurvey:['bag.target(mode,selection.extended())','bag.target(mode,journey.extended())'],
     BrewDesk:['bag.goal(med.ration.mode,longer)'],
     MarketDesk:['pack.goal(med.ration.mode,goal.longer())','pack.goal(FieldKits.Mode.DIVE,goal.longer())','String ext=longer?'],
-    JourneyDesk:['closed?JourneyLog.target','bag.target(j.mode(),j.extended())','bag.goal(f.mode,j.extended())']
+    JourneyDesk:['DepartureBag.personal(p,j.mode())','bag.target(j.mode(),j.extended())','HaulBag.supplies(p,plan,bag)','bag.goal(f.mode,j.extended())']
   })){
     for(const part of patterns)assert(java(id).includes(part),id+' '+part);
   }

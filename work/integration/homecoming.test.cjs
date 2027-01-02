@@ -68,7 +68,7 @@ test('a closed personal log is required for the gain view, only the index can fa
   assert.match(desk,/clearHands\(p\)[\s\S]*data.contains\(JourneyBook.LIVE\)[\s\S]*JourneyBook.get\(data,p.getUUID\(\),true\)[\s\S]*receipt && trip==null[\s\S]*HaulBag.atHome\(p\)[\s\S]*HaulBag.inspect\(p,trip\)/);
   assert.match(desk,/data.contains\(SupplyJob.KEY\)/);
   assert.match(bag,/trip==null && next==null\)samples.keySet\(\).forEach\(planner::sample\)/);
-  assert.match(java('JourneyDesk'),/closed && page==1 && HaulDesk.enabled\(\)[\s\S]*ReturnDesk.LAST/);
+  assert.match(java('JourneyDesk'),/boolean current=page==1 && \(!closed \|\| !ledger\(p\).contains\(LIVE\)\)[\s\S]*closed && current && HaulDesk.enabled\(\)[\s\S]*ReturnDesk.LAST/);
 });
 test('new UI and projections cannot grant, sell, move, arm, tick, save or load chunks',()=>{
   const all=['ReturnPlan','ReturnProbe','ReturnDesk'].map(java).join('\n');
