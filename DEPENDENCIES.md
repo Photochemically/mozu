@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="seventh-01040"></a>
+[0.104.0 第七声](work/integration/EXCHANGE.md#seventh-01040)使用同版联动包和 `expedition-exchange-0.104.0.jar`，双端同版。本次重映射构建 3,120,310 字节，SHA-256 `63a5ef2e1abe4e8b348ef18ef77d0c2facc18b7105a98a01291c6b3c2c68d646`。沿用 Forge 47.4.10、Dimensional Doors 5.4.4 及原有边狱配置。去程依赖海岸规则和可用的边狱维度。新记录仅为玩家当前往返锚点与持久答到进度，不新增注册项或改写旧物品。未安装。
+
 <a id="counters-01030"></a>
 [0.103.0 海与灰的接招](work/integration/EXCHANGE.md#counters-01030)搭配同版联动包与 `expedition-exchange-0.103.0.jar`，双端同版。本次构建 3,082,706 字节，SHA-256 `2e744034e1d5032abb6ab1553d3b91acbcc49d86da37dc4ee23a012bfcf439d9`。沿用现有模组。神化冒险模块可用时通过 SocketHelper 查询防具副本上的有效宝石。未增加实体、物品、数据包前置或持久记录，继承上一版余响注册与存档要求。未安装到实例。
 

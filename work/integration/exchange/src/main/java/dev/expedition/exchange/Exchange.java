@@ -53,6 +53,7 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(new AfterglowHunt());
         MinecraftForge.EVENT_BUS.register(new RegionVisits());
         MinecraftForge.EVENT_BUS.register(new BossCounters());
+        MinecraftForge.EVENT_BUS.register(new EchoJourney());
         MinecraftForge.EVENT_BUS.register(new LightCourt());
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
         MinecraftForge.EVENT_BUS.register(WorkshopPrices.class);

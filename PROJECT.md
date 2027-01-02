@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.103.0 联动包与独立 Forge 组件 expedition_exchange。联机双端配同版组件，旧版余响可手动转换。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.104.0 联动包与独立 Forge 组件 expedition_exchange。联机双端配同版组件，旧版余响可手动转换。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[外岛与白门](work/integration/EXCHANGE.md#seventh-01040)由 EchoJourney 串起残照掉落、个人脚印、边狱观察、点名人和返岛尾声。EchoSite 和 EchoTransfer 管落脚条件与限时区块请求，EchoWalk 读取动作，EchoCurtain 复用 LightScene 做个人演出。EchoThread 将当前身体的回程绑定与跨死亡保存的答到记忆分开。沿用原来的世界屠龙记录、个人点名人战绩与余响冷却。
 
 [中期首领与配装](work/integration/EXCHANGE.md#counters-01030)由 BossCounters 在原版首领战中跟踪被锁定玩家。CounterKit 复用套装、附魔与可选的神化宝石，CounterBeat 判定每一轮接招和反击，CounterTell 负责提示与见闻。战斗状态只在内存里，继续沿用世界胜利与区域变化。
 

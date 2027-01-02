@@ -157,7 +157,7 @@ public final class WorldEvents {
                 yield true;
             }
             // Both benefits are attempted even if the first one succeeded.
-            case DRIFT -> grant(p,MobEffects.SLOW_FALLING,10) | grant(p,MobEffects.MOVEMENT_SPEED,8);
+            case DRIFT -> grant(p,MobEffects.SLOW_FALLING,EchoStory.slowFall(p)) | grant(p,MobEffects.MOVEMENT_SPEED,8);
         };
         if(!changed)return;
         if(power==WorldRules.Power.DRIFT && p.hasEffect(MobEffects.SLOW_FALLING))EchoRelic.catchFall(p);

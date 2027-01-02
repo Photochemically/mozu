@@ -2,7 +2,7 @@
 // The offline archive tests also rebuild older manifests with the current generator.
 exports.active=({version,modules})=>!!modules.quiet_progress && !/^0\.\d{1,2}\./.test(version);
 
-exports.script=(reference,rations,version)=>{
+exports.script=(reference,rations,version,limbo)=>{
   const pages=[
     '无名者的笔记\n\n'+(version==='0.100.0'?
       '我来时，城中还有人点灯。如今灯下只剩门。\n\n带些食物和火把。要走就走，无须登记。':
@@ -21,6 +21,12 @@ exports.script=(reference,rations,version)=>{
   if(!/^0\.10[012]\./.test(version)){
     pages[1]='深海\n\n神殿里，光束盯住你时，躲到墙后。听见高音，也可蓄足力近身重击。\n\n胜后穿过三道水门，替后来者留一口气。水下持海洋之心蹲用可疾泳。'+(rations?'\n潜潮莓果能明目。':'');
     pages[2]='灰烬\n\n凋灵盯住你时，也有那声高音。想换个接法，翻看世界见闻。\n\n胜后去下界要塞或灵魂沙峡谷，过灰渡能灭火。持下界之星蹲用亦可。'+(rations?'\n余烬蜜果能护身。':'');
+  }
+  if(!/^0\.10[0123]\./.test(version)){
+    if(limbo){
+      pages[3]='天尽头\n\n龙死后，外岛还有残照。紫框亮起时让开或迎面举盾，别忘了第二重红影。\n\n主手使用余响能缓降。把它换到副手，走上平坦末地石。\n\n脚印里，有一双朝里走。';
+      pages[4]='第七声\n\n白门通往边狱。带上书和裂隙珍珠。观察过一异，副手持余响，回门旁听点名。\n\n想回来，双手空着在门旁蹲两秒。迷路就看 /mozu boss。\n\n册上早有你的名字。';
+    }else pages[4]='另一边\n\n脚印到了纸边，再没往下走。\n\n用 /mozu boss 看这个世界发生过的变化。';
   }
   const notes={title:'无名者的笔记',author:'佚名',generation:0,pages:pages.map(text=>JSON.stringify({text}))};
   return 'const expeditionNotes = '+JSON.stringify(notes,null,2)+';\n'+

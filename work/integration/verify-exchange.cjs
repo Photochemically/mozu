@@ -761,6 +761,17 @@ function inspect(config=cfg) {
   contains('Exchange',['LightCourt','LastLight','LightSite']);
   contains('Exchange',['AfterglowHunt','EchoRelic','RegionVisits']);
   contains('Exchange',['BossCounters']);
+  contains('Exchange',['EchoJourney']);
+  contains('EchoJourney',['ServerTickEvent','EchoTransfer','EchoStory','ItemPickupEvent','PlayerChangedDimensionEvent',
+      'PlayerLoggedInEvent','PlayerRespawnEvent','PlayerLoggedOutEvent','ServerStoppingEvent']);
+  contains('EchoJourney$Visit',['EchoSite','EchoWalk','EchoCurtain','LightScene','Rehearsal']);
+  contains('EchoThread',['expedition_exchange:echo_crossing','expedition_exchange:seventh_step','owner','valid','finish']);
+  contains('EchoSite',['dimdoors:unravelled_fabric','EchoThread','LimboTide','LightSite','free','destinations']);
+  contains('EchoTransfer',['expedition_echo','TicketType','EchoSite','EchoThread','LimboTrial','DIVERTED']);
+  contains('EchoStory',['EchoThread','LimboField','LimboTrial','limbo rules','Rehearsal']);
+  contains('LimboTrial',['EchoStory']);
+  contains('AdventureDesk',['EchoStory']);
+  contains('WorldEvents',['EchoStory','slowFall']);
   contains('BossCounters',['LivingTickEvent','LivingEquipmentChangeEvent','LivingAttackEvent','AttackEntityEvent','LivingDamageEvent',
     'ServerTickEvent','EntityLeaveLevelEvent','ServerStoppedEvent','CounterBeat','CounterKit','CounterTell','WitherSkull']);
   contains('BossCounters$Duel',['present','locked','LightCourt','CounterKit','advance']);

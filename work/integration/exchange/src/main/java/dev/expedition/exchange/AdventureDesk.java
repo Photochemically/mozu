@@ -38,7 +38,7 @@ final class AdventureDesk {
         var state=WorldEvents.get(p.server);
         var lights=LightCourt.history(p.serverLevel());
         String next=state.valid() && lights.valid() && lights.count()==0 && !state.has(Mark.SEA) && !state.has(Mark.ASH)
-                && !state.has(Mark.END) && !state.has(Mark.NAME)?"入夜后，去城里的空街或旧遗迹找最后一扇亮窗。":state.next();
+                && !state.has(Mark.END) && !state.has(Mark.NAME)?"入夜后，去城里的空街或旧遗迹找最后一扇亮窗。":EchoStory.next(p,state);
         p.sendSystemMessage(Component.literal(next).withStyle(ChatFormatting.GOLD).append(action("首领","boss")));
         var line=Component.empty();
         if(MidDesk.available(p))line.append(action("工坊","path mid"));
@@ -93,10 +93,14 @@ final class AdventureDesk {
                 line.append(Component.literal(" [接招]").withStyle(style->style.withColor(ChatFormatting.GOLD)
                     .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,details))));
             }
+            if(mark==Mark.END && state.has(mark) && (LimboField.shore() || EchoStory.trip(p)!=null))
+                line.append(Component.literal(" [白门]").withStyle(style->style.withColor(ChatFormatting.LIGHT_PURPLE)
+                    .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
+                        Component.literal(EchoStory.detail(p))))));
             if(mark==Mark.NAME && LimboField.shore())line.append(action("边狱","limbo"));
             p.sendSystemMessage(line);
         }
-        if(state.has(Mark.END))p.sendSystemMessage(Component.literal(state.next()+
+        if(state.has(Mark.END))p.sendSystemMessage(Component.literal(EchoStory.next(p,state)+
                 (state.resonance()?" 海与灰已共鸣，遗物冷却缩短。":" 海与灰能缩短遗物冷却。")));
         return 1;
     }

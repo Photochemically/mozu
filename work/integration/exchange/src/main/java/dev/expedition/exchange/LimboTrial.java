@@ -273,6 +273,9 @@ public final class LimboTrial {
         if(current.verdict)current.ink.put(p.getUUID(),new LimboInk());
         if(current.phased)current.scene.enroll(p.getUUID(),LimboArchive.read(Exchange.ledger(p)));
         current.fight.attune(p.getUUID(),LimboField.marks(p));
+        if(!current.fight.reverse && !current.fight.helper(p.getUUID()) && EchoStory.trip(p)!=null
+                && EchoStory.stage(p)==EchoThread.Chapter.REPLIED)
+            EchoStory.say(p,"「白门外答过的那一位，往前站。」");
         active=current;
         current.bar.addPlayer(p);
     }
@@ -410,6 +413,7 @@ public final class LimboTrial {
                     if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L))){
                         WorldEvents.victory(p.server,WorldChapter.Mark.NAME);
                         say(p,"点名完毕。散了好一会儿，还有人替你答到。");
+                        EchoStory.won(p);
                         offerPrize(p,true);
                     }
                     else fail(p,"校对记录异常，暂停发奖。");
