@@ -69,7 +69,7 @@ public final class SupplyRefill {
             .append(action("取消补货","trip unarm")));
         return 1;
     }
-    private static Stock demand(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,DepartureBag bag,JourneySlip slip){
+    static Stock demand(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,DepartureBag bag,JourneySlip slip){
         if(!PackingDesk.enabled() || !TripCrew.enabled() || !TravelDesk.accepts(mode,focus))
             throw new IllegalArgumentException("Unavailable goal");
         var plan=PackingPlan.inspect(p,mode,extended,focus);
@@ -90,10 +90,26 @@ public final class SupplyRefill {
             return fail(p,"此行程已变化，请重新查看途中余量或上次收获。");
         }
     }
+    static int receive(ServerPlayer p,UUID delivery,JourneySlip slip){
+        if(!TransitDesk.enabled() || !slip.closed())return fail(p,"请重新核对返程记录。");
+        var route=slip.resolve(ledger(p),p.getUUID());
+        ReturnOrder.requireCurrent(ledger(p),p.getUUID(),delivery);
+        return goal(p,route.trip().mode(),route.trip().extended(),route.focus(),false,slip,delivery);
+    }
+    private static Stock reserved(ServerPlayer p,JourneySlip slip,UUID delivery,Stock quick){
+        if(!TransitDesk.enabled()){
+            Catalog.require(delivery==null,"Delivery disabled");
+            return quick;
+        }
+        return ReturnOrder.limit(ledger(p),p.getUUID(),slip,delivery,quick);
+    }
     private static int goal(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full){
         return goal(p,mode,extended,focus,full,null);
     }
     private static int goal(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,JourneySlip slip){
+        return goal(p,mode,extended,focus,full,slip,null);
+    }
+    private static int goal(ServerPlayer p,Mode mode,boolean extended,Focus focus,boolean full,JourneySlip slip,UUID delivery){
         disarm(p);
         if(!JourneyLog.eligible(p) || p.getAbilities().instabuild || !JourneyDesk.clearHands(p))
             return fail(p,"请在生存或冒险模式下关闭菜单、收好物品再开启补货");
@@ -102,6 +118,7 @@ public final class SupplyRefill {
             var trip=ResupplyIntent.active(ledger(p),id,mode,extended,focus);
             var need=demand(p,mode,extended,focus,full,DepartureBag.personal(p,mode),slip);
             if(slip!=null){
+                need=reserved(p,slip,delivery,need);
                 need=slip.limit(need);
                 if(need.empty()){
                     p.sendSystemMessage(Component.literal("这张清单已无可快补的缺口。").append(action("重查",slip.closed()?"trip log":"trip status")));
@@ -114,8 +131,13 @@ public final class SupplyRefill {
                 return 1;
             }
             int seconds=loaded.refillSeconds();
-            var intent=new ResupplyIntent(id,trip,mode,extended,focus,full,need,slip);
+            var intent=new ResupplyIntent(id,trip,mode,extended,focus,full,need,slip,delivery);
             requests.arm(id,mode,extended,now(),seconds,intent);
+            if(delivery!=null){
+                p.sendSystemMessage(Component.literal(seconds+" 秒内亲自打开「"+BARREL+"」木桶，按实收销单，最多 "+ResupplyPlan.list(need)+"。")
+                    .append(action("暂停收货","trip unarm")));
+                return 1;
+            }
             p.sendSystemMessage(Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+" · "+focus.title+
                 (full?" · 直接补成品":" · 扣除可制量")+"，最多取 "+ResupplyPlan.list(need)+"。")
                 .append(action("取消补货","trip unarm")));
@@ -203,7 +225,11 @@ public final class SupplyRefill {
             if(intent==null)current=bag.target(mode,request.extended()).missing(JourneyLog.stock(bag,mode));
             else{
                 intent.check(ledger(p),p.getUUID());
+                if(intent.delivery()!=null && !valid(p,menu,pos,BARREL)){
+                    fail(p,"收货仅限「远征补给」木桶。未取货，余单保留。");return;
+                }
                 current=demand(p,mode,request.extended(),intent.focus(),intent.full(),bag,intent.slip());
+                current=reserved(p,intent.slip(),intent.delivery(),current);
             }
             var need=intent==null?current:intent.limit(current);
             if(need.empty()){
@@ -219,7 +245,13 @@ public final class SupplyRefill {
             var cells=new ArrayList<Cell>();
             for(int i=0;i<menu.slots.size();i++)cells.add(access.read(i));
             var plan=RefillPlan.build(cells,SOURCE,need,mode==Mode.DIVE);
-            if(plan.moved.empty()){report(p,request,plan,current.missing(need));return;}
+            if(plan.moved.empty()){
+                if(intent!=null && intent.delivery()!=null)
+                    p.sendSystemMessage(Component.literal(plan.noSpace.empty()?"还没有合用的到货，请先拆包，余单保留。":"背包已满，余单保留。")
+                        .append(action("关箱查余单","trip log")));
+                else report(p,request,plan,current.missing(need));
+                return;
+            }
             if(!valid(p,menu,pos)){fail(p,"容器已变化，未补货");return;}
             var data=ledger(p);
             if(intent!=null)intent.check(data,p.getUUID());
@@ -228,11 +260,20 @@ public final class SupplyRefill {
             catch(RuntimeException invalid){fail(p,"行程记录异常，已取消本次补货");return;}
             // Prepare the personal accounting change first; publish it only after both sides match.
             var receipt=live==null?null:live.refill(plan.withdrawals()).write();
+            var delivery=intent==null || intent.delivery()==null?null:
+                ReturnOrder.Change.prepare(data,p.getUUID(),intent.delivery(),plan.moved);
             var result=plan.apply(access);
+            boolean settled=delivery!=null && delivery.publish(data,result);
             if(result==Outcome.APPLIED && receipt!=null)data.put(JourneyBook.LIVE,receipt);
             menu.broadcastChanges();
             if(result==Outcome.APPLIED){
-                report(p,request,plan,current.missing(need));
+                if(delivery!=null){
+                    String next=!settled?"余单已变，请核对实收数量":delivery.next()==null?"这批已收齐":
+                        "余单 "+ResupplyPlan.list(delivery.next().left());
+                    if(!plan.noSpace.empty())next+=" · 先腾背包空位";
+                    p.sendSystemMessage(Component.literal("已收 "+ResupplyPlan.list(plan.moved)+" · "+next)
+                        .append(action("关箱查返程","trip log")));
+                }else report(p,request,plan,current.missing(need));
             }else if(result==Outcome.REVIEW){
                 LogUtils.getLogger().error("Expedition supply transfer needs manual inventory review");
                 fail(p,"补货中断，无法确认回滚。请先核对容器和背包。");

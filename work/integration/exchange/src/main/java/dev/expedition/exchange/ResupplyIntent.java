@@ -8,13 +8,17 @@ import static dev.expedition.exchange.JourneyBook.Stock;
 import static dev.expedition.exchange.TravelRecord.Focus;
 
 /** Ephemeral personal permission, tied to one trip (or no active trip) and per-kind ceilings. */
-record ResupplyIntent(UUID owner,UUID trip,Mode mode,boolean extended,Focus focus,boolean full,Stock ceiling,JourneySlip slip) {
+record ResupplyIntent(UUID owner,UUID trip,Mode mode,boolean extended,Focus focus,boolean full,Stock ceiling,JourneySlip slip,UUID delivery) {
+    ResupplyIntent(UUID owner,UUID trip,Mode mode,boolean extended,Focus focus,boolean full,Stock ceiling,JourneySlip slip){
+        this(owner,trip,mode,extended,focus,full,ceiling,slip,null);
+    }
     ResupplyIntent(UUID owner,UUID trip,Mode mode,boolean extended,Focus focus,boolean full,Stock ceiling){
         this(owner,trip,mode,extended,focus,full,ceiling,null);
     }
     ResupplyIntent {
         require(owner!=null && mode!=null && focus!=null && focus.available(mode,true,true,true)
             && ceiling!=null && !ceiling.empty(),"Invalid supply request");
+        require(delivery==null || slip!=null && slip.closed(),"Invalid delivery");
         if(slip!=null)require(!full && ceiling.equals(slip.limit(ceiling))
             && (slip.closed()?trip==null:slip.key().equals(trip)),"Mismatched quote");
     }
@@ -35,6 +39,10 @@ record ResupplyIntent(UUID owner,UUID trip,Mode mode,boolean extended,Focus focu
         if(slip!=null){
             var match=slip.resolve(data,player);
             require(match.trip().mode()==mode && match.trip().extended()==extended && match.focus()==focus,"Quote changed");
+            if(delivery!=null){
+                var order=ReturnOrder.requireCurrent(data,player,delivery);
+                require(order.claim(ceiling).equals(ceiling),"Receipt exceeds outstanding amount");
+            }
         }
     }
     Stock limit(Stock current){return min(ceiling,current);}

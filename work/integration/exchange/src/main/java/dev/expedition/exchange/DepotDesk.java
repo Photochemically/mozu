@@ -34,7 +34,8 @@ final class DepotDesk {
         root.then(literal("cancel").executes(c->{
             var p=c.getSource().getPlayerOrException();
             DepotTransfer.cancel(p);
-            p.sendSystemMessage(Component.literal("已取消本次盘点、发货或取料。"));
+            TransitDesk.offers.forget(p.getUUID());
+            p.sendSystemMessage(Component.literal("已取消本次盘点、跟踪建议、发货或取料。已确认的余单可从 /mozu trip log 取消。"));
             return 1;
         }));
         for(var lane:Lane.values()){

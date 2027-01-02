@@ -137,6 +137,8 @@ final class BatchDesk {
             i++;
         }
         totals(p,forecast?"拆包后合计":"全单缺口",bill.needs(false),bill.needs(true));
+        if(report.match()!=null)for(var line:actual.lines())if(line.row().job==StationPlan.Job.TRIP)
+            report.match().show(p,report.tripParcels(),line.row().picked);
         TaskDesk.changes(p,delta,"原料路线");
         if(!forecast && !direct.isEmpty()){
             var goods=DepotInventory.all(loaded);

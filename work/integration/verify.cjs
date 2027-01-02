@@ -405,6 +405,13 @@ test('途中与回程快补提示只在个人见闻与生产清单同时可用�
   assert.equal(!!journey?.tooltips?.['minecraft:ender_chest']?.some(text=>text.includes('快补')),available);
   assert.equal(!!journey?.jeiInfo?.['minecraft:barrel']?.some(text=>text.includes('快补')),available);
 });
+test('返程跟单说明随基地任务和个人快补一起裁剪',()=>{
+  const m=config.modules;
+  const journey=built.modules.find(mod=>mod.id==='field_journey');
+  const ready=!!(journey?.tooltips?.['minecraft:ender_chest']?.some(s=>s.includes('快补')) && m.base_depot && m.station_demand && m.task_lists);
+  for(const [key,word] of [['minecraft:barrel','查在途'],['minecraft:ender_chest','开桶收货']])
+    assert.equal(!!journey?.jeiInfo?.[key]?.some(text=>text.includes(word)),ready);
+});
 test('远征生产配方与临时队伍边界',()=>{
   const field='kubejs/data/expedition/expedition_exchange/logistics.json';
   assert.equal(built.files.has(field),!!config.modules.field_logistics);

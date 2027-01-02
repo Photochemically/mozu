@@ -16,8 +16,8 @@ import static dev.expedition.exchange.StationDesk.quantities;
 final class TaskDesk {
     private TaskDesk(){}
     private static final TaskStock.History history=new TaskStock.History();
-    static void reset(){history.reset();BatchDesk.history.reset();}
-    static void forget(ServerPlayer p){history.clear(p.getUUID());BatchDesk.history.clear(p.getUUID());}
+    static void reset(){TransitDesk.offers.reset();history.reset();BatchDesk.history.reset();}
+    static void forget(ServerPlayer p){TransitDesk.offers.forget(p.getUUID());history.clear(p.getUUID());BatchDesk.history.clear(p.getUUID());}
 
     private static int request(ServerPlayer p,DepotTask task){
         try{return DepotTransfer.inspect(p,task.trip(),task);}
@@ -133,6 +133,7 @@ final class TaskDesk {
                 p.sendSystemMessage(line);
             }
         }
+        if(report.match()!=null)report.match().show(p,boxes.sealed(),row.picked);
         var again=report.selection().command();
         if(task.purpose().coloured())p.sendSystemMessage(Component.literal("本次选色 · ").append(ForgeGuide.sample("minecraft:"+report.selection().colour()+"_wool").getHoverName())
             .append(action("重新选色",new DepotTask(task.purpose()).command())));

@@ -37,6 +37,10 @@ function expand(modules){
     journey.jeiInfo['minecraft:ender_chest'][3]='在 /mozu trip log 点快补，按现有穿戴和随身材料补同程缺口。亲自开箱才取货。';
     journey.jeiInfo['minecraft:barrel'][1]='途中余量或回程记录里点快补，在确认时限内亲自开桶。换装或收到物资后只取仍缺的部分。';
     journey.tooltips['minecraft:ender_chest'][0]='从途中余量或回程记录点快补，亲自开箱补一次。';
+    if(get('base_depot') && get('station_demand') && get('task_lists')){
+      journey.jeiInfo['minecraft:barrel'][1]='回程在 /mozu trip log 点查在途，对准基地分拣或远征补给桶盘点。关箱后可跟踪分给自己的远征封包，快补会扣除待收量。';
+      journey.jeiInfo['minecraft:ender_chest'][3]='在 /mozu trip log 点快补，亲自开箱补未发的缺口。跟踪的货请拆进「远征补给」桶，点开桶收货分批领。取消余单只停止跟踪。';
+    }
   }
   const food=get('field_rations'),choices=get('milestone_choices');
   const recipes=food?.rations.map(r=>'ration_'+r.mode)??[];

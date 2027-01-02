@@ -76,6 +76,7 @@ public final class DepotTransfer {
             if(!BatchDesk.available(batch))return fail(p,"合并清单中有未启用的任务。");
             if(!batch.accepts(barrel.name()))return fail(p,"多站任务请对准「基地分拣」，单站也可用对应桶。");
         }
+        TransitDesk.offers.forget(p.getUUID());
         tickets.inspect(p.getUUID(),barrel,now(),seconds,selected,task,batch);
         p.sendSystemMessage(Component.literal("只读盘点「"+barrel.name()+"」 · "+seconds+" 秒内打开此桶，关箱后看聊天记录。")
             .append(action("取消","depot cancel")));

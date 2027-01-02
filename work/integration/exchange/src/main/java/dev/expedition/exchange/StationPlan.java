@@ -29,6 +29,7 @@ final class StationPlan {
         final Map<String,Integer> alternative=new LinkedHashMap<>(),replaces=new LinkedHashMap<>();
         final List<Work> work=new ArrayList<>();
         final List<String> notes=new ArrayList<>();
+        JourneyBook.Stock picked=ReturnOrder.NONE;
         String title;
         Row(Job job){this.job=job;title=job.address;}
         void gap(String id,int n){if(n>0)missing.merge(id,n,Integer::sum);}

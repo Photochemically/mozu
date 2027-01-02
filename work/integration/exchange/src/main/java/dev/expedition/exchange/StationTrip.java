@@ -19,10 +19,13 @@ record StationTrip(Mode mode,boolean extended) {
         return count;
     }
     void apply(StationPlan plan,Stock goal,Stock carried,ProvisionOrder.Routes routes,boolean rations){
+        apply(plan,goal,carried,routes,rations,null);
+    }
+    void apply(StationPlan plan,Stock goal,Stock carried,ProvisionOrder.Routes routes,boolean rations,TransitDesk.Match match){
         var row=plan.row(Job.TRIP);
         row.title=title();
-        var need=goal.missing(carried);
-        row.notes.add("随身成品抵扣后还需 "+ResupplyPlan.list(need));
+        var need=match==null?goal.missing(carried):match.quick();
+        row.notes.add((match==null?"随身成品抵扣后还需 ":"同程快补 · 随身可制及装备暂缓后还需 ")+ResupplyPlan.list(need));
         var ration=FieldRation.valueOf(mode.name());
         var find=FieldFind.valueOf(mode.name());
         boolean wet=mode==Mode.DIVE;
@@ -34,6 +37,16 @@ record StationTrip(Mode mode,boolean extended) {
         lights=light(plan,row,DepartureLights.WET,lights);
         int meals=rations?plan.draw(row,ration.item,need.meals()):need.meals();
         int powders=plan.draw(row,find.item,need.powders());
+        row.picked=need.missing(new Stock(lights,meals,powders));
+        if(match!=null){
+            var hold=ReturnOrder.postpone(need,row.picked,match.waiting());
+            if(!hold.empty()){
+                row.notes.add("另有待收 "+ResupplyPlan.list(hold)+"，未计入现货，暂不重复备料。");
+                lights-=hold.lights();
+                meals-=hold.meals();
+                powders-=hold.powders();
+            }
+        }
         var order=new ProvisionOrder(mode,new Departure.Target(lights,meals,powders),
             List.of(new ProvisionOrder.Pack(0,0,0,plan.remaining())),routes);
         order.assigned.get(0).forEach((id,n)->plan.hold(row,id,n));

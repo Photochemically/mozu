@@ -106,7 +106,8 @@ final class StationSurvey {
         }
         var bag=DepartureBag.personal(p,mode);
         var carried=JourneyLog.stock(bag,mode);
-        selection.apply(plan,bag.target(mode,selection.extended()),carried,SupplyDesk.routes(p,mode),loaded.rations());
+        selection.apply(plan,bag.target(mode,selection.extended()),carried,SupplyDesk.routes(p,mode),loaded.rations(),
+            TransitDesk.match(p,selection,bag));
     }
     static boolean tasksEnabled(){return enabled() && loaded.taskMinutes()>0;}
     static boolean available(DepotTask task){
@@ -121,7 +122,8 @@ final class StationSurvey {
     }
 
     // Capture expensive inputs once for both the loose and unpacked variants of the same request.
-    private static java.util.function.BiConsumer<DepotTask,StationPlan> evaluator(ServerPlayer p,List<DepotTask> tasks){
+    private record Evaluation(TransitDesk.Match match,java.util.function.BiConsumer<DepotTask,StationPlan> run){}
+    private static Evaluation evaluator(ServerPlayer p,List<DepotTask> tasks){
         var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
         var bench=new Workshop(p);
         boolean mulch=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.NURSERY) && OrchardRoutes.mulch(p);
@@ -138,7 +140,8 @@ final class StationSurvey {
         var goal=mode==null?null:bag.target(mode,journey.extended());
         var carried=mode==null?null:JourneyLog.stock(bag,mode);
         var routes=mode==null?null:SupplyDesk.routes(p,mode);
-        return (task,plan)->{
+        var match=TransitDesk.match(p,journey,bag);
+        return new Evaluation(match,(task,plan)->{
             var job=task.purpose().job;
             if(task.purpose().order())task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
             else if(job==Job.FARM)plan.farm(herds,c->valid(p,c));
@@ -153,11 +156,12 @@ final class StationSurvey {
                 var row=plan.rows.get(0);
                 row.title=task.title();
                 if(task.purpose().coloured())row.notes.add("本次选色 · "+task.colour()+"，复查沿用此色。");
-            }else task.trip().apply(plan,goal,carried,routes,loaded.rations());
-        };
+            }else task.trip().apply(plan,goal,carried,routes,loaded.rations(),match);
+        });
     }
 
-    record BatchReport(BatchPlan.Bill current,BatchPlan.Bill forecast,TaskStock shipments,int extraSlots){}
+    record BatchReport(BatchPlan.Bill current,BatchPlan.Bill forecast,TaskStock shipments,int extraSlots,
+                       TransitDesk.Match match,Map<String,Integer> tripParcels){}
     static BatchReport batch(ServerPlayer p,ChestMenu menu,String address,BatchPlan list){
         if(!BatchDesk.available(list) || !list.accepts(address))throw new IllegalArgumentException();
         var shelf=shelf(p,menu);
@@ -166,14 +170,16 @@ final class StationSurvey {
         var parcels=TaskStock.count(jobs,found);
         var dedicated=new EnumMap<Job,Map<String,Integer>>(Job.class);
         for(var job:jobs)dedicated.put(job,TaskStock.count(job,found).sealed());
-        var compute=evaluator(p,list.tasks());
+        var evaluation=evaluator(p,list.tasks());
+        var compute=evaluation.run();
         var after=parcels.sealed().isEmpty()?null:list.run(shelf.loose(),dedicated,compute);
         var actual=(after==null?list:after.resolved()).run(shelf.loose(),Map.of(),compute);
         return new BatchReport(actual,after,parcels,
-            parcels.extraSlots(shelf.empty(),shelf.merge(),id->sample(id).getMaxStackSize()));
+            parcels.extraSlots(shelf.empty(),shelf.merge(),id->sample(id).getMaxStackSize()),
+            evaluation.match(),dedicated.getOrDefault(Job.TRIP,Map.of()));
     }
 
-    record Report(StationPlan current,StationPlan forecast,TaskStock shipments,DepotTask selection,int extraSlots){}
+    record Report(StationPlan current,StationPlan forecast,TaskStock shipments,DepotTask selection,int extraSlots,TransitDesk.Match match){}
     static Report task(ServerPlayer p,ChestMenu menu,String address,DepotTask task){
         var job=task.purpose().job;
         if(!available(task) || !job.covers(address))throw new IllegalArgumentException();
@@ -184,11 +190,12 @@ final class StationSurvey {
         var after=shipments.sealed().isEmpty()?null:StationPlan.preview(shipments.after(stock));
         var selection=task;
         if(task.purpose().coloured())selection=new DepotTask(task.purpose(),1,task.palette(after==null?actual:after),StationTrip.AUTO);
-        var compute=evaluator(p,List.of(selection));
+        var evaluation=evaluator(p,List.of(selection));
+        var compute=evaluation.run();
         compute.accept(selection,actual);
         if(after!=null)compute.accept(selection,after);
         return new Report(actual,after,shipments,selection,
-            shipments.extraSlots(shelf.empty(),shelf.merge(),id->sample(id).getMaxStackSize()));
+            shipments.extraSlots(shelf.empty(),shelf.merge(),id->sample(id).getMaxStackSize()),evaluation.match());
     }
 
     static StationPlan inspect(ServerPlayer p,ChestMenu menu,String address,StationTrip selection){

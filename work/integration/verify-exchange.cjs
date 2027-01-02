@@ -623,7 +623,16 @@ function inspect(config=cfg) {
   contains('JourneyBalance',['flows','depleted','JourneyBalance$Bill','JourneyBalance$Spares','JourneyBalance$Ability']);
   contains('JourneyDesk',['JourneySlip','JourneyBalance','trip catchup ','trip pack line']);
   contains('JourneyLog',['JourneyBalance','notifiedOnce','TickTask']);
-  contains('SupplyRefill',['JourneySlip','JourneyBalance','ResupplyIntent','quoted']);
+  contains('SupplyRefill',['JourneySlip','JourneyBalance','ResupplyIntent','quoted','ReturnOrder$Change','publish','receive']);
+  contains('ReturnOrder',['ExpeditionIncoming1','Issued','Left','Revision','postpone','requireCurrent','receive','view','increase','cancel']);
+  contains('ReturnOrder$Change',['prepare','publish','APPLIED']);
+  contains('TransitDesk',['trip receive ','trip release ','confirm','ReturnOrder$Offers','depot plan trip ']);
+  contains('TransitDesk$Match',['trip track ','finished','preview']);
+  contains('JourneyDesk',['TransitDesk','status','ReturnOrder','leave']);
+  contains('StationSurvey',['TransitDesk','match','TaskStock']);
+  contains('StationTrip',['ReturnOrder','postpone','picked']);
+  contains('TaskDesk',['TransitDesk$Match','show']);
+  contains('BatchDesk',['TransitDesk$Match','tripParcels']);
   contains('JourneyLog',['LivingEntityUseItemEvent$Finish','CampMeal','FakePlayer','DepartureBag','DepartureLights','JourneyBook']);
   contains('FieldSurvey',['JourneyLog','powder']);
   contains('SupplyRefill',['RefillRequests','RefillPlan','JourneyBook','PlayerContainerEvent$Open','RightClickBlock','BarrelBlockEntity',

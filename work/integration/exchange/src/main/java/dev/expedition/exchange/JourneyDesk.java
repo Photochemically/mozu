@@ -27,6 +27,7 @@ final class JourneyDesk {
         return cmd;
     }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
+        TransitDesk.register(root);
         root.then(HaulDesk.commands());
         root.then(SourceDesk.hub()).then(SourceDesk.next());
         root.then(TravelDesk.commands());
@@ -85,6 +86,7 @@ final class JourneyDesk {
         data.put(LIVE,entry.write());
         JourneyLog.attach(p,data);
         TravelDesk.begin(p,data,entry,focus);
+        ReturnOrder.leave(data,p.getUUID());
         SupplyRefill.disarm(p);
         PackingDesk.leaving(p,entry,bag,focus);
         return 1;
@@ -131,12 +133,14 @@ final class JourneyDesk {
             else if(bill.gap().empty())status.append(" · 用随身材料即可补齐");
             else status.append((bill.prepare()?" · 现制后还缺 ":" · 还缺 ")+ResupplyPlan.list(bill.gap()));
             if(!p.getAbilities().instabuild && !bill.pause().isEmpty())status.append(" · "+bill.pause());
-            if(!bill.quick().empty() && !p.getAbilities().instabuild && !SupplyRefill.pending(p)){
-                var slip=new JourneySlip(j.key(),closed,bill.quick());
-                status.append(action("快补 "+ResupplyPlan.list(bill.quick()),"trip catchup "+slip.code()));
+            var quick=closed?TransitDesk.status(p,status,j,notes.focus(),bill.quick()):bill.quick();
+            if(!quick.empty() && !p.getAbilities().instabuild && !SupplyRefill.pending(p)){
+                var slip=new JourneySlip(j.key(),closed,quick);
+                status.append(action("快补 "+ResupplyPlan.list(quick),"trip catchup "+slip.code()));
             }
-            if(!bill.missing().empty())status.append(action("生产与补货","trip pack line"));
-            if(BrewDesk.trips() && bill.quick().meals()>0)
+            if(!bill.missing().empty() && (bill.prepare() || !quick.empty() || !bill.pause().isEmpty()))
+                status.append(action("生产与补货","trip pack line"));
+            if(BrewDesk.trips() && quick.meals()>0)
                 status.append(action("备药","brew "+j.mode().key()+(j.extended()?" long":"")));
             if(SupplyRefill.pending(p))status.append(action("取消补货","trip unarm"));
             p.sendSystemMessage(status.append(action("查行装","trip check")));

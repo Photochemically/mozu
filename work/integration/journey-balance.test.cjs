@@ -35,7 +35,7 @@ test('return record stays historical and preparation is projected only while cur
   ordered(s,'boolean current=page==1','!ledger(p).contains(LIVE)','if(current && clearHands(p))','DepartureBag.personal','if(!closed)j=j.finish',
     'JourneyBalance.flows(j)','if(bag!=null)goalStatus');
   ordered(s,'private static void goalStatus','TravelRecord.find','PackingPlan.inspect','HaulBag.supplies','JourneyBalance.plan',
-    '!bill.quick().empty()','!p.getAbilities().instabuild','new JourneySlip','trip catchup ');
+    'TransitDesk.status','!quick.empty()','!p.getAbilities().instabuild','new JourneySlip','trip catchup ');
   assert(!s.includes('回程时按通用量'));
 });
 test('opening cannot broaden a displayed quote and cannot spend from stale or unpaired notes',()=>{

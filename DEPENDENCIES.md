@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="transit-0950"></a>
+[0.95.0 返程跟单与分批收货](work/integration/EXCHANGE.md#transit-0950)配套同版联动包与 `expedition-exchange-0.95.0.jar`，组件 2,842,336 字节，SHA-256 `5b1f26e2e4ff132b116252242c85b898921242401cce1c6ab536697b1095d8da`。无新增依赖，沿用机械动力封包读取和基地任务设置。玩家可选新增独立的 `ExpeditionIncoming1`，不改变原行程和见闻格式。切回旧版前先取消余单并备份玩家数据，旧版无法销掉新余单。未安装。
+
 <a id="restock-0940"></a>
 [0.94.0 途中换装与返程快补](work/integration/EXCHANGE.md#restock-0940)配套同版联动包与 `expedition-exchange-0.94.0.jar`，组件 2,814,093 字节，SHA-256 `a1eff36fdcdf69276ca59094bc6a8417d3a612515d61417d8c206a78ce8e8a9b`。无新增依赖。沿用个人行程记录，新增可选的 Ability 和 Warned 整数，支持读旧行程。旧版严格检查字段数量，回退须同时恢复升级前的玩家数据备份。未安装。
 
