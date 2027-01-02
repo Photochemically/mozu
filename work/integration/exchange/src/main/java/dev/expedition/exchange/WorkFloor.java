@@ -30,7 +30,7 @@ final class WorkFloor {
         PARTS(CRAFTER,"动力合成 3×2"),DESK(WORKBENCH,"工程师装配台"),
         TABLE(BENCH,"工作台"),WEAVE(LOOM,"维度门织机"),SMELT(OVEN,"熔炉"),BLAST(FURNACE,"高炉"),
         ARC_FURNACE(ARC,"电弧炉"),HEAT(MIXER,"加热搅拌"),SUPER(MIXER,"超级加热搅拌"),
-        COMPACT(RAM,"工作盆辊压"),PRESS(RAM,"辊压机"),GRID(CRAFTER,"动力合成"),FILL(SPOUT,"注液器");
+        COMPACT(RAM,"工作盆辊压"),PRESS(RAM,"辊压机"),GRID(CRAFTER,"动力合成"),POUR(SPOUT,"注液器灌装"),FILL(SPOUT,"注液器");
         final String block,label;
         Tool(String block,String label){this.block=block;this.label=label;}
         static Tool craft(MasterCraft m){
@@ -79,8 +79,20 @@ final class WorkFloor {
             if(best==null || ORDER.compare(s,best)<0)best=s;
         }
         if(best!=null)return best;
-        return carried.contains(t.block)?new Site(t.label,Level.PLACE,null,"背包里有，先摆放"):
+        String setup=switch(t){
+            case HEAT,SUPER,COMPACT -> basinHint();
+            case POUR,PRESS,FILL -> supportHint();
+            case GRID,PARTS -> t==Tool.PARTS?"请核对同向六格":"请核对同向九格";
+            default -> "";
+        };
+        return carried.contains(t.block)?new Site(t.label,Level.PLACE,null,"随身有，先摆放"+(setup.isEmpty()?"":"，"+setup)):
                 new Site(t.label,Level.FIND,null,"附近未见，靠近工位再查");
+    }
+    private String basinHint(){
+        return carried.contains(BASIN)?"把随身工作盆放在正下两格":"正下两格需工作盆";
+    }
+    private String supportHint(){
+        return carried.contains(DEPOT)?"把随身置物台放在正下两格":"正下两格需置物台或传送带";
     }
     private Site inspect(Tool t,At at,Node n){
         switch(t){
@@ -89,19 +101,20 @@ final class WorkFloor {
             case ARC_FURNACE: return new Site(t.label,Level.VERIFY,at,"核对供电、电极与空位");
             case DESK: return new Site(t.label,Level.VERIFY,at,"另查装配台与制作组件蓝图");
             case PARTS,GRID: return grid(t,at,n);
-            case FILL:
-                if(!platform(at))return new Site(t.label,Level.ADJUST,at,"正下两格需置物台或传送带");
+            case POUR,FILL:
+                if(!platform(at))return new Site(t.label,Level.ADJUST,at,supportHint());
+                if(t==Tool.POUR)return new Site(t.label,Level.VERIFY,at,"核对供液和下方空位");
                 var press=site(Tool.PRESS);
                 if(press.level!=Level.READY)return new Site(t.label,Level.ADJUST,at,"先备辊压工位，"+press.reason);
                 return new Site(t.label,Level.VERIFY,at,"另备熔岩 500 mB，注液后辊压两次（"+press.pos.directions()+"）");
             case HEAT,SUPER,COMPACT:
                 var basin=blocks.get(at.down(2));
-                if(basin==null || !BASIN.equals(basin.id))return new Site(t.label,Level.ADJUST,at,"正下两格需工作盆");
+                if(basin==null || !BASIN.equals(basin.id))return new Site(t.label,Level.ADJUST,at,basinHint());
                 if(t==Tool.SUPER && basin.heat<2)return new Site(t.label,Level.ADJUST,at,"盆底未确认超级加热");
                 if(t==Tool.HEAT && basin.heat<1)return new Site(t.label,Level.ADJUST,at,"盆底未确认加热");
                 break;
             case PRESS:
-                if(!platform(at))return new Site(t.label,Level.ADJUST,at,"正下两格需置物台或传送带");
+                if(!platform(at))return new Site(t.label,Level.ADJUST,at,supportHint());
                 break;
         }
         if(n.power!=Power.TURNING)return new Site(t.label,Level.ADJUST,at,

@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="workshop-0980"></a>
+[0.98.0 工坊缺料与生活生产](work/integration/EXCHANGE.md#workshop-0980)配套同版联动包和 `expedition-exchange-0.98.0.jar`，组件 2,904,547 字节，SHA-256 `c7fc66748a74e6f015cf712671c3df6ad3b0fe1594bacae48d2d886c50c87d14`。沿用现有依赖、配方、模块开关和存档格式。仅离线验证，未安装。
+
 <a id="flow-0970"></a>
 [0.97.0 起步、出发与回程](work/integration/EXCHANGE.md#flow-0970)配套同版联动包与 `expedition-exchange-0.97.0.jar`，组件 2,873,525 字节，SHA-256 `ae84e90ce529beaa11918a584fb4e86fa15ff61f68551d97cd9307e076cd3059`。沿用现有依赖、配置、存档和个人余单格式。未安装，未启动游戏。
 

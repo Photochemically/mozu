@@ -11,7 +11,7 @@ import static dev.expedition.exchange.MidWorkshop.*;
 
 final class MidView {
     private MidView(){}
-    private static String where(WorkFloor.Site site){
+    static String where(WorkFloor.Site site){
         if(site==null)return "";
         return (site.pos()==null?"":"（"+site.pos().directions()+"）")+(site.reason().isEmpty()?"":" · "+site.reason());
     }

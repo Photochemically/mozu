@@ -43,6 +43,7 @@ final class WorkOrder {
     // Stable order breaks remaining ties in favor of the first step in the approved plan.
     private static final Comparator<Action> ORDER=Comparator.comparingInt(Action::state)
             .thenComparingInt(s->s.gap.size()).thenComparingInt(Action::shortfall)
+            .thenComparingInt(s->s.held()?0:s.site.level().ordinal())
             .thenComparingInt(Action::priority).thenComparingInt(s->s.held()?0:s.site.distance());
     Action best(){
         var processed=new HashSet<String>();

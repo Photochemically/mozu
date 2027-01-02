@@ -21,16 +21,22 @@ final class OrchardRoutes {
     private static boolean same(ItemStack s,String id,int n){
         return !s.isEmpty() && s.getCount()==n && !s.hasTag() && ItemStack.isSameItemSameTags(s,sample(id));
     }
-    static Cut cut(ServerPlayer p,Log log){
-        boolean hand=check(()->{
+    static boolean hand(ServerPlayer p,Log log){
+        return check(()->{
             var r=p.server.getRecipeManager().byKey(ResourceLocation.parse(log.board())).orElse(null);
             var in=sample(log.input());
             return r!=null && r.getClass()==ShapelessRecipe.class && r.getIngredients().size()==1
                 && !in.isEmpty() && !in.hasCraftingRemainingItem() && r.getIngredients().get(0).isSimple()
                 && r.getIngredients().get(0).test(in) && same(r.getResultItem(p.level().registryAccess()),log.board(),4);
         });
-        boolean press=!log.stripped() && check(()->Create.basin(p,"strip_"+log.species(),
+    }
+    static boolean strip(ServerPlayer p,Log log){
+        return !log.stripped() && check(()->Create.basin(p,"strip_"+log.species(),
             Map.of(log.input(),1),List.of(log.bare(),DUST),true));
+    }
+    static Cut cut(ServerPlayer p,Log log){
+        boolean hand=hand(p,log);
+        boolean press=strip(p,log);
         long energy;
         try{energy=Engineering.saw(p,log);}
         catch(RuntimeException|LinkageError unavailable){energy=0;}

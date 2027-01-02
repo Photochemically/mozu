@@ -1,0 +1,5605 @@
+{
+  "version": "0.98.0",
+  "files": [
+    {
+      "path": "kubejs/assets/apotheosis/lang/zh_cn.json",
+      "sha256": "f10615ea63e1395fb3c4d3b7193fac61962ec0b7443f9f95659cbb58331637e2",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/attributeslib/lang/zh_cn.json",
+      "sha256": "11dea9380c0df422181c07b914cf1e53a30ff0c5a4ff1086303dfe3920791d78",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/born_in_chaos_v1/lang/zh_cn.json",
+      "sha256": "91a0373ae9b17686c666270d3c296fe99bc4a1ffa5b834da10ca81fb5fc982b6",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/caelus/lang/zh_cn.json",
+      "sha256": "8b163fcafa1e1050025c1212835f89e565a229bf91cfa939e4071843b9add027",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/cloth-config2/lang/zh_cn.json",
+      "sha256": "dcddf94b3a01df5d498271738b1bee128551fcd88e27b11f6094c4b60e879ee9",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/create/lang/zh_cn.json",
+      "sha256": "57dd9917d790a56f99e4685500f05d106fbaf6959b2479facef77e238cf0580b",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/curios/lang/zh_cn.json",
+      "sha256": "11f5a6d098bf219e9728c8aeb5af398f7a1bdbee74b493acf6c5b9ded65a457d",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/dimdoors/lang/zh_cn.json",
+      "sha256": "a900036652732f92ef48c51d78162137e00738f0247d8076b41fcf420d01e43f",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/dungeons_arise/lang/zh_cn.json",
+      "sha256": "45d40b7c43806bd539e0fe8d8afca8cb9e9c14735848f087cd2c0cfed9a26d03",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/enigmaticlegacy/lang/zh_cn.json",
+      "sha256": "f4e5c446a2e011e2cf235a86cf386d4c832b0b8c557e91310dfbdf733235e61c",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/lang/en_us.json",
+      "sha256": "c945e3833af5e46bfe81a15c9cf06017cf38abf7711b41d465c808f87fa36759",
+      "modules": [
+        "monster_materials",
+        "dimension_materials",
+        "astral_fiber",
+        "mutant_parts",
+        "progression",
+        "steelwoven_fiber",
+        "dark_lining",
+        "hemp_grip",
+        "milestone_choices",
+        "rose_tip",
+        "sturdy_lining",
+        "electrum_binding",
+        "enduring_lining",
+        "sigil_coating",
+        "powder_finishing",
+        "otherworld_parts",
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/lang/zh_cn.json",
+      "sha256": "2489794286851fb7e0d5d22f995786419f60ad89fc846314f9e99590d6ce48b9",
+      "modules": [
+        "monster_materials",
+        "dimension_materials",
+        "astral_fiber",
+        "mutant_parts",
+        "progression",
+        "steelwoven_fiber",
+        "dark_lining",
+        "hemp_grip",
+        "milestone_choices",
+        "rose_tip",
+        "sturdy_lining",
+        "electrum_binding",
+        "enduring_lining",
+        "sigil_coating",
+        "powder_finishing",
+        "otherworld_parts",
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/powder_dive.json",
+      "sha256": "afda1b8553a72e7ea1dfb07cfbe226c68781b49860f0bb5b800a3344883a3851",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/powder_mine.json",
+      "sha256": "079708498c2b8b2ee5f6179a399ac048133d20c263e436fc9b4975f32f390c10",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/powder_path.json",
+      "sha256": "b16759fd1deb81fecf1210b41995eebde5d5ae41684f176cf682a686d1b1aacb",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/powder_ruin.json",
+      "sha256": "799babacfbb370a0de6500020839a0771c3372c034a9156c74e6f8dd042213b0",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/ration_dive.json",
+      "sha256": "92e45cc936972720b8e68eecc9f5a0991dcce0aa7214ea2a8b3d43c66c1bfdcc",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/ration_mine.json",
+      "sha256": "1d10d840caeec5792fdd96ca1c23336d0a49b2e7207efc55400658fe741cd77d",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/ration_path.json",
+      "sha256": "54747136d68a2ae236fa18212d19682f1f88efaf1299256fb8cf26bd7c1bcf1d",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/models/item/ration_ruin.json",
+      "sha256": "ea8fd31293ac709ae300d1afc52b82e21e35d60466cc48cc968fce45cea2fb9e",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/textures/item/astral_fiber.png",
+      "sha256": "6d103cbee7c2d8e7be889406670bea28c9b9c209f5e1d0d49c2a7ff6a7b7f719",
+      "modules": [
+        "astral_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/textures/item/endgame_goal.png",
+      "sha256": "7d081d8f5f307433c8db9c4e80185b58f44bbc131715f39d1e1b002e9a7ec4a6",
+      "modules": [
+        "endgame_art"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/textures/item/pistol_casing_batch.png",
+      "sha256": "1f9af5c42a8c86923b950e6ad5244b12bd5fe0201bc85f1b78328dc278688321",
+      "modules": [
+        "ammunition"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/textures/item/rifle_casing_batch.png",
+      "sha256": "e054a873d3ae8d468c15fb634a21498e0dcf6f92f7c9c833c1904f9ebfe28875",
+      "modules": [
+        "ammunition"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/textures/item/sigil_blank.png",
+      "sha256": "1353add2a6dec4be9b26c639250d1be6009d62273d06a8cfa649e8e024a06d75",
+      "modules": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "path": "kubejs/assets/expedition/textures/item/steelwoven_fiber.png",
+      "sha256": "ccec9f78ae1dabcf6124cfcd14ca10bdfe61ef6d1626fe7b75547f073b3a86da",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/lang/zh_cn.json",
+      "sha256": "1d3af8d071e701d904ae1c2a9dc93128f6800ae1d8471f7551eb5435b3837a38",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/manual/zh_cn/clinker_brick.txt",
+      "sha256": "c9276054b93d831f7977a78a1358f23d99aefa091c53c06faa8188822926994a",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/manual/zh_cn/dyes.txt",
+      "sha256": "c467b610185266021cd86998c5d2e33774eadb516a95811d3feb41038f6dfaad",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/immersiveengineering/manual/zh_cn/electromagnet.txt",
+      "sha256": "31d2e35c7a194c7d7d1c01408f903c1ce221d246b95cee280374cbdd159b8db8",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/jei/lang/zh_cn.json",
+      "sha256": "2f30761327230a4e8ddffb5eba812b3c2004ec3fcb34a0ffd6854153a4d12245",
+      "modules": [
+        "jei_information"
+      ]
+    },
+    {
+      "path": "kubejs/assets/patchouli/lang/zh_cn.json",
+      "sha256": "3a98b3b7dfb22dcf82b23e1b16bb4735c70c09117a92c5bfd65fc1da388fde27",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/placebo/lang/zh_cn.json",
+      "sha256": "845b2a2fec1ff2e5becad7ccfc5ecec2e47ee3f2f4b744cfabc33183c7b6d229",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/assets/silentgear/lang/zh_cn.json",
+      "sha256": "a6e0b6604340f8167cebbc592d27555afb12feba5694ea1040a15ab031e8fbd1",
+      "modules": [
+        "localization_zh_cn"
+      ]
+    },
+    {
+      "path": "kubejs/client_scripts/expedition_jei.js",
+      "sha256": "bffc26b0b4d648dc43c57ca7693ed6773f4b1e3807396da6123b5379bcd9ffa1",
+      "modules": [
+        "jei_information",
+        "industrial_alloys",
+        "gear_alloys",
+        "wire_weaving",
+        "slate_processing",
+        "dark_lining",
+        "hemp_grip",
+        "milestone_choices",
+        "workshop_assembly",
+        "woven_transport",
+        "rose_tip",
+        "sturdy_lining",
+        "workshop_demand",
+        "workshop_recovery",
+        "sigil_workshop",
+        "electrum_binding",
+        "enduring_lining",
+        "sheet_finishing",
+        "advanced_metallurgy",
+        "industrial_kits",
+        "powder_finishing",
+        "affix_grading",
+        "industrial_service",
+        "reclaimed_orders",
+        "site_recovery",
+        "rift_metallurgy",
+        "ether_industry",
+        "scrap_components",
+        "scrap_sheets",
+        "socket_workshop",
+        "thread_press",
+        "field_barter",
+        "wire_recovery",
+        "scrap_parts",
+        "industrial_returns",
+        "arcane_tempering",
+        "master_outfits",
+        "relic_workshop",
+        "master_books",
+        "armor_sets",
+        "gear_specialties",
+        "precision_finishing",
+        "shelf_workshop",
+        "precision_supply",
+        "factory_stock",
+        "wire_workshop",
+        "machine_workshop",
+        "plant_workshop",
+        "plant_meter",
+        "plant_flow",
+        "plant_load",
+        "plant_trunk",
+        "field_survey",
+        "set_service",
+        "loadout_review",
+        "part_fitting",
+        "gear_decisions",
+        "gear_receipts",
+        "field_rations",
+        "field_finds",
+        "field_departure",
+        "field_logistics",
+        "field_journey",
+        "field_bestiary",
+        "field_discoveries",
+        "field_haul",
+        "field_goals",
+        "field_coordination",
+        "field_notes",
+        "field_outlook",
+        "industrial_lighting",
+        "hanging_lights",
+        "garden_pigments",
+        "window_press",
+        "colour_workshop",
+        "site_building",
+        "hemp_interiors",
+        "carved_glass",
+        "fixture_workshop",
+        "field_mill",
+        "farm_cycle",
+        "kitchen_oven",
+        "soup_pot",
+        "home_supplies",
+        "farm_orders",
+        "flax_cultivation",
+        "pasture_fittings",
+        "spinning_house",
+        "wool_furnishings",
+        "hide_workshop",
+        "apiary_kitchen",
+        "homestead_joinery",
+        "base_depot",
+        "depot_lines",
+        "depot_conveyors",
+        "station_demand",
+        "task_lists",
+        "batch_lists",
+        "scriptorium",
+        "chart_press",
+        "field_atlas",
+        "herbal_workshop",
+        "field_brewing",
+        "honey_processing",
+        "field_care",
+        "field_market",
+        "wandering_barter",
+        "field_coast",
+        "coast_processing",
+        "orchard_processing",
+        "field_orchard"
+      ]
+    },
+    {
+      "path": "kubejs/client_scripts/expedition_tooltips.js",
+      "sha256": "79c0a56a51571bd16fba8f200a1dfaf63753382055777c429ae18f690310f4f7",
+      "modules": [
+        "field_guide",
+        "industrial_alloys",
+        "ammunition",
+        "monster_materials",
+        "dimension_materials",
+        "resource_processing",
+        "astral_fiber",
+        "apotheosis_support",
+        "sigil_workshop",
+        "sigil_coating",
+        "mutant_parts",
+        "steelwoven_fiber",
+        "wire_weaving",
+        "gear_alloys",
+        "precision_finishing",
+        "slate_processing",
+        "dark_lining",
+        "hemp_grip",
+        "hemp_interiors",
+        "workshop_assembly",
+        "workshop_recovery",
+        "industrial_kits",
+        "industrial_service",
+        "woven_transport",
+        "rose_tip",
+        "sturdy_lining",
+        "master_materials",
+        "electrum_binding",
+        "enduring_lining",
+        "sheet_finishing",
+        "advanced_metallurgy",
+        "powder_finishing",
+        "affix_grading",
+        "reclaimed_orders",
+        "site_recovery",
+        "site_building",
+        "rift_metallurgy",
+        "otherworld_parts",
+        "limbo_trial",
+        "ether_industry",
+        "armor_sets",
+        "relic_forging",
+        "gear_specialties",
+        "advanced_crafting",
+        "field_survey",
+        "precision_supply",
+        "factory_stock",
+        "wire_workshop",
+        "machine_workshop",
+        "plant_workshop",
+        "plant_meter",
+        "plant_flow",
+        "plant_load",
+        "plant_trunk",
+        "field_departure",
+        "field_bestiary",
+        "set_service",
+        "loadout_review",
+        "part_fitting",
+        "gear_decisions",
+        "gear_receipts",
+        "field_rations",
+        "field_finds",
+        "field_logistics",
+        "field_journey",
+        "field_discoveries",
+        "field_haul",
+        "field_goals",
+        "field_coordination",
+        "field_notes",
+        "field_outlook",
+        "industrial_lighting",
+        "hanging_lights",
+        "garden_pigments",
+        "window_press",
+        "colour_workshop",
+        "carved_glass",
+        "fixture_workshop",
+        "field_mill",
+        "farm_cycle",
+        "kitchen_oven",
+        "soup_pot",
+        "home_supplies",
+        "farm_orders",
+        "flax_cultivation",
+        "pasture_fittings",
+        "spinning_house",
+        "wool_furnishings",
+        "hide_workshop",
+        "apiary_kitchen",
+        "homestead_joinery",
+        "base_depot",
+        "depot_lines",
+        "depot_conveyors",
+        "station_demand",
+        "task_lists",
+        "batch_lists",
+        "scriptorium",
+        "field_atlas"
+      ]
+    },
+    {
+      "path": "kubejs/data/apotheosis/recipes/salvaging/common_material.json",
+      "sha256": "e1f4f43825032ff177fa07de17689a1eb395ee6d2a440a4f739b0efe4a5fac7d",
+      "modules": [
+        "affix_salvage"
+      ]
+    },
+    {
+      "path": "kubejs/data/apotheosis/recipes/salvaging/epic_material.json",
+      "sha256": "660942c3c16cde54b5dbe0bb62e8c25a4b351d4303aa556040024474659e590d",
+      "modules": [
+        "affix_salvage"
+      ]
+    },
+    {
+      "path": "kubejs/data/apotheosis/recipes/salvaging/mythic_material.json",
+      "sha256": "2620d9e7aa7d765c9f300903ebd14c888ffc9c163c52b2ec84cc2ae7ea57e3d4",
+      "modules": [
+        "affix_salvage"
+      ]
+    },
+    {
+      "path": "kubejs/data/apotheosis/recipes/salvaging/rare_material.json",
+      "sha256": "4aeed9fd0d496db58c6627e4c26b80c774c0b4815d604036a6157a6737c2d20e",
+      "modules": [
+        "affix_salvage"
+      ]
+    },
+    {
+      "path": "kubejs/data/apotheosis/recipes/salvaging/uncommon_material.json",
+      "sha256": "07a41e28f9c6b773a6e24b3ba8fad7804434fbc5bf39e3cfd4d82c973999cdbe",
+      "modules": [
+        "affix_salvage"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/ender_ring.json",
+      "sha256": "ae3f787bab51281daec891e19df12481a4fff9dacd447e611a1a5cc60b44bbd2",
+      "modules": [
+        "advanced_crafting"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/etherium_boots.json",
+      "sha256": "d9afe313633901807c302cdcca5a053240fe8d37f4795cdca10aab2a08e28937",
+      "modules": [
+        "relic_forging"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/etherium_chestplate.json",
+      "sha256": "8d681b2bc3f1ebd7a2c9a204c2063a39c47b2a1372731c072a21454de5b1e120",
+      "modules": [
+        "relic_forging"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/etherium_helmet.json",
+      "sha256": "e5cfbff4c014b576e4ab24ec5284028d347b88deea1a5a536668d62eda1dc6c8",
+      "modules": [
+        "relic_forging"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/etherium_leggings.json",
+      "sha256": "eaf0474c0517873339871f8eb97ba90b907b984a5e82a425fadde7e5ad5a49f7",
+      "modules": [
+        "relic_forging"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/extradimensional_eye.json",
+      "sha256": "688471aa2070fbcdf633eb3495a54020f52cb82b589367a35cee84a2dc2f9f3f",
+      "modules": [
+        "advanced_crafting"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/mining_charm.json",
+      "sha256": "f1ca8271ea8248852ae0099ee18e1adb4eb06b57f289b883f12a1f40950ba48f",
+      "modules": [
+        "advanced_crafting"
+      ]
+    },
+    {
+      "path": "kubejs/data/enigmaticlegacy/recipes/super_magnet_ring.json",
+      "sha256": "519dd1915eb1ff5833e775f4a6bb2c313bdf1a1f721d19be7995064a11b1b3b4",
+      "modules": [
+        "advanced_crafting"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/arcana.json",
+      "sha256": "989bd0bef0fd50aa3bd2ad87f517706859126750eb3df4c2665b11470834ca5f",
+      "modules": [
+        "milestone_choices",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/assembly.json",
+      "sha256": "7a556bcc08c5d1a9c6293b42c641e09fdc1992b961a69d5814a983d17495569d",
+      "modules": [
+        "milestone_choices",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/early_crafting.json",
+      "sha256": "7dd4ac2a71f44baae18fadd70fdba1a99ec5c9990d2dfe48f9542626f59e9c9c",
+      "modules": [
+        "progression",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/early_expedition.json",
+      "sha256": "de1e499c9af85719935927f49af9e4fa1f8d398faa3d35522f32449525b0cd6c",
+      "modules": [
+        "progression",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/fair.json",
+      "sha256": "78e21692ff3df8712a19bccda5da9b4b843ce13c4e61543d5bb1322080214b0b",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/handwork.json",
+      "sha256": "944048c73d6b973932c6e17894216ec1638926558be83140de850b75ac8c1091",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/harvest.json",
+      "sha256": "0a394d71ec09ff1bb3fab3fb0f00aa3b2c2fd6e3f49881bba2bb5f48bd44be7a",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/hearth.json",
+      "sha256": "0b61ac30d8799d607ffabe5a119f94fc61feb9cb72c86e3fc667e5ca68c10f2e",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/late_tech.json",
+      "sha256": "9e05c442717a48ebb1baf5a21c0ecc8a9ae967b6144e68e0234d4dab2b819089",
+      "modules": [
+        "progression",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/mid_processing.json",
+      "sha256": "e4f64fc268988674cee4721ed977228f62b93afbfcd92a446d6cbd5ee03891c0",
+      "modules": [
+        "progression",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/mysticism.json",
+      "sha256": "53a567a1c125f04711c971eaa4a3a6912d4a2ef628328acb0dc16b382ae7a7e2",
+      "modules": [
+        "milestone_choices",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/provision.json",
+      "sha256": "31a298caae45b165835b39ea4fb7f7121ce7678a8cc8afc78dfe8cd879ceb921",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/resonance.json",
+      "sha256": "9e0f5683a98bd2f96d74c6d59acadc47668445588753902ab8932694b4ac5469",
+      "modules": [
+        "milestone_choices",
+        "quiet_progress"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/root.json",
+      "sha256": "16352e7d77f894bb28e5843ef194f097d54665d60439336af0f824033b5a8b95",
+      "modules": [
+        "progression"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/progression/survey.json",
+      "sha256": "8da4418335e6a0578f76d5688c22cb91a9fc4c148c423b3dcb9666e5aefe9aad",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/cold.json",
+      "sha256": "b6246dc6bcbac330b9316d028e7b9344807d059d2c7544f1aefc81f4b6f77517",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/crypt.json",
+      "sha256": "fbe726d0af1d7da2afbf9c0756e6fa0bc134d00564f1bf2df6924fbdfa08cdb8",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/echo.json",
+      "sha256": "c2688704e666c6fdf4a6e1a8a243439908b6720ed1285c625623e591be79715e",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/gate.json",
+      "sha256": "175abd45e4d32a444c06a170389ff61ab549cac5b0239958619d55e2a1789161",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/heart.json",
+      "sha256": "75a5c590a49c554a87fa121ba1629612d517a7e934633fe0ecef84f757285669",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/hearth.json",
+      "sha256": "0dcafdebed2d923a27f551bceb21e3198936cf9d39c1695f8959ca9febd3d194",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/lane.json",
+      "sha256": "a8c098d240770b067c8fa33497c93b4dc274be1071c4514cf6e81cdd1a9c966b",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/library.json",
+      "sha256": "17b9b95a07ac956f807df40a9fe8eb3d4b9a0f1b2f71403f8861a1893806a746",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/quay.json",
+      "sha256": "44f887d4978dd96541f429265cb2b35020bc378b2ea722a0a4c2cc705dc01a32",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/vault.json",
+      "sha256": "1d6dda0332071897e5ce2c0e74ef9dbad59807bb4ae2e7691ea730660c3db7b9",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/vine.json",
+      "sha256": "efc6d6095665ed505950de5b04cd0fef3f8bdbbbbecddced30415c6d3f278941",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/warm.json",
+      "sha256": "a00c2e9c1c9fbd1ebdb0c352ba037a47ac5c1807cd8fe92d4ef6854203b09220",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/well.json",
+      "sha256": "584f64b9f0d1e5bb21dadf2e14ce507ba849c464b941b3088a31f89ef900e04c",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/advancements/traces/wreck.json",
+      "sha256": "3ebff61a31155aa67f581530f0e367dc7ba23d325143f195ef9828651d1e4788",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/atlas.json",
+      "sha256": "b2992c6deba95641fca2a6f27c20470dfa3b2a81a2005b79597988197b900f98",
+      "modules": [
+        "field_atlas"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/barter.json",
+      "sha256": "313b62d62e6d66ebf098f00d7c83103f22bc0b9d62d4133697d6af8a8a5f8d08",
+      "modules": [
+        "field_barter"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/batches.json",
+      "sha256": "4444850119983df9d66349c616ce2cd3b37582154ee902aca3192f9d7035c232",
+      "modules": [
+        "batch_lists"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/bestiary.json",
+      "sha256": "9b5e2afbdfdc45096c9d8147a9b894340c7034c21791a80eefd66d25d0df36dd",
+      "modules": [
+        "field_bestiary"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/brewing.json",
+      "sha256": "2a01782705ae0d444eb39493dbe149d6e45784f365daf7c2f26c2453512d14fa",
+      "modules": [
+        "field_brewing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/care.json",
+      "sha256": "e59f5267f045c99c73b6ae91bc03a6ed073aa68d11a72efb0e13cdd348b60554",
+      "modules": [
+        "field_care"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/careers.json",
+      "sha256": "870479a0f4a294e10b2ae1080abc3c2ea9f0e1c36e4e243acaa1df25f5fe8d7a",
+      "modules": [
+        "career_orders"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/choices.json",
+      "sha256": "faf7ed3b68dc52c69f892e8e10db5bd7135e0112e173314fb9f5a5dc02e00ee6",
+      "modules": [
+        "milestone_choices"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/coast.json",
+      "sha256": "54af451219f789b89cfbeba2abbb698c376be2804e37d7f3d41b39cf4722dc2f",
+      "modules": [
+        "field_coast"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/coordination.json",
+      "sha256": "a20dd31fbba068385a0cd76557cec330e8d6d281dd85cfda47f3f883d2d451ff",
+      "modules": [
+        "field_coordination"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/decisions.json",
+      "sha256": "a06c6751371b47c42f7e5eebe1529597d7adf044bf858bcded06e8d9551a4c27",
+      "modules": [
+        "gear_decisions"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/demand.json",
+      "sha256": "d563180bd6bfae813c74d3211d182af9396b0d76138f97569ceacf7b835cd14b",
+      "modules": [
+        "workshop_demand"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/departures.json",
+      "sha256": "636dae7b3e4def0eae0e52a96e821dda7ae90cbce8848d92f897b9fd8d9f6edc",
+      "modules": [
+        "field_departure"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/depot.json",
+      "sha256": "47f63e0e690d8e49a42b79ff94de40e3aacbafe03132dbc92054980dfdbd2353",
+      "modules": [
+        "base_depot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/discoveries.json",
+      "sha256": "02e031ed9c0a2d9a788c1abf30cb4b37d822785a61d4db696c25a1a85aaa39db",
+      "modules": [
+        "field_discoveries"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/farm.json",
+      "sha256": "cab7fe07c2f4e823a4912c3326b2d3b02f3b614afb84bb2ed58a2fb444989f9c",
+      "modules": [
+        "farm_orders"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/field_path.json",
+      "sha256": "5aa78991d5fdf87cb0da33b0ea820aa047b3f435cbf74477b467074b17fd6a95",
+      "modules": [
+        "field_path"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/finds.json",
+      "sha256": "26d2f32ae657aa7eac4ce6e991a6f64b15e427090913fa1eb6a1cdb64c174f37",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/first_steps.json",
+      "sha256": "8cdd054f437e29627941ddcc2edf381466ecb36582fb40650b44aafda337d3d2",
+      "modules": [
+        "field_start"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/fitting.json",
+      "sha256": "f0d39a099450474865718247928e421ec4860ce47cc00b4a45b6371bb51216f2",
+      "modules": [
+        "part_fitting"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/goals.json",
+      "sha256": "bfd783e2cc39c0b125ef77c60c8a82b30bf7d6e771982cba715d01f83b765a88",
+      "modules": [
+        "field_goals"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/haul.json",
+      "sha256": "5b29bb8dd047ead4a158671e79c727dcc25c5d48c7f8c58e8f04ad1509ba9846",
+      "modules": [
+        "field_haul"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/journey.json",
+      "sha256": "700038d370fa7590e74e12adf1a75a66ae624cf26e1d32e753f3c8b4d608f3a0",
+      "modules": [
+        "field_journey"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/limbo.json",
+      "sha256": "d35d2417f8e3f2b8a21412ad6fb8d795732cd93fe7fd1aa6fde9034cbece6997",
+      "modules": [
+        "limbo_trial"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/loadout.json",
+      "sha256": "cd5abd05294953bb3ffe0614a4e28525ddc6313a227366c19c5845926b4a7320",
+      "modules": [
+        "loadout_review"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/logistics.json",
+      "sha256": "a236b4d50a5474c58bd6a580af9841ee7c9ce1bc00680af2281c921b14fea680",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/manuals.json",
+      "sha256": "cfba7f40d267932f8cfdcd90bbce5573a193919ab592825dea3ebbbf311b25e1",
+      "modules": [
+        "master_books"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/market.json",
+      "sha256": "72624e6e15ca087c40710c8a4f15d6c88f9837884c1fbc73c124454e832be711",
+      "modules": [
+        "field_market"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/materials.json",
+      "sha256": "9b3fad0f86a9333858ff5ca35e9ecce6f24bfc0f84b5f0c0241d3bf8e1ad8ea2",
+      "modules": [
+        "master_materials"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/notes.json",
+      "sha256": "6577569fde0ce7243faf100da26dedf974d5fc424dbba7c14a1cf9ab8a2da111",
+      "modules": [
+        "field_notes"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/orchard.json",
+      "sha256": "1b59563be6939bf263d9f8006577ad0437cb8c97d70ed9227c275c158adcc70f",
+      "modules": [
+        "field_orchard"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/outfits.json",
+      "sha256": "32acaface34c07bd0a5ae45b41e2aee7f2ab0375bf8a4bf263869b4fcd364ad0",
+      "modules": [
+        "master_outfits"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/outlook.json",
+      "sha256": "7a71e628163943126eece3fc164853161406773e1ec62d8457d106c841cefee2",
+      "modules": [
+        "field_outlook"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/rations.json",
+      "sha256": "aa77804edec1069f58a392ebd5790aec539ac7f600cdaed45c5a1d5bbd06d560",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/receipts.json",
+      "sha256": "9856074c6deb68aff10542a5c790e1950cd890b5c9c68f382d4979b515ac5c6b",
+      "modules": [
+        "gear_receipts"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/refit.json",
+      "sha256": "36432dd03dc98dff72187b3f7c8ff525e9a19f7392948fa9fd217ccaa7539f91",
+      "modules": [
+        "reclaimed_orders"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/relics.json",
+      "sha256": "07044e40a6f8feb8cb743f02619adf2dbf7ba5f07db301526e762d1a69503bdd",
+      "modules": [
+        "relic_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/roster.json",
+      "sha256": "2f0194c903b7227bb03eabc846d9edb1c47430ca1433cfc4831c253b9b0c6763",
+      "modules": [
+        "set_service"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/routes.json",
+      "sha256": "a0ce7ac3b8ced9f6c3bb2e630084fbe591cafac161b047a911b681cc4785e562",
+      "modules": [
+        "milestone_choices"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/service.json",
+      "sha256": "ce6a3a2723050bf7d2a5c3d8ad5e917731cd33c5f23de1b801fa66ff24397962",
+      "modules": [
+        "industrial_service"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/stations.json",
+      "sha256": "2f9f0ea9c180d1b778b2f0757aa70500474e850abd836f527b28045652113b67",
+      "modules": [
+        "station_demand"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/suits.json",
+      "sha256": "c8dc067b34ca91e3614c90613766edcdd62318770352bf6f5ad8b34e87ceeba9",
+      "modules": [
+        "armor_sets"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/surveys.json",
+      "sha256": "c4856fee8421f525de7650af4d50494f7b7ad11d7d5a8398b21ca51875e6cbd4",
+      "modules": [
+        "field_survey"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/tasks.json",
+      "sha256": "43ef36bceca2c9178cd4734822cc9f4304aea56b49dd36fbb0fc8209ed2a76ec",
+      "modules": [
+        "task_lists"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/tempering.json",
+      "sha256": "b89356bdc6f38a95c6a4b92db76c44670abb83e2af63576f38f51d675824550f",
+      "modules": [
+        "arcane_tempering"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/wandering.json",
+      "sha256": "942c0a92288f6a452886c4658e7ad583d7a278cd0f1777df40d4f4d8dfb205c7",
+      "modules": [
+        "wandering_barter"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/weaves.json",
+      "sha256": "d673be399cb87452cebc157617979b95cd03ff01b2675b1755f41d6248f9441a",
+      "modules": [
+        "gear_specialties"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/expedition_exchange/wheels.json",
+      "sha256": "345708140c8273fa474596f92a7b990b7b540f89a049f73a60b9fa9ed49e65e6",
+      "modules": [
+        "precision_supply"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_bonus.json",
+      "sha256": "0d8fc4bd277691751148d4dfcbf70d20c571ccba76fa517549d6dbfca02df5e9",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/lostcities/chests/lostcitychest.json",
+      "sha256": "70b7372ae1fc7c76f66933eed3435a78c36585994a45dc6e3ef45db8ad59c739",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/lostcities/chests/raildungeonchest.json",
+      "sha256": "74fe24057be5ed65c324906b963a0aaba9e7b05d9c01eec20fc1c4a986443402",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/buried_treasure.json",
+      "sha256": "6f8f4ca6adfbb02ad16607ba47470d7633efe01fa8a3bf08a3a5fcf3adf2dfef",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/desert_pyramid.json",
+      "sha256": "fc2c2f346374fe0e85e4c7b1bfb8a0d09507c92a8f4088e886a8234ce273a45b",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/end_city_treasure.json",
+      "sha256": "4db91106b7f64637692f62f837ed79b103cc4adddb183a4c0bbecd5b44542252",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/igloo_chest.json",
+      "sha256": "771ca34736c76a93065154e520fe1b76a69ff76a1c6011098a0980a1df1a8931",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/jungle_temple_dispenser.json",
+      "sha256": "f8b8dd857113e316de499d1d6825ba8c10da60dadcc9a33ede9f885bbc9f9e69",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/jungle_temple.json",
+      "sha256": "05f9df4a1074f997a552468b3e5a8c557587e1fbbe31a4ec85f82af6ebd4143c",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/pillager_outpost.json",
+      "sha256": "3f4ad6b0fc6605d168ba1fac1904ae40e87b446a7d616118426e4097b6a8cc39",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/shipwreck_supply.json",
+      "sha256": "c1e159eb6ef0aafd1d82e62834fddd1841dff551af71222b8d611bcab9b5656b",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/shipwreck_treasure.json",
+      "sha256": "740f179a6258120c8624c47e4a50bfb29d799c4fca9ab708eacf84ad789c16ef",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/simple_dungeon.json",
+      "sha256": "b324901988eb07e0d9dd61a4e6c5119143332ebb7433eae3433af5c9b133e61d",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/spawn_bonus_chest.json",
+      "sha256": "5fe56111bf95c4300e7251751257c82d4927da2d9e09b608bb6ef63b60b56cd8",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/stronghold_corridor.json",
+      "sha256": "663c7ca497fac6b8e17dbbf768aaf115e8e24e7eca98f8689718951c238542fc",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/stronghold_crossing.json",
+      "sha256": "3e6186ce8321bc4634aa01fa303e69813b61dd1a837d356dee83c1b4e404a8b3",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/stronghold_library.json",
+      "sha256": "6714b86df5ff93109dd4eab342596addeed3d8fd3a7fa2cf329810b749ac3d2c",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/underwater_ruin_big.json",
+      "sha256": "00bc0edcb273b4d140ad394eb8b17a7189e5d63ca34131333738d9df106e4f54",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/underwater_ruin_small.json",
+      "sha256": "7142c444b23bd349d8542f656ca3beafedf52445cd4a0ac175890de86bdd175b",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_armorer.json",
+      "sha256": "ea7762ad9728026b38b7d2f8c227a09decb33ecd81b5fbc9422f88c04e87057f",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_butcher.json",
+      "sha256": "9bf69b71383a6d4b27cbb14835f5b399ece3ce80594cd730d5915c94c433cc38",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_cartographer.json",
+      "sha256": "4d7182577f126aab6032b75c567afc0230cc67d4ad1fa3df047b3b19e00daa41",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_desert_house.json",
+      "sha256": "62cf05a1d7bd44b8d19a1e4cc49ec21d6ff180f4a1e95f026a984ff34302e749",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_fisher.json",
+      "sha256": "04cecbafd636fb855a6a1309635e2823754cfa8f05b96b9e5738865a8cf1c28b",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_fletcher.json",
+      "sha256": "a53040e382a7b57c7701515459f87221cbe08188c7c4fca44b8608bb4180dac7",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_mason.json",
+      "sha256": "d8dc469ec4cfc841f6c253f78bac4e979ffc47f4e32cad9a1aa222e636880d42",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_plains_house.json",
+      "sha256": "e88bb80205c89c7f7dbc95c7dc193ff6bdd63fa1638935540279ad2027b7c425",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_savanna_house.json",
+      "sha256": "1ae330e547f9b50ac2a63c4a4e4eb7243b4770d94c751d41f6bf1120de5051c4",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_shepherd.json",
+      "sha256": "b3bfb6b2fcaac4dfe058bd385ad53aa0c22c57618025aa79c29e91c7a2e335b2",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_snowy_house.json",
+      "sha256": "708c168b4212d6459ed28f1a39390848ab8d0c59d7ea41b6c50f4b35768d751c",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_taiga_house.json",
+      "sha256": "f5d83c997c24cb795106f4c4ad29844d25269280b31dacbddd19a51d66601860",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_tannery.json",
+      "sha256": "fa2d3054d0e811917d1bd088437f129be1dd6195105018b365260a7653f2669d",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_temple.json",
+      "sha256": "641fcbf8013270aff86c07bf00c57f4cb61749ad3972a4632c642f24ec22f25c",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_toolsmith.json",
+      "sha256": "34caeaf5ba4d83707ae3e7e3af6afb6d76f666f06737f2cb1baa57c681ad4df4",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/village/village_weaponsmith.json",
+      "sha256": "0ae17293006c03263f0d07e60d5874c0627f3ca494e7405864a6aee2ef3357b8",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/city_wrappers/minecraft/chests/woodland_mansion.json",
+      "sha256": "9cb58a22daba0dc694d3f5d6ed0f3bfcdbcdaca65adeb22fc67d5edc89729c83",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/rail_bonus.json",
+      "sha256": "c0e5b6f1e411fb1d274138f8d5e9e19d7c0712e92f0bc2c5b2ce5d8ffd1d6ab5",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/rewards/early_crafting.json",
+      "sha256": "a56371b7adfdb3783555a1357cf53413694e457a3a4040c270c3d5339d3ab171",
+      "modules": [
+        "progression"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/rewards/early_expedition.json",
+      "sha256": "e3bd76c22541750a085e1a7acb6aa429c844b3510af61c18fe25d89d0b6217af",
+      "modules": [
+        "progression"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/rewards/late_tech.json",
+      "sha256": "68cb7cf9615b542c210380237c2e5095c055f706497143cc159a97b98492fbd9",
+      "modules": [
+        "progression"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/loot_tables/rewards/mid_processing.json",
+      "sha256": "39a148c6cf7d6f4b9fdfaf8fb47e538f1e970591d36e49e0d2aa80b4dd0fb6c6",
+      "modules": [
+        "progression"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/assemble_azure_kit.json",
+      "sha256": "f35939726568b03c7ddab720b673e6328d2cb8a9dad8acac183ca1ef941bc655",
+      "modules": [
+        "industrial_kits"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/assemble_crimson_kit.json",
+      "sha256": "f7c3ad33c9bab8efd72b0a8b4a3cfb6120f0c3344e78a75b01cbab513be445f4",
+      "modules": [
+        "industrial_kits"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/assemble_massive_lamp.json",
+      "sha256": "30a8945761895c3a19360f23f7ba9a6710c1e61ae27703ad92b31478864e639c",
+      "modules": [
+        "hanging_lights"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/assemble_massive_redstonelamp.json",
+      "sha256": "d8d54bf0b909e1d010281a493ab9761d734ebe64f75fa986c199cb00861ec412",
+      "modules": [
+        "hanging_lights"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/assemble_massive_shroomlamp.json",
+      "sha256": "485f2c6fc0bd68a4cfbbc31ffb7a9a3882707ecab57b15fcb44c85159a8d31e6",
+      "modules": [
+        "hanging_lights"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/astral_azure_kit.json",
+      "sha256": "64a5bf515df7627c33a751204eadd4a0fe62697276d741a090b3bce73a00c17b",
+      "modules": [
+        "ether_industry"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/astral_fiber_mixing.json",
+      "sha256": "e96aa5a1e72c0493df0dbe9e1e5075fb736470a9b81806cb09cbd5055563b429",
+      "modules": [
+        "astral_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/astral_fiber_weaving.json",
+      "sha256": "f25cf177e8a12942fbe794f8e272810659512ce91458b16729ff1298b515d68d",
+      "modules": [
+        "astral_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/astral_rod_mixing.json",
+      "sha256": "fd70d159ebefe605c38df39da8cabb93f1e9ead6679ddba2d6fe5ca1deec9754",
+      "modules": [
+        "rift_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/atlas_frame.json",
+      "sha256": "cbd893ecc09c9ab0997f04affce88b34dce5ba0b0ded65d2d00daa682fa65b53",
+      "modules": [
+        "chart_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/atlas_map.json",
+      "sha256": "298011dd34c2a607280c73a751134dd6e839345c97dfc069cce9d3f3166c5d9c",
+      "modules": [
+        "chart_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/atlas_plume.json",
+      "sha256": "57bcc4dcb9b35f28e0666aa54ab8ca0bbade9137f846cf6cc94f019ea449d38b",
+      "modules": [
+        "chart_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/atlas_quill.json",
+      "sha256": "3cff773cb6e2c59a9aabd7323a20f8c70d431024b1c25a29f64b63ef64e3d3f4",
+      "modules": [
+        "chart_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/azure_electrum_arc.json",
+      "sha256": "88e12c7fd394e286f912a070eac3997eb23dfea97bf4bd766e12d6ed87bcce7b",
+      "modules": [
+        "gear_alloys"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/azure_electrum_mixing.json",
+      "sha256": "0b77d06d162303cace76a421f1ae8e5dd98ad76609f43dfe991bf47eb139a5a8",
+      "modules": [
+        "gear_alloys"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_cast_concrete.json",
+      "sha256": "2cb5fa5ef8595042c66ac5773643960d01d2186b3439f808c217b55ae97e5ad2",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_clad_concrete.json",
+      "sha256": "315c7a57a3cdc02f07b2f5ba64f72b50edde9c31d7929d731df87be887fcd487",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_black.json",
+      "sha256": "189d2c0eab30bc59ae44cdc62b6f5e0ab85fb81aa73252b07af9e5278f8edee4",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_blue.json",
+      "sha256": "683a2a1796189545faab60dbd916c66f68cf4a85e5a3ed1432b020bdc8a8b9ec",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_brown.json",
+      "sha256": "aeb8c71faa93431064ca2724ad5dc255666867e192ecac1b9d0d90ac98ef0148",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_cyan.json",
+      "sha256": "9e0f503a01803effeabe734a196f367555aec9382380ca615ab22f5e7f93ba04",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_gray.json",
+      "sha256": "a6b3ab3d20b55264f94bbb89db0dbf0e01a6596ca22682cc37eeb4bcc592d868",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_green.json",
+      "sha256": "e9e5163d97cdee1f3519cea21729ea603fcae9a2354f3f5be9eaca30f646f944",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_light_blue.json",
+      "sha256": "edaea5dac9c7f7b8ebec933719d2a7da4498ceef4a2203f9e1fa99fb36144334",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_light_gray.json",
+      "sha256": "e835a1b4102f7370feb76e1d625ceb0d04e788d3a39a33658fe1ae0de658bacf",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_lime.json",
+      "sha256": "6fb65a7a6d985da2b79ad04b787c832a92ae60822084f337d92fff5d9d398fac",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_magenta.json",
+      "sha256": "f944f6eeb7a66d0b1de0f79ba0c9bd56f730fac60eeeef3b5469e7d7ac7733a8",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_orange.json",
+      "sha256": "6d84611741de3fa7106581cc0309de0400a3035df3f0919e1cb0255cb349403a",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_pink.json",
+      "sha256": "b64b148124779e78af2a14bece2bdf2dda63781ff29d38576bd7f3399863579e",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_purple.json",
+      "sha256": "c2602e9e4253b07f1c11ce38126f87dce3b4e5dc77b3faffc08915412084e085",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_red.json",
+      "sha256": "5acf3aecad09377ba5eb8557791352498404ff891eefeb960b0c48ad708bc29f",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_white.json",
+      "sha256": "72f15ac368430247ea7556cb0fe9ad62567f864d34e61d7662978090ae7d031f",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_coat_yellow.json",
+      "sha256": "dcc59460f8d641935c655647d83dce1ec89c28ebf73112a499e46fd92eefe357",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_allium.json",
+      "sha256": "8391b942f0713b5633add3afb9074caf02d2c236873b136fb7aece8c06bdfc1e",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_azure_bluet.json",
+      "sha256": "f7b84e1f2bf9836fb58c9f9b2bde342c8dc938c087f566ff9658fc2245b8f466",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_beetroot.json",
+      "sha256": "a8bc19a3b155a990e6c0d567f04c0d6a1534b0cf5235d65791735e9e95565d35",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_blue_orchid.json",
+      "sha256": "c3af9ce878b4cbb5b4223f622596397ee4f1cfef886be66539137d5ad25be25f",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_cactus.json",
+      "sha256": "370d4d2285d297049594b2a19eb9a4eb689f3b883021f799840b372b09817e94",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_cocoa_beans.json",
+      "sha256": "6757a31bccba6f6c3b2f819ba71f63a433a8449ac9ca31dc3edd804d92b74a2a",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_cornflower.json",
+      "sha256": "08bb7c2746b411e12362e037dd40960f0cbde2f61f5860efd020b694f71877a7",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_dandelion.json",
+      "sha256": "299103a47f8a27d1c7205b83bf8ce1ec06d4450aee8ca5af336dc935c034a3c6",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_ink_sac.json",
+      "sha256": "f413bee4c9db65f9496896f6ba2d34d661a3d3f766ba497005d9c6519b555bd8",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_lilac.json",
+      "sha256": "39bcb41cb4e9ef12e03ab05f2ec1ea863fccb4dba169033f79953aa3dacc53ec",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_lily_of_the_valley.json",
+      "sha256": "5a9194a35f62e6375f98ba245c9112dabb4c286b179f98732c5e5fac78c5bbbd",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_orange_tulip.json",
+      "sha256": "46a31418f66790a9dad4246a8cc1fa11f226437c4d5bb762e537ec3516bd72b8",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_peony.json",
+      "sha256": "798f6cc6e648cf76d2ae41cc89cd59fc49daeea199e5d7c6c7f7b1e9d5b291c2",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_pink_petals.json",
+      "sha256": "1a4d95630ae204e125c96528e22d2d42973788a4abb8398bdbe27b6eb2688223",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_pitcher_plant.json",
+      "sha256": "eaf3aafc38728134cb8bec0487a87f66f54a0874cd99e5efbcede7ae82d01191",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_poppy.json",
+      "sha256": "1c78c315d6e0c2b3b71cc9bf0b9fcc8579d25952e1a4819dde45a250b9f3ae02",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_rose_bush.json",
+      "sha256": "80b1210d7d0b5b423c384db03e3cfa29a8fed744aebc50dfacc9effb65fd9dd6",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_sea_pickle.json",
+      "sha256": "9f27796f3f44baaa79f14038cd09f32d8a43a073fada8e2d04b476fd484053a0",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_crush_sunflower.json",
+      "sha256": "1a97fcfcae3161c805b77baf2bceb96062b27f1deaed7941c016753df945d070",
+      "modules": [
+        "garden_pigments"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_form_hempcrete.json",
+      "sha256": "ea8fdbde66c7d4449a8041f858093a5af9ab2126423ac5b2a6f3ca4762b2b558",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_frame_alu.json",
+      "sha256": "67c0e6e091e611aa2902d8bf1a3116897eac04dd8c37051b67bc720cef2920df",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_frame_steel.json",
+      "sha256": "dff7cf7e53cfedae106961fbbbdacbd9cd838c80a4cc194caf847600da16bf71",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_black.json",
+      "sha256": "e9f284b48415269334de8da3bdcdb8021ab771feb4726cba4a161fb11913c8db",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_blue.json",
+      "sha256": "4284582662f57c747b27cde464722aeb4a5fe09134b52fb6277a2117b76594f4",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_brown.json",
+      "sha256": "8a14eead6c2f55ca47b0cac99c655bfb894069f16453a773cac8e056d3106bcf",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_cyan.json",
+      "sha256": "9965ea97f874717292ae02bd7eb889856f3847f4e8d9bdbc627449d0bcebf683",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_gray.json",
+      "sha256": "875333326c5620d379c2ab3992acc6ab3dab24f6238cd41d4490611ea233439b",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_green.json",
+      "sha256": "19625d1d791c73bfca7c008019f654f20ef5416ebc1eb256aa60fbded86a2f78",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_light_blue.json",
+      "sha256": "33d507bffde1033bab24e22414c8a2efde40a11b0a7ba11bde27889be4773087",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_light_gray.json",
+      "sha256": "d85f61edf1f2230a2d828f3bbdd009427f3aeea8b0907163e788b34102ed4518",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_lime.json",
+      "sha256": "8fb2bad0dfb69b1fefaa92bd32c6393e8f544c0effa7831137a44d7dffffa83a",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_magenta.json",
+      "sha256": "7e23dee9a4643bcb406c4157e8d0697d89cf5d717bab336d80a93dc8aab5a901",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_orange.json",
+      "sha256": "3d993bf76ee54b51694a1a079d499aeb67d0f6475ffa19c7ef3eed203df4cb1a",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_pink.json",
+      "sha256": "b2caf6864c4e35b1fb4f89d8b8f31ddda0b3de0a754b7da21419b6c069755acc",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_purple.json",
+      "sha256": "fa980205d449a855cf0926d610ad584766abce54a36fab3c845cf43da6f4cdd1",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_red.json",
+      "sha256": "24e4f180ad0d2bab23e173ca5cfeea6b985ef46269dd1b0ce91af5aa93a423ec",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_white.json",
+      "sha256": "18db4041c779433b62db5fc79dfd54d8aae961feaba1bfead32491c2584d407e",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_furnish_yellow.json",
+      "sha256": "853933cceafcf88dc50aac226818ab975af22929eb89d098e9c9385d01f5766b",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_guard_alu.json",
+      "sha256": "75834be1a0d1e12e6b3c27c6397781bc1f652e3caf42b4bc53f1fc6583ca70a9",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_guard_steel.json",
+      "sha256": "68438466cfaf72c14040af345cbf00caa2689debff2936904c29d6327084a778",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_inlay_dark.json",
+      "sha256": "0543483e4775fbffaf7f93d1c3a1e31837b90c1ac32ffda326129686725ddd57",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_inlay_green.json",
+      "sha256": "0505a70c9557fdf0dac88a63e866f67d83460cb8f18e6f9748232358c7662400",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_inlay_orange.json",
+      "sha256": "649ed83a33df58bcb97b9f6a3d35d51e78ba8d2d964f46f697779fe7ac75f38d",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_inlay_purple.json",
+      "sha256": "4e78563524ad2b8625982e0c7ea3fb6a945e8ff81c250c9086d5e007b8daef9b",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_inlay_scarlet.json",
+      "sha256": "1bb2ccdbb564bf8210d0230d707ad47d4dc5c894f4e4b6745ca89c8a48ac05ee",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_mix_argillite_lamp.json",
+      "sha256": "f30735f2c268786436c34416702cd543c93c8e047810dc7fdf3d59854c2d9834",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_mix_sea_light.json",
+      "sha256": "490248aa004e77222b3181c0d00b979957c9b027cac3589a4a19e9d3a0453a19",
+      "modules": [
+        "fixture_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_mix_signal.json",
+      "sha256": "26c32119a34092cd33de983cf50d62ca42c7484557565fddaa7e5e4981e3fcec",
+      "modules": [
+        "fixture_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_born_in_chaos_v1_dark_stained_glass.json",
+      "sha256": "45a104bb4e7d34a05eb84d0615323e16005a5fa0928b1803bda059c4327cddfc",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_born_in_chaos_v1_green_stained_glass.json",
+      "sha256": "ce28837970cab2a1292aeb446fdf7c712a78419c311232f9d4a3a86f591188cf",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_born_in_chaos_v1_orange_stained_glass.json",
+      "sha256": "b17093c59dd6a6481ceb37bbf016f4bf7d76f52ad15beb2a42c1cb937cbc2254",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_born_in_chaos_v1_purple_stained_glass.json",
+      "sha256": "0b5155ec7aa409b2dcf0307a60e81c1f51fa9466fc7f5c0153b372264d7a8832",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_born_in_chaos_v1_scarlet_stained_glass.json",
+      "sha256": "bec89b7e81d61e3105f503eaf2140934d8f7f72a271c72d080f133bae7afcf73",
+      "modules": [
+        "carved_glass"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_acacia_window.json",
+      "sha256": "7028ab6c27c537bee654d93cfcf4e1cee38bbdc38721a859150ba0d0be6b999a",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_bamboo_window.json",
+      "sha256": "52c25eeca20c29538cd92facb4d54595f72671821a8a2f259dedfb38a7524b50",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_birch_window.json",
+      "sha256": "230b9c7f98e1fe72ded7c801a7fa1d5130f5b822f38c07d586cf4ce4bcdb2f7f",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_cherry_window.json",
+      "sha256": "1d52d72c63b1d03005af74a77129eeff928931165a1f9930c8490ffe893ac15c",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_crimson_window.json",
+      "sha256": "db4163f9d696bc25e53d6796a9e515c7fee0b68b4189932bdb5e10d36eddc435",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_dark_oak_window.json",
+      "sha256": "7aa5599d8b06fa5238966f77df4edcb4641cedba8b2df1d5351b5b3e42b4fd7f",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_framed_glass.json",
+      "sha256": "df0e1cb340083c63e4bbce683cda09aba97a2b7729d1a610370203179ae8b102",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_horizontal_framed_glass.json",
+      "sha256": "e2d771d47fa9eb8ee060ed98d0a18a8b6f36cd41d76267115328f6a81f3c5c53",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_industrial_iron_window.json",
+      "sha256": "18874f76a96d987193d644bddd1e48e37c2de089fb17fbf66e0ce3bfc65c15a7",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_jungle_window.json",
+      "sha256": "66153da16ba29311c61b50afdfdf3a08e79800babf2baa4baa677508fb477372",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_mangrove_window.json",
+      "sha256": "e7be9e3032268dd6600a552f8f3121b59c98d200c9dd29546063bcf445ac58b4",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_oak_window.json",
+      "sha256": "1f6a0022d6ef57695f655c57de2e4d1dc7b782b2ef7cd9dcae4643e9c4829833",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_ornate_iron_window.json",
+      "sha256": "6d457faedb07e1c3334b18687a27187f6c51567bed34451117290ae3073cb508",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_spruce_window.json",
+      "sha256": "3197323f557b8fd71ed822fd718aee3d4648104e5d250092fbb253033045f7aa",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_tiled_glass.json",
+      "sha256": "b01f4594348d873a8646caa1fac061054da07c7c279f827a99f70fb03b198fc0",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_vertical_framed_glass.json",
+      "sha256": "e856e1d96b4131c0a1335671f548d2fa0e7ce308fa47967a47209c0e55ef7e89",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_warped_window.json",
+      "sha256": "36d6e31617b7c754c788a75b7327851161579fa895f93baff109c502e9499273",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_create_weathered_iron_window.json",
+      "sha256": "45432cdb8eea2288c757f3829517b0d9be4ed3a4b6b0261233c0cecd2da59ede",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_black_stained_glass.json",
+      "sha256": "0b071aec0c885b99f10c268fa8e25f04ea5c538cf17eaac3fc3822d9bbd879f8",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_blue_stained_glass.json",
+      "sha256": "f5f4a23d210779f6959184673f9bbd72b9ddcc7a2c973919f0078d0425a70b96",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_brown_stained_glass.json",
+      "sha256": "b691f71291ecdd9c8b5617af6af47d4c035da952983273d5fa75d6e13e32dca7",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_cyan_stained_glass.json",
+      "sha256": "22ebf256ddeac2fc77a571fec9049661a0eb0ff7b7cd6fb873269bb99f91b602",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_glass.json",
+      "sha256": "2cc0185e2a402c7e0fe5b19c65156c4365868ec392c9fbc170d5c939b685ba14",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_gray_stained_glass.json",
+      "sha256": "5c12c44b9dc11ba19bf86949c8694e87f47dc3b3ba5bcc2d59ddfc8882bc9a22",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_green_stained_glass.json",
+      "sha256": "ed4b4d746168db82d579f519f7abafae9e573c07ca8e3c356f2f2bd94ab0d83a",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_light_blue_stained_glass.json",
+      "sha256": "fb338923a8207757d543b994c03614984fdb022c0773c66e836498019d54a989",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_light_gray_stained_glass.json",
+      "sha256": "0b6d03df16ad8664c9db7d0e05983e2137f54b5c824e792e5a22e0481861fd16",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_lime_stained_glass.json",
+      "sha256": "5836ee2bc0e47c59e87b3a374fb1c3d31b8ce33b66b359233e92cff61cc12de5",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_magenta_stained_glass.json",
+      "sha256": "a99739afe747918ad8ac8379a7da40bc7be2791ada78ddcbc7ff77164cf3f9e4",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_orange_stained_glass.json",
+      "sha256": "8041aaf105d14b6d89833a6f7a00c57e4f12d2545a32d86c8c2c70e10228487f",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_pink_stained_glass.json",
+      "sha256": "6aee6eda161abb355dd6c0753ed3e2dda411929c903fa07140968e70f8f47ad2",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_purple_stained_glass.json",
+      "sha256": "d8de51310360760c1e2df5abe67235318e61d7cfc1e923f3737a5e9995e12c47",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_red_stained_glass.json",
+      "sha256": "5df6e369ce29840ddd2b35970874c9809b4893b861340db52a956772c78f21d1",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_white_stained_glass.json",
+      "sha256": "74e4e06ebc19fa48af71f13ebc77f012c224b8a08202ecbeb0fe65642566d7e1",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_pane_minecraft_yellow_stained_glass.json",
+      "sha256": "34d71cce5f9348de7e0bfbd8b6b4e9680dd16292381172b3a6e401b49689e272",
+      "modules": [
+        "window_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_press_balloon.json",
+      "sha256": "57998faf3f95131a5e999f2ecc8d032f9f8abdc76e87e7a908cf1f7defeeb66c",
+      "modules": [
+        "fixture_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_press_curtain.json",
+      "sha256": "f6658eac1ba4c8f2099190cafd1398ba06377fd9318886551fee91b33c5c4073",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_press_cushion.json",
+      "sha256": "fd652d62083abf0160a513849d42fdf2d6d6daff6345901fbb70f369610a18c0",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_press_fabric.json",
+      "sha256": "a2ba6486a0454612bfc99d2d936d8d085ae0acfdf6a6536463b87ee12955f80b",
+      "modules": [
+        "hemp_interiors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_press_iron_shell.json",
+      "sha256": "4f63e673f90d26e1f8ac059aaeafa7ea4de721ba4d633b8e6fc77aefacd96764",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_press_ladder.json",
+      "sha256": "7c058cb6e2f8c1ccce245b48dbb1353d0894984b52a9ae7e0a492e04f5125907",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_black_concrete.json",
+      "sha256": "fe1f2d534d47af38758b0ce2e46c0e68cdad57e723e155c26bbe7bdc818674d5",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_blue_concrete.json",
+      "sha256": "d4a71a6656418e4c2b173f69486ff2e3e229a05f7baccf567d0c27c9a3723b6f",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_brown_concrete.json",
+      "sha256": "30e66d9b70dc951a1c8b6a5d4785b81514df21f5c78453e3e80ece6fab2432b7",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_cyan_concrete.json",
+      "sha256": "a262b47cf9c4a380dcb0377584ebc886e04799af150e776deb00aeb30feb331d",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_gray_concrete.json",
+      "sha256": "ef14413f3bb50c566fae8b5e633336559cfe4917fd0457725b8c85ec5922e62b",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_green_concrete.json",
+      "sha256": "1bdbaac93bdc752cb7e4186240c4fcb4128419a007d8676e51cc7a5e8a1a4e6c",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_light_blue_concrete.json",
+      "sha256": "a497a78d4570c88e9f9ae25836b2477c2520f24759ce6a0a451c835c5af4b4a5",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_light_gray_concrete.json",
+      "sha256": "fd8f9633d21c61b2092733f967218b623b86ca261f84f884b1f6310d56d7598f",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_lime_concrete.json",
+      "sha256": "4d693592cd0bc20fd1a246a79250e16e1dbc4613fb9124549c91f281cde250d8",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_magenta_concrete.json",
+      "sha256": "33d2160a576d3f36019a168ba5c6c5e445dd81ab50e3452b97c5fb6b3bdcd014",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_orange_concrete.json",
+      "sha256": "0fbbd73262926fc8016faaee4c149a335d261ff3b870d0fd815373596b370c36",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_pink_concrete.json",
+      "sha256": "12c713d89f446afafb94677478a1e03698b6d052243774cb84bb409af27d4dc0",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_purple_concrete.json",
+      "sha256": "1d8998c8408b852aa62c8fbb29a9cbddbaa8df6c7c563f19cd7f468dda3315f8",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_red_concrete.json",
+      "sha256": "e9f46d7752e161c129fe80a0929abe9483352ddc3d0a7ff365712aeccfdfcbd6",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_white_concrete.json",
+      "sha256": "670718d3c901812316260dd7c4b7678eb36d20c0f220ce686a9cdf4036bfe825",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_set_yellow_concrete.json",
+      "sha256": "6d4810981c501c64c16824b99104f13ff4cab8f4481fafcdc32e90c1aeb6adde",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_shade_glass.json",
+      "sha256": "6a5bb4c50fd1900299ba3348023d260ef30ca16c6323feec12c16534c7118211",
+      "modules": [
+        "site_building"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_black_glass_pane.json",
+      "sha256": "3e80f0793aa4b40091ec3d6a2c8b0d4f13d18b5d76cc61b230049de52a9230eb",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_black_glass.json",
+      "sha256": "ba35a603de5895c125916a795cd6444d08865c7c2dc70223d5df2607493b14cc",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_blue_glass_pane.json",
+      "sha256": "d8a706753fcb40d77dcf9dced4560f889e9265d4d47477a685490e6ae89786cb",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_blue_glass.json",
+      "sha256": "24abff659ceb860e5a35b969a3310eef4cca59052a7f2f18ab8ce68010f744eb",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_brown_glass_pane.json",
+      "sha256": "05a64f891e455066a8a506699342126c47d409ab2c0f26621a438159f06f1084",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_brown_glass.json",
+      "sha256": "7b28215653c396f6681658c724f0425d77a79aa38b128c3541754713d777256a",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_cyan_glass_pane.json",
+      "sha256": "28ce806ce1f14dbcbbb634bca54537868327e2492f6fd4256d8f8da87dfb9658",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_cyan_glass.json",
+      "sha256": "313c2f938f67780cc12c08418562b72e90951bced2065a94c6ed8a6480361105",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_gray_glass_pane.json",
+      "sha256": "04fc686fbf6cf72daa175bb94debbd0b28e56a9fb0c671aa41862296403aefc3",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_gray_glass.json",
+      "sha256": "9bbaee18bc4658c2fd38fb19f5e6fe7cc9bdbaadbf68172fd5ded9276c18bb65",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_green_glass_pane.json",
+      "sha256": "0c36290efc64c3a2d8bc022cf93cca68f4d7ed62f8476f26d2855f2266f5710b",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_green_glass.json",
+      "sha256": "2c49e676c404e3c9772412d8a0ecb4f7e3e2d2912f369f50aba72ee6e3932f9c",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_light_blue_glass_pane.json",
+      "sha256": "b6862e6a2c13ff6da403f22238e0f668c205d28e8676b41317fc4cbc2c71a416",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_light_blue_glass.json",
+      "sha256": "c146b2a2d54a10ad6b0013e0c404035e78124fa088af24a0cdea10ec1b77e775",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_light_gray_glass_pane.json",
+      "sha256": "10218a8928ce5494545423f724bbf3b5cac360af64818d0d92e2b882f8df5570",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_light_gray_glass.json",
+      "sha256": "8fd6595a85680b33e30b1f0c688126832577489cc837ae1ad13f9da5311a8ecb",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_lime_glass_pane.json",
+      "sha256": "dcaa484d1475da85f97f3da2e1bbcb89104fde5d86348fa41db8d3d0cd3c28f5",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_lime_glass.json",
+      "sha256": "0489771819da6e833845f065075ca8f51537329944849230a787f3eab89f8ec1",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_magenta_glass_pane.json",
+      "sha256": "767052897068742fbfe7c0550cafa4d7dc8d89f6ac0dd98d555177651ab8a0ef",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_magenta_glass.json",
+      "sha256": "42d2aba46fb96cc699008fda9ce607cda8686fb4be6b3b5f236b5c45db44ee24",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_orange_glass_pane.json",
+      "sha256": "b9e7782711dd44e0f0951a09d89c1e6a526d13eae034060c39b1ded45d7ba3f6",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_orange_glass.json",
+      "sha256": "6d22eac0fe62449d011bb96dc2ed2d95a7d99c76cabb6df6d00fd4e2eb97e71d",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_pink_glass_pane.json",
+      "sha256": "102073aa07823457e17d876b21b108faf06d3aaebfed16f77d10209afc04c8e4",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_pink_glass.json",
+      "sha256": "cb46e70dd0988678df2bca6f9ae2adc91f87813c3c29d94bb5b0cfadb4685e96",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_purple_glass_pane.json",
+      "sha256": "af167512890c2253e26b7a827dbf81d534a6be509a112efc0c1cca2271f28769",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_purple_glass.json",
+      "sha256": "510a2148318041dd05cab6cb6b3cd60b087c5b2a6dd1e462ef26a38007814639",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_red_glass_pane.json",
+      "sha256": "ed14bc4817fbd5c483823901113ba6ddd986f91a446b09a154bd6596ab251167",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_red_glass.json",
+      "sha256": "e3b73502e8e7d5f85225742de1be29ade9ec29fe2d2abc11570214207f27f23c",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_white_glass_pane.json",
+      "sha256": "54a1d05de335a47097e7c80ef866d9bed1ae509033f47195c4078df7dea1c59f",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_white_glass.json",
+      "sha256": "b239208a5a719a2c6abae64a78b94390ccb99856457ebd53e1f7c807c5a2226e",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_yellow_glass_pane.json",
+      "sha256": "0250b63619ab090a8460a0898c8bfd403cd501d1c39672f2b707b53908b6f6ee",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/base_tint_yellow_glass.json",
+      "sha256": "7afb9235ab889fadf10c2f8b84672df95b03e0f01f4cfa3364f2e1fe7289d3d1",
+      "modules": [
+        "colour_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/basin_withdrawal.json",
+      "sha256": "8edbba126b318f434ed42805b50a77ae3972b4508dd5abb886845a5127a305f8",
+      "modules": [
+        "socket_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/bill_brass_hand.json",
+      "sha256": "283fd428b27a40f37e3f779c958581d5c9b716164c1d4c6aaff88f1c09810af9",
+      "modules": [
+        "scrap_components"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/bill_component_iron.json",
+      "sha256": "bcfa4787559a67cc778b88f9b0844261080e5fef20b29940d2e6e40ee0aa9b2b",
+      "modules": [
+        "scrap_parts"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/bill_component_steel.json",
+      "sha256": "73c685784ed1afac6c3faaac0d2ef2992c254bd6143917b07d99b99d45463446",
+      "modules": [
+        "scrap_parts"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/bill_electron_tubes.json",
+      "sha256": "eecc387961db905ff4169421902e7446fc65b63b1fdf1c904ef43486bf536d5a",
+      "modules": [
+        "scrap_components"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/bill_whisk.json",
+      "sha256": "4f4e4f0010762904630ced4140aed58f23d88fd49f1c3083e6d18ec8f36cffd0",
+      "modules": [
+        "scrap_components"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/blaze_gold_arc.json",
+      "sha256": "90d1657d87dfbdb9bd627e2727849d2b67c19c35ed0f8c73bb2e0018f70f0486",
+      "modules": [
+        "advanced_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/blaze_gold_heated.json",
+      "sha256": "c2ba0450de678ceba2c728e9b71ca509a4995bc10a96d62194c9288f18da02c7",
+      "modules": [
+        "advanced_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/brew_bottles.json",
+      "sha256": "3f775d0ae0802f1813eb6172f8f38e5c2e95fde6272787b721e33b3db59c28d7",
+      "modules": [
+        "herbal_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/brew_carrot.json",
+      "sha256": "d4da09915e9e8ef9192d711d2b2f2ef0ad877eedfc3566bc8378d4819b7b1526",
+      "modules": [
+        "herbal_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/brew_cream.json",
+      "sha256": "7514988da23c7566bad371ca8e1c268eb6b1baf4c9bc4869c8a0e20c1a234e19",
+      "modules": [
+        "herbal_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/brew_eye.json",
+      "sha256": "ba7b2602bafe2ffea95db12edf92db5e4307875eb7aad28ae27876906e402df8",
+      "modules": [
+        "herbal_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/brew_melon.json",
+      "sha256": "b664d61a1caefee379ecf2de69ac90ed3c27a86938a6b2abaeb7b888de282fb0",
+      "modules": [
+        "herbal_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/care_cake.json",
+      "sha256": "522d4746470412966d65764e0927ac4e3ba8c32967cf012e8ae56b135624eb2b",
+      "modules": [
+        "honey_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/care_eyes.json",
+      "sha256": "1a22c29094b4fc55a500b92e8a6e18c24ab71da7d5d7a55c5cd0186c7321dd5f",
+      "modules": [
+        "honey_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/coast_fertilizer.json",
+      "sha256": "7163a4b428881ba390db617ff681305d0b54bfa738a4f7a6b6ab61ce221f1c0a",
+      "modules": [
+        "coast_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/coast_kelp.json",
+      "sha256": "add2d8ca7de7c5a2b73e4e8453f485cbd7ed25cb28bc4c1eb851422e64b83ec2",
+      "modules": [
+        "coast_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/coast_wrap_cod.json",
+      "sha256": "9b3cd0dd55d1fca5296515d160131f0160878d1eb862152442ee0ae6567b86f7",
+      "modules": [
+        "field_coast"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/coast_wrap_salmon.json",
+      "sha256": "7cbaf7c2b1a9e3110602a8087152658727bf043b8e7ddb7da5fd96f6cda6e165",
+      "modules": [
+        "field_coast"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/constantan_mixing.json",
+      "sha256": "658427b96729bad0658874f22bbcf680639a19883d6ae46813927d44d10b7021",
+      "modules": [
+        "industrial_alloys"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/crimson_steel_arc.json",
+      "sha256": "7f04cd325746c010de3a06a34dc1dd6a30988daa8dc2227a34123bfa1868b062",
+      "modules": [
+        "gear_alloys"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/crimson_steel_mixing.json",
+      "sha256": "d073785ba24319fc32a3ec67cbd7b6cb23974b58d48a53e2bc60a9f70b2ecda3",
+      "modules": [
+        "gear_alloys"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/dark_metal_arc_smelting.json",
+      "sha256": "07c4cef7e9a6eb7c4285a7f144182473a66b5f44b329eb1d08d7d90e63f51e31",
+      "modules": [
+        "resource_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/dark_metal_pile_compacting.json",
+      "sha256": "b408d52fd9128503043104192dc4047caa5a51fe273cb49d298741dbb811c04d",
+      "modules": [
+        "resource_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/dark_plate_compacting.json",
+      "sha256": "f76dec29df22252884c9ce9a11b044b1860cdabdfbec9d40aeec8a827725514a",
+      "modules": [
+        "dark_lining"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_andesite_funnel.json",
+      "sha256": "332761a658c13d14e313d7ffe2426ce943edb7c783f1953e89a778b80ecb6e85",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_andesite_tunnel.json",
+      "sha256": "5cc471d1ec1992dc4ba81aa4d8a61911bd632abda61fe61ee6d83a72bc09db41",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_brass_funnel.json",
+      "sha256": "1579736c2f46ab89f1c88ae3b0431b3de11d2f71aa5e5de6dc7d268b95bb681d",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_brass_tunnel.json",
+      "sha256": "4effdc4aad746d939e2a918c66a374eb8b7449f6d798174b7c038f46856e1713",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_conveyor_dropper.json",
+      "sha256": "fbcbd1611fa5846384143d655c971cf8d8e98ad310a3535f837c840a2c2ebced",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_conveyor_extract.json",
+      "sha256": "4a1cb15a89b30f70a6a1ac0fde9e95e53904b6a75d638af95f35c22d568c6e21",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_conveyor_redstone.json",
+      "sha256": "8159baa3fc4a3e92499f3bb73a09540493a8da74212b01559826764d54462f72",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_conveyor_splitter.json",
+      "sha256": "d32123317c4c4a7c18a2ec9de4642f9730a529105e0cf973976a1d16a7b88564",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_conveyor_vertical.json",
+      "sha256": "1fa2b7d6bad14c0e1720cfac8f0f4d8b8f2803160fd888a744af00584826b336",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_hopper.json",
+      "sha256": "7bde17666282bba0724f5f4ce47051fe73c69739d3cd3bddf10d28c71a397580",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_item_vault.json",
+      "sha256": "fc97c408b4f801c73698d6628a65b2e342a2661610985bb7342022e9b4f2fa4f",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_package_frogport.json",
+      "sha256": "1e112c851462b271860d56a29ad89ed7f059fd47fd919f9e4269c84c148fb63d",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_packager.json",
+      "sha256": "647368e2eb4c7ceefe3a86878da7f31875a034ec6ad28f742765f11a9bb14625",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_reinforced_crate.json",
+      "sha256": "4210bcde57ef99a4c199fef792fbd33eca2626dd33ba378c5125d80ffcca9f42",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_sorter.json",
+      "sha256": "ca2de0f498bbb038158e05cf3a21a918b66537e5528198565b764b11b951eada",
+      "modules": [
+        "depot_conveyors"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_stock_link.json",
+      "sha256": "db76a01a993452ace0f5399ce7c1c2320344dcfad4431f9bcb410d929f02d7de",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/depot_stockpile_switch.json",
+      "sha256": "5f0436e62f316ad5b72bffad1328b24ca93ddf2f0fc5eb3538de422fa771cebd",
+      "modules": [
+        "depot_lines"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/direct_astral_fiber.json",
+      "sha256": "11ff871615a128e9f52c974a09104ae8840539daf0929c28d9d92fb4305dd71f",
+      "modules": [
+        "thread_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/electrum_mixing.json",
+      "sha256": "18cc943c4e80a0d617a5c17802d5f1f8ad9455a48c8974497cfc9b8cc6d1adc1",
+      "modules": [
+        "industrial_alloys"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/etherium_arc.json",
+      "sha256": "f57aeab132745d87b80aea3d49bdf6bf3a2891911e00d0aded576e016f3b214b",
+      "modules": [
+        "ether_industry"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/evil_ingot_arc.json",
+      "sha256": "e77b9ba847d138811fb2ae1160b5f1c4ec75c8d3e2818bba1e7ff53df6e0f999",
+      "modules": [
+        "ether_industry"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_beet.json",
+      "sha256": "6ec59a349d7a94e3a99dc41649427a5d7bbe24318d384fe2d8e8ed599105b513",
+      "modules": [
+        "soup_pot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_bowls.json",
+      "sha256": "64aaeb98e4f2f3032b4c7168728e180ef037bcd784ca06d0cb898637fa75704c",
+      "modules": [
+        "soup_pot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_brush.json",
+      "sha256": "dec78d841f60d890e5fdd79ddf0b9bb4afc9a08a82e3847c7f766ec32afee20a",
+      "modules": [
+        "home_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_cake.json",
+      "sha256": "b82994019aceb60cbc69f35aa77cd5c59d8df29c416cd12a087e1ba2a2f6c781",
+      "modules": [
+        "kitchen_oven"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_campfire.json",
+      "sha256": "f7b67b8dbe2cb49e608929227bc8642c14dc491256d981e1ea007b24efeed5d6",
+      "modules": [
+        "home_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_candle.json",
+      "sha256": "77875f8c5f6bd0cde7e941ebbe7e7ec1230440659cef8a36bf009b0e180c1771",
+      "modules": [
+        "home_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_carve.json",
+      "sha256": "4a2ef84cf439ad42a254f3b221b9d06e1a57f5182372f3cbf58da769e43765ce",
+      "modules": [
+        "field_mill"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_composter.json",
+      "sha256": "2a3554028a99cb16407d8a1f123ba409f7984ab30112af1642a0327bdd7e0b39",
+      "modules": [
+        "farm_cycle"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_cookie.json",
+      "sha256": "ad169e53771d0186e0471aa8c4fba34818a09cf71b5b052868a3e35c092315c8",
+      "modules": [
+        "kitchen_oven"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_dough.json",
+      "sha256": "3de7d466e4a18204aca7007de8ef2171e9ccb85012d5d1e07c7ef80625343031",
+      "modules": [
+        "field_mill"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_fertilizer.json",
+      "sha256": "e06292a6147a2c23bde242aae7e75d0ce94336624d63dd3b1deca6b318b26ae6",
+      "modules": [
+        "farm_cycle"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_flour.json",
+      "sha256": "55d0727fab1982f2b87dafa0d69b0f0d44da132086fc1026b32ac70161b2143c",
+      "modules": [
+        "field_mill"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_hive.json",
+      "sha256": "00aca87255c8b471e82f42f59a1263083614fae3d217722815117b215f1d162c",
+      "modules": [
+        "farm_cycle"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_honey_pies.json",
+      "sha256": "4b595e52ac47a47d5d3e54fd99c36a31b5b0aaab741fc4fb4f7560a4b1952be2",
+      "modules": [
+        "kitchen_oven"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_lead.json",
+      "sha256": "4a0295f054a607dbf37473405ece67aa3e696b46309370dfb26e3feacc06e2b6",
+      "modules": [
+        "home_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_paper.json",
+      "sha256": "977539a2ee02cef5139a665008d00b33bb0b495c949989036d5db7c364b61797",
+      "modules": [
+        "home_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_pumpkin_light.json",
+      "sha256": "a0a8a9fbb9330d30f44251cbf77e8eecf4a1cd66fd1aba0e721af219975b6cc3",
+      "modules": [
+        "farm_cycle"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_rabbit_brown.json",
+      "sha256": "999eec2d4c6b8122f34967be7a337400c47ace4328f56f4932a2e2b0ad57f9f9",
+      "modules": [
+        "soup_pot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_rabbit_red.json",
+      "sha256": "4f43892f57be2ca8d1fb2cfa465633b881b95feedf0eb607a3b11ba28efe01d3",
+      "modules": [
+        "soup_pot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_smoker.json",
+      "sha256": "2a255dad6459b044190125a6aeb1dab8220a68083332cff53d9ee7bdcf80bded",
+      "modules": [
+        "home_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_stew_brown.json",
+      "sha256": "d642b395b23617315d9d91bb5d65987f8e9af3475bcf0a6946338c18201763f9",
+      "modules": [
+        "soup_pot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/farm_stew_red.json",
+      "sha256": "a394c2d245a12eafb0bea4c7f7e4d3a48b731e676f9f09c7f7049f01b3fe92e2",
+      "modules": [
+        "soup_pot"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/field_bottle_dive.json",
+      "sha256": "68d342b617e6c0cd9fa21ec2f3b5b0b15782c415dc35a0a1cfd08dc4f1e7ff90",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/field_bottle_mine.json",
+      "sha256": "244c2b71ee8223fe0f3ce91ba9e3985e0aea9d17a81864b7e3ffa04fb03bbc13",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/field_bottle_ruin.json",
+      "sha256": "171d4567f45e2a129d62445b8710236d9a1935ea0b3e3c8747010de1b960d287",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/field_torch_charcoal.json",
+      "sha256": "91599e1ad05bd52e489fb0df389eba3f01de56b2412231f4ce8b73adf02dd91d",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/field_torch_coal.json",
+      "sha256": "66be6f4f88ea4d3df524f8073f4dd6cae3866f48eea3311683145e241bbb5d40",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_azure_electrum_blueprint.json",
+      "sha256": "ff7eb967b9966a40d9648f4f5205e967df6a8bdd06f330bc4b417677993cf53e",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_azure_electrum_mixing.json",
+      "sha256": "c60ec35d62d6c0258b403167d0d0c22f8893eceeb8be810bf1c94cd8e02da343",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_crimson_steel_blueprint.json",
+      "sha256": "5867809e6adc1157da28af9262c9b6d195c8164213d9806d65bcbe487fafb40b",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_crimson_steel_mixing.json",
+      "sha256": "aa4da10345ffef4168a48d2675d6d630d0a121603ec486e16abeeea45db5d1ca",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_plate_copper.json",
+      "sha256": "77efe0e0979cbfb6aa28b01c96b1f5c7ff46783dcc64eb274ffbda1a97643370",
+      "modules": [
+        "sheet_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_plate_iron.json",
+      "sha256": "14aad5aba4035699c729660dba6fc7f36edafcb8692e448984b33e6f65d8575e",
+      "modules": [
+        "sheet_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_rose_quartz_blueprint.json",
+      "sha256": "4c77955c8d9dc8ec63aee2f5d833c790b5f0dd9e7702231e0d9cb32a8d680ba5",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_rose_quartz_mixing.json",
+      "sha256": "17d113d879dd960d26ab7a6842b2458b8074824974ffb558b8f84fcdf8fa2222",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_tyrian_steel_blueprint.json",
+      "sha256": "7abf94cf9550b1a6d777f7fb94e5601678b9398495875b521eb41072a97f1f7f",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/finish_tyrian_steel_mixing.json",
+      "sha256": "61bb4bf62dfc00d36ce86b9e14d1c660fc05ae99dbe50ed57d8b9174a42b599a",
+      "modules": [
+        "precision_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/fused_slate_compacting.json",
+      "sha256": "b564f17a574518c6543b8154162625fa76a799eb0c243cf931ad9f3ecf03d870",
+      "modules": [
+        "slate_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_dark_oak.json",
+      "sha256": "29be17a870ca56ca56588085cd60e0bf213edcf6cce4d81b6100642a779dbf45",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_mulch.json",
+      "sha256": "c4baa2c84598f17db9e585f0e74a1dd42744494479600c9ee0b296009a9e4f47",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_oak.json",
+      "sha256": "5e5c62e25998cf405f6cfd62f6c1fdaf89789886c518b87c4337ebdd408b5aa7",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_acacia.json",
+      "sha256": "7c83d812fad460ac481a93da85de94a373a2e2c77c071fdfb6f63312bfcfbdd2",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_birch.json",
+      "sha256": "5ceb490054f91751c7bc4ea1d0d3a1d5d0a756db72b50a1be16002f3b448afa0",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_cherry.json",
+      "sha256": "c863f1d183a399b21dd57b3686715703f76e11f6155bd7557fe7d4df3fa87112",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_dark_oak.json",
+      "sha256": "aea80fcad25b5446b8bb0f4a4c1ad2f19008c7783ac98fac7727e9c4e330de5a",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_jungle.json",
+      "sha256": "80a27163c5a07fa0ac74f967d624e5c2caf604159960ff90d74f9ce87c4286b8",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_mangrove.json",
+      "sha256": "d097c66bafa3cb87a1bae56830ce5a87263dd253bed4016ae309ecea6871c5ff",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_oak.json",
+      "sha256": "869c18582d1baf9f627c42d823ef828b84b38b155926502a2b35133600d4fc14",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/grove_strip_spruce.json",
+      "sha256": "c3a3e563ce9987da93e56ce3c430a2761ba147e760a23dbb93e8d54d39db4795",
+      "modules": [
+        "orchard_processing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/infused_enchanter_pearl.json",
+      "sha256": "eafc557095cf744732933270486a92271d70922c29e1f7a2cf730410f0967080",
+      "modules": [
+        "ether_industry"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_blueprint.json",
+      "sha256": "4878f3c660a2ce79fa4b555ffd012a66e1d00539d13a7d967bd2553f1541a591",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_cardboard.json",
+      "sha256": "27113a0f541a649efd0fdf861ead8a41cd90b687bbc243b7631e2a27ff44b2c3",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_cloth.json",
+      "sha256": "5429c0f6d52066787db3bb718350833a9ef2fa901522fac1c0f350acaa7b6d84",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_flax.json",
+      "sha256": "abb272974297039c6ad290ce96ae9db65d39362e73c0b93b042b051932e36497",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_hemp.json",
+      "sha256": "23f30b7ee5669dd921336f79d94418934014cdd8a56bd60f00ad7a312d5c3395",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_lectern.json",
+      "sha256": "b79ae3b81e2b2c6dbe927aef5de3a6a1778c9e521b3fb69c4d467ff3c71336db",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/library_maps.json",
+      "sha256": "5d6435379cdd97b4aeb260fc9a10262b29b08ea98ac8550d76a8831d7e406bea",
+      "modules": [
+        "scriptorium"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/load_556.json",
+      "sha256": "437b7e89f56f94b393175bbb4ae7301c435ceb7a9cdd2d563383a6302187a9b2",
+      "modules": [
+        "ammunition"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/load_9mm.json",
+      "sha256": "2a538865f767fce754d5ead015f97f649e350f95a22748cfd0d92bb3def4d2d6",
+      "modules": [
+        "ammunition"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mechanical_conveyor.json",
+      "sha256": "1b9aafe0914aa9888326e83d7e463855be03a424dd6b03822ee68389e2ca04f6",
+      "modules": [
+        "workshop_assembly"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mechanical_electronic.json",
+      "sha256": "9eada4ba085c4515da016661a8c53b7df2a3d9e78d178718bc5f21c87d72d66a",
+      "modules": [
+        "workshop_assembly"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mechanical_iron.json",
+      "sha256": "5669688deb3f09ccc027bf1a9d1c5590b046f25734d827ff3643466c5b521d77",
+      "modules": [
+        "workshop_assembly"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mechanical_sigil_enhancement.json",
+      "sha256": "b98c848e2b076111e5226e4ff5be6872b0923ded5c141996aec7b821255d3937",
+      "modules": [
+        "sigil_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mechanical_sigil_socketing.json",
+      "sha256": "8f4a15bea9ff67ba59d2beca6e3d1923ca477c71ef4c097d2aba1ead1b706ae2",
+      "modules": [
+        "sigil_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mechanical_steel.json",
+      "sha256": "821cbb6bb4a7cbce6e4ee026cf8372abae09b75753716641720e9c2958457f6e",
+      "modules": [
+        "workshop_assembly"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mill_azure_electrum.json",
+      "sha256": "dc969fc91a0dcc0e380b3e7d481b79f57f0b44c9de088aabe5078420620f9d8e",
+      "modules": [
+        "powder_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mill_crimson_steel.json",
+      "sha256": "911e9b542b80d781640d9ddebd5202a5e685ed934b065b53dc1d4f3f13b8a82f",
+      "modules": [
+        "powder_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/mill_tyrian_steel.json",
+      "sha256": "03c9cb75be024013d28c6b6c480de15d87626077fe7ec9b9b05d9e789fdd02f0",
+      "modules": [
+        "powder_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/pistol_casings.json",
+      "sha256": "820e578cee7a428b39a6232f28c7d68406063d968f8d75209eca86c8f3e1cc8a",
+      "modules": [
+        "ammunition"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_dive_prismarine_shard_crush.json",
+      "sha256": "04f343e1efad178e8ff2e2bf8c25c230690e99e9847685a31cc8a7ca49d94aa7",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_dive_prismarine_shard_mill.json",
+      "sha256": "3911d1f199ba9f397e793292c59341296e57cd426a889288215368530ffde87c",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_dive_rotten_fish_crush.json",
+      "sha256": "87f4a2c17363ea9d6aad78f6b3f7ae0b9199b2df8a0c5a39715dcbc57e99358c",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_dive_rotten_fish_mill.json",
+      "sha256": "50860c8844e8413d17267eb8cec784deb52979ac08f0622b28e007d93c084e97",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_dive_sea_terror_stomach_crush.json",
+      "sha256": "e2be0c0ec0e75f8a016e955b420af3844d882e9c252a2c7745a2101271590a31",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_dive_sea_terror_stomach_mill.json",
+      "sha256": "4532455252c9c0f0815e43e965a2d4ceb57a96abee35a8d5b940de67f112ce07",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_mine_glow_lichen_crush.json",
+      "sha256": "1d2c70bb19d97b24b4e47387407a29f7251f23d6bb10ac51f1fdd065c91d4049",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_mine_glow_lichen_mill.json",
+      "sha256": "e920f0c33cd908f0918cae14c9394df002617affd60081b36db9219314ab507d",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_mine_pointed_dripstone_crush.json",
+      "sha256": "e155f5da9d567b44a26cce9ceb6c155aa735221cb480ecdc1d1528e8b4097295",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_mine_pointed_dripstone_mill.json",
+      "sha256": "bbeb1f5cbbfe8ee9179a139e5d92f9558701540984fcce18e177e5ad6c0dfeac",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_mine_spiny_shell_crush.json",
+      "sha256": "03bad16460f7bfaaa2a5580958dc5f691b891da135b8da409d9c498402d9a095",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_mine_spiny_shell_mill.json",
+      "sha256": "9f98d3d633128814b116bfd72152a7609e26468c62eb3ed6b25ed85be2f06721",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_path_bloody_gadfly_eye_crush.json",
+      "sha256": "f3a81bfd1352f180a4daa2f8dc2b3441d67419a51d17bacf7f6c0ace6ff9d8f2",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_path_bloody_gadfly_eye_mill.json",
+      "sha256": "39b35908310d4b4a339f498d33ad677d9924ca303a17c484af568a9a184ed76a",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_path_monster_flesh_crush.json",
+      "sha256": "8a4cf3e63d5a581c23af12ac99beccf44897b193a8b1de22c102550b0bb06be0",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_path_monster_flesh_mill.json",
+      "sha256": "c8686460b73ad3650269abdb049cd79b79ccb88ecdbf07bb7948febafeae5334",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_path_shattered_skull_crush.json",
+      "sha256": "0e40617920776bb33ffa8bc0bbcd58c10e0b698de87dc1f84369c01e0e631687",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_path_shattered_skull_mill.json",
+      "sha256": "0feb45b3ff7d1baa0b5b3c420e3e8afde3f67fcd86a1f9b50bf83c5b311d9c32",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_ruin_brick_crush.json",
+      "sha256": "8cf4db058600d446e844369460f84fa3d1cb6b3ec1bddc730d480c1129920a25",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_ruin_brick_mill.json",
+      "sha256": "bca073a635162d982e5f6662dd2533872ca26f15d43a26e7744e85e3620a8a2c",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_ruin_cracked_deepslate_tiles_crush.json",
+      "sha256": "cfbf84a7d2ba494aa25fc4b00f544d7b2e0e6548c4b48048a9f2b616628ac5e3",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_ruin_cracked_deepslate_tiles_mill.json",
+      "sha256": "0ef0b81da865139dba85d3349ada6d66eacd016443c4b6d7e9b3513ba29d264e",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_ruin_cracked_stone_bricks_crush.json",
+      "sha256": "c66e60f0a6d20850dd03af19cc0e5413123e51047d861565cab354f297eadb7f",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/powder_ruin_cracked_stone_bricks_mill.json",
+      "sha256": "03a68e0ce2b482f5730931c01a9177e049d6ebff135fcc62176d6b233f0ba843",
+      "modules": [
+        "field_finds"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_big_lamp.json",
+      "sha256": "a04f5e9fdef659da7c616068af0479888c7027067f0fdc2a012fa465b08b6e7a",
+      "modules": [
+        "hanging_lights"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_big_redstonelamp.json",
+      "sha256": "2379d340fa321f3afc3dda92637c52e928bb32c9041568010070dab7e92bbfbe",
+      "modules": [
+        "hanging_lights"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_big_shroomlamp.json",
+      "sha256": "bf488d52c5e79b6d3925b5af67197723535338fc4850b7030faa62b2429e1175",
+      "modules": [
+        "hanging_lights"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_ie_electric_lantern.json",
+      "sha256": "01b1ecebf0dd4e49c56e473d504655124b8a08e8482109aeb0f59f0212433745",
+      "modules": [
+        "industrial_lighting"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_ie_floodlight.json",
+      "sha256": "057dea8dfbbe05d1f3762bfbf0d689a6ec971fa819d0b8ad2cbab28ae04b78f9",
+      "modules": [
+        "industrial_lighting"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_ie_lantern.json",
+      "sha256": "8ddc613f38621b256914d2190cdc38a7a25ad04969eba35c347409acc6b98755",
+      "modules": [
+        "industrial_lighting"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_scrap_brass.json",
+      "sha256": "5d6f2c07af6b19eceed65ab1608d33e423f9dae863222c319f4be6e439bf7b60",
+      "modules": [
+        "factory_stock"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_scrap_copper.json",
+      "sha256": "78bdab5a45e0586ab8dc0f4634edf61fcc35d9a7f122bc563be72a2458c58c62",
+      "modules": [
+        "scrap_sheets"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_scrap_gold.json",
+      "sha256": "92161174478acddbedc124cfecb0305e8538cd376244661af2726e7234f5e727",
+      "modules": [
+        "factory_stock"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_scrap_iron.json",
+      "sha256": "0f9dc6b396952f69fc2acc9b19a0a6caeab3cf069fb725136a0438c5038bf2ff",
+      "modules": [
+        "scrap_sheets"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_scrap_nickel.json",
+      "sha256": "28b4a815fe76ced0e6f9e1a11f62410ebfdfc2f5bf86449c9bb7f16e1dbae365",
+      "modules": [
+        "factory_stock"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_stable_fabric.json",
+      "sha256": "70b275bed92ca48658e60a957b5ce0270a897c5588ffc2193fe00e06df83e9c1",
+      "modules": [
+        "thread_press"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_wire_aluminum.json",
+      "sha256": "79889792fd2a270bc639d596951e905b2fd1dfe536947208114a6d437144d231",
+      "modules": [
+        "wire_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_wire_copper.json",
+      "sha256": "43508cc7e40ddf27e140efe971668ce5547ef537c20fde04333f82db860b9e58",
+      "modules": [
+        "wire_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_wire_electrum.json",
+      "sha256": "108b503872a2ed5e2d71915ea7e5b126eab57ceedfea2233a936c3721fdb0555",
+      "modules": [
+        "wire_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_wire_lead.json",
+      "sha256": "44898100783fbecf2191cce3fa0cacd4fd631d95e31c4c9e8f77d8bf0f49dfb9",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/press_wire_steel.json",
+      "sha256": "6943380142320a362210f1b1cea3df974dfaafd5994a0e844bd675de41fdcc27",
+      "modules": [
+        "wire_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_dive_mix.json",
+      "sha256": "76b5845a7f03990d80f046884fc39b1a7369ec3feeb004421fba1f906ab7c6a3",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_dive.json",
+      "sha256": "eed865b4de5ce23010f169ca20ac81c9b4fd0ff22fd1db05f4ab00cb71d101aa",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_mine_mix.json",
+      "sha256": "eebc39fa5015037fe0da18eeffd5d05014231517481ddd55b89b5a238856c693",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_mine.json",
+      "sha256": "ecc9c3bb675c31b41b47e75015e97ab475e0c05d2515fdf552a068535977af51",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_path_mix.json",
+      "sha256": "810c0ea0035d0b35f8611f857c4ae53ff391a7025d01e4d039037967ee8c80da",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_path.json",
+      "sha256": "8c3a95684a0e480b1d296615a08695c60d886404d3ef3b228f001638b5a9c0f8",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_ruin_mix.json",
+      "sha256": "5ad43922edd7b135655e4ea815f307f62e04c34336573bc3a4ae050ba7da55eb",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/ration_ruin.json",
+      "sha256": "b16a29a2c836e57e22cbd4a1d57f7d8e6650aacce482a57348f869ea8203d526",
+      "modules": [
+        "field_rations"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/reclaim_blazing_dust.json",
+      "sha256": "3b0eb0a92079b578e3f17d2d40f84bff5ec1ff9a02c6024a9ea6e4c8913f6b1f",
+      "modules": [
+        "affix_grading"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/reclaim_glowing_dust.json",
+      "sha256": "d3d4d00d450ab72707082dc2fa6948602c4c9a5bfa2716952f0c3a90cd7d7800",
+      "modules": [
+        "affix_grading"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_alu_scaffolding_grate_top.json",
+      "sha256": "745ab8d35cf3a108d5e6fb8923b0c65721c06b8eb48ab3560d9598e18575397d",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_alu_scaffolding_standard.json",
+      "sha256": "cf7b86ac9600815067f96d794461ab13f66af67282e142bc79c79d1a35ac1298",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_alu_scaffolding_wooden_top.json",
+      "sha256": "a05a70fb1489542db5b0ce0f3fdc90b0e8ee4e266cd4888ffbfdd2d1f1157778",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_coil_hv.json",
+      "sha256": "f8652bd21014893c32d1989ffee4964a7f628624f852aed38b885a692bf95a71",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_coil_lv.json",
+      "sha256": "adb1e86cd6b25076580265f2d2b3daefba03a5b4a3c251f6ff2aafb76b0ae1aa",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_coil_mv.json",
+      "sha256": "db6adf6cc682601747345cdc922960f1974eca3d565d4e5fa6e1466dcaeda08f",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_component_electronic_adv.json",
+      "sha256": "92b70e83fc86db5610f9db8fc2d95729568ed967b61adf14c159f3f7a4577a6f",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_component_electronic.json",
+      "sha256": "d42d4b67d9fec766a8146e1159d30709a6d5f69297ca1b4d677b690fccc4628e",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_steel_scaffolding_grate_top.json",
+      "sha256": "ec7e742595fb19320db2eb5ac8e1dc381c1dd3335a90e4e1870c9094034e8e3a",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_steel_scaffolding_standard.json",
+      "sha256": "54c3d59a99cebe81ee8621c2a42aca9971139aab9935fe09bb0fbe2c3cfa22fd",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_steel_scaffolding_wooden_top.json",
+      "sha256": "28a751a4de95cc46e479f1630cfbd26f58bd386fa6d1ddbe343540925b2a1bd9",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wire_aluminum.json",
+      "sha256": "645a3223356d963947f9fc6987840973d9d70c422b9a522eb6bdfa926c02009b",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wire_copper.json",
+      "sha256": "3aeb79b45ec6a195382249b493d5de4d1ee9a6af1134be6c368cebd0f95e5ed2",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wire_electrum.json",
+      "sha256": "a507776d520d022be61858be6ff57f4e2dfc176e4bc640d1bd8039e9739f12e1",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wire_lead.json",
+      "sha256": "2facc881b85d1863080a8381eaf3fee59f41b052b249a6f523a2eaca165f0e28",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wire_steel.json",
+      "sha256": "044d6ea4d952e609795b574006fb14289e1b2cefdd2081081d1bf5a85a7cbde5",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wirecoil_copper.json",
+      "sha256": "17bcc357758a9b5513dc6386a7620d7f74fa366ed0e101cf351ddc44c0861455",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wirecoil_electrum.json",
+      "sha256": "7da3e99e5b456be3eec378647d58d7c3d7738a0e23982375095e9be3118c4559",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wirecoil_redstone.json",
+      "sha256": "8676e6941dd4c08c0ba120b0a1805096d888e14407e185651887f5a2395718c5",
+      "modules": [
+        "wire_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recover_wirecoil_steel.json",
+      "sha256": "45ef7003d17b196cfcdd55db956a053f95e041ccc584fa307b725485fe7829d3",
+      "modules": [
+        "site_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recycle_brass_funnel.json",
+      "sha256": "9a0ecf7d4a7b34757ce6857fb1450a891049b989340757cdb792b3bafebffb42",
+      "modules": [
+        "workshop_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recycle_brass_hand.json",
+      "sha256": "0d9a517a1cb78dee4bf07b64889d48d0629322ad355fde9b791d31eabac5df49",
+      "modules": [
+        "workshop_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recycle_component_iron.json",
+      "sha256": "b1f81bd780ceeb6af5d2ec2668720b4dbd8915eb3af561c22886fcc718beb794",
+      "modules": [
+        "workshop_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recycle_component_steel.json",
+      "sha256": "511bdd2ea23a2372c170859f112f341be3f72d13d1f25c499ebd0f42b8827ffb",
+      "modules": [
+        "workshop_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recycle_mechanical_crafter.json",
+      "sha256": "58285ce7d60014ba3275f57f318af1a073b07b4b256a14c6555212b09b0062f2",
+      "modules": [
+        "workshop_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/recycle_whisk.json",
+      "sha256": "b9e4108185c9566f13ae58b95fd8ffe7ef06552e7e73993a650e9b33c8b3be5f",
+      "modules": [
+        "workshop_recovery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/rifle_casings.json",
+      "sha256": "80497a9ae9434de8a99f425b9f23d6cdca9e39cfa79969ab23cd47d5067f36a9",
+      "modules": [
+        "ammunition"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/rift_electrum_arc.json",
+      "sha256": "4f8686f59aa2ff521101b8b32ab86dee0d2c69a9860c55e4f7cec6d7c1094f39",
+      "modules": [
+        "rift_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/rift_electrum_mixing.json",
+      "sha256": "791b03bcd561af4d430de5ff8a633e1264c1f25ccfa84897f44658048bda22a1",
+      "modules": [
+        "rift_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/rift_rod_weaving.json",
+      "sha256": "45da51f1982d89769af19b7da659b97e0e84e7d03741dbe82616a6469bff6606",
+      "modules": [
+        "rift_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_breaker_switch.json",
+      "sha256": "384cc3aafb3c7f9ca9ff9ff1e6f03d3502f47a9af3c5213fdf40b0f59cd05cb4",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_connector_hv.json",
+      "sha256": "0b3732302afa0c4eae6c7d51754e29edc5b25858af572243eb7ef9623b545b7a",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_connector_lv.json",
+      "sha256": "78ce740cc47696254e8ebef6888ba249d551e4ad1a0ac84bd9306a4416b9f57c",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_connector_mv.json",
+      "sha256": "19b7750908a041728abc0dc74e8145e86cb0f4445c29858ce3a5477074e47b42",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_conveyor_basic.json",
+      "sha256": "8f850fc1ad1c18171ae6487d1f9559eb08b0cb3730e32244811d60f0f829704a",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_conveyor_splitter.json",
+      "sha256": "97675b5c603aaccb8e3032a41fe457089343e61322412c902e63064bff3ea67b",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_conveyor_vertical.json",
+      "sha256": "abe5d90ea9bd4461aa0bd4b423690ccf8c4edf2b27c1c2561b86e4420a4cc30f",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_create_chute.json",
+      "sha256": "642d8cd1432a537c6da56b835d006e662864762ee7618b6b63e87fd37833d0c8",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_create_fluid_pipe.json",
+      "sha256": "9259b959677c5dab89aa64fe2fe73cd6a0013f2b45209476125a9388f6041b74",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_create_smart_chute.json",
+      "sha256": "6a7f7642147c6d7563ab01e438562a22d64229d74cc4ddd163484255f388220d",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_create_steam_engine.json",
+      "sha256": "1fda011ecf673f367592be411fe09f38609c97fa9a1eb3ced71311473cbc8985",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_dynamo.json",
+      "sha256": "6288e066b8863d9ad20044a62601691ce4c135a612529c5ee62d9e502a575c75",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_fluid_pipe.json",
+      "sha256": "c68d7349eaf1ac424d946a3c6312f09fe69d393565b0a555317a39fa94845362",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_fluid_pump.json",
+      "sha256": "a1e320137162ceb62318a0845d2ccc8fcd3f632225d88a2cc32aec42d2578f3f",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_generator.json",
+      "sha256": "8c98f5fccd9fbec2232345f2723b04deaf6bf7ebd6bf8ef6d4eb22c2a4181d32",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_sorter.json",
+      "sha256": "55608e4344709774446e1428c767af0dc2974420b42f43bd39e4ca6f72b57ff1",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_thermoelectric_generator.json",
+      "sha256": "4559c68e95865ca87e0ab6552ff9f7191224da1fa481c5163cc1c122074f78f0",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_transformer_hv.json",
+      "sha256": "556b0e0301e5037ed10f138c779c49d4fcd5a586b4a8792f24626f31685ca188",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_machine_transformer.json",
+      "sha256": "71fe81b743c1c515403c786b41f43ecb5c51fb0f7ad1daf367eebf195e5176e6",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_plant_blastbrick_reinforced.json",
+      "sha256": "c33759d18f20fdae11ff8456502e9b9bfb267fd0e24c0f7dd387b7b0dd9310a6",
+      "modules": [
+        "plant_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_plant_radiator.json",
+      "sha256": "e9f3574e91239db540975173664508489536b3a7e3fb6d5d4940e2fc2a21b44a",
+      "modules": [
+        "plant_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_plant_rs_engineering.json",
+      "sha256": "934e2e5705c8ca0a4eca1482b772281665eb667a89f61b7a4ad1c12b49140f01",
+      "modules": [
+        "plant_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/scrap_plant_steel_fence.json",
+      "sha256": "f101182b9237d357c63f4ad15334e86902715ae0cfc5d674796f8c4d7504545b",
+      "modules": [
+        "plant_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/shell_compacting.json",
+      "sha256": "527ae1c9c33c23a3e1f4118c3bc4dc16ff74dc8a08f33a3453c94ad4be471798",
+      "modules": [
+        "advanced_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/sigil_blank_infusion.json",
+      "sha256": "90da60034cce7a2c738206c574a31b02c0e70bac0a74fe310702ef47de962333",
+      "modules": [
+        "sigil_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/sigil_blank_metal_press.json",
+      "sha256": "e0a169c81e4213e03934474a89cd7db9d12cbb3222779c5e370ba5d655f55a47",
+      "modules": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/sigil_blank_pressing.json",
+      "sha256": "4527ea24fb0e055f703331f8c2307b6f4764857f75d682348a38767eb1b037a0",
+      "modules": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/sigil_rebirth_mixing.json",
+      "sha256": "9da5bd6a322623c238912bf6cc0ef95d95f89f28235622b64319e49df38e4b27",
+      "modules": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/sigil_unnaming_mixing.json",
+      "sha256": "962806ab042c89659508fd0126297d57ab617940645face7e03bff1fb56c5a88",
+      "modules": [
+        "apotheosis_support"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_attribute_filter.json",
+      "sha256": "8814d998578410e16e69483f0810b9d2d5b33e93cd8b952addc87bc110f613b6",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_black.json",
+      "sha256": "3778c47e5b91643a134c2c729741cbd84906b0c76601004879e38d82dbf7daa6",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_blue.json",
+      "sha256": "83ec5e25e0c76eb83dbcac0581e36beabaa7839ddb0e5460131a7b76101c9eed",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_brown.json",
+      "sha256": "df4141fed2156c8634a7c7c4760352f6ff5bc9ca335f8cca1dbd507c5ab143e6",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_cyan.json",
+      "sha256": "6e8490be6c50aba5df5cb1eacc6479b202da88662f8e60f45301ec04d26d4606",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_gray.json",
+      "sha256": "5e775aa0e559ed3a467777430afc36bfd69fbb4b32bd1bc7a28ee3a62ee94f95",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_green.json",
+      "sha256": "178e8b95f3532214ad9355b6b5e7287382e7499b615a96abf28820c18c4a66f7",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_light_blue.json",
+      "sha256": "3b1044806e40fa388c1270c2719d22db94c09d3afbc5331f535ba3e47e82c4a2",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_light_gray.json",
+      "sha256": "3004699ea93db478c6cf44ebfc7764264d458e23499a13a4d1790a5e7c045229",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_lime.json",
+      "sha256": "0537cd874e2677813044f47382d72e7341d350373464c00859c140a3c0b5c04d",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_magenta.json",
+      "sha256": "7cacf2eb9f958ea91eab1ae01be7dc0b4e49cf13265a25cd6d834113351cfdf2",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_orange.json",
+      "sha256": "b91369d9754093d20477660387c00e7199acf891d8ebaf1ce45d8c8099db0a83",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_pink.json",
+      "sha256": "44e08ca59aee255c86ff93accb997257b609dc81bd7c9f22e3133ea2677e5813",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_purple.json",
+      "sha256": "47512365169297e597d142cfaddd7ad5c21b0625333909deb605e7845e5d3609",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_red.json",
+      "sha256": "4683bf4a496cab45d0ee17a8ee69d79e777a46c88dcc3b0da6bd09c7d44f05fa",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_white.json",
+      "sha256": "a96708216d6afd569f2d002cbe99fd58fed0ae35030fa980b36c94068f7c9fce",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_banner_yellow.json",
+      "sha256": "c3687f0afde4da6d9ece0b63c5307c9cf6cc7600df13b19b58c953d7d550a22d",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_black.json",
+      "sha256": "5baf1453ae1fae5cb1ba169b94a0aef5574becb9d65ea01a731d7f8aa3316fe5",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_blue.json",
+      "sha256": "64abb51a0a8c8540b5dc5e0a27eaf14ff6064f409407a390125db76f546787a4",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_brown.json",
+      "sha256": "15d8a9ffccda1406251ece9621bc85a15e95b4800c2f8c4e3992cee652845b33",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_cyan.json",
+      "sha256": "ef0dcb01494118f92fa070a2b0014300ce06e4c5023594774135cbb7ec815655",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_gray.json",
+      "sha256": "699752acc6769db59407b4cd262f3788d753d5ddc62882b9abe1486824f10565",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_green.json",
+      "sha256": "e34cea852396a6e77411213efbc572840a7bbac58971d2850db65a7aa8d35e11",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_light_blue.json",
+      "sha256": "b4712ae359a28af34ff08bce3167a0dae05d1af33f768fd24400e5cdbb4a84d5",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_light_gray.json",
+      "sha256": "5c5b28f342ba56ccaa900f7cb6671996470ff405abf08401df9c6ce23bb9c630",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_lime.json",
+      "sha256": "f0286b95bcb0cef4713b6f3da0ad2a6d6c3f673d11e982eedb0b9662c049ac62",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_magenta.json",
+      "sha256": "50156280d9b04e00ac8d59fb99b0bd198d0af25268b4dddd5400cc9e05fd3610",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_orange.json",
+      "sha256": "1e2d7905c748db79b9d65b605d25764f20023d0123b82a7d6cb41c5bd438d984",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_pink.json",
+      "sha256": "d3514e1e546e9ff11ad661eca203379d0963fe59007d18814b6525cb3c3fc57b",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_purple.json",
+      "sha256": "98558f8c61ca7dfedaa7c4d6f9ce356e4485aa30558237836810da51d96bf79b",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_red.json",
+      "sha256": "5b6d5d168a2af275fad44a83a0ee6e2fc61c06aaf02150b866cb1408dfaf1e16",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_white.json",
+      "sha256": "4514d3e9c2d7cfd55c4d3b917936a9bba6002d2a08ba57bffb4a2216a8b7b2eb",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bed_yellow.json",
+      "sha256": "5d67bd22ed3a8954fa213fd1473560cc7cb6d9a05c2857c9b0ab999739711b41",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bench.json",
+      "sha256": "fccf29e9304a789eec3019ce9f29a4a9c144686aa94c257e1baeb7e35fe612c2",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bookcase.json",
+      "sha256": "ff3147e9a34aaffef580c9e0d913778fe14848eb54ca1fe8d83ded81e5dc88a1",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bottle_honey.json",
+      "sha256": "73a35325cfff3e78f5b7acacc5c509d52d0fab45468fe63c5aed0a8c040a053a",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_bottle_tea.json",
+      "sha256": "748c13f2e7da1aeb71184181f1f1b9d89d3493d3d609ecf28868ea9fcb745bbf",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_black.json",
+      "sha256": "eead2a930d9f37196669f514c1a18f51fb844e83c9f91b5e33020a9d3760fbc4",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_blue.json",
+      "sha256": "b40628fa6b33f503a263051983b4dcf326dbfe0f0ec1fef20c650ef65e752812",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_brown.json",
+      "sha256": "939dbef113223b3530766421c7fcbf391385fae7e66254e2317bac92c73ace3b",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_cyan.json",
+      "sha256": "6e6cc97bdd00b38e8ac5d86c7834f52ca0035ac1d56a83556910a9018902a705",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_gray.json",
+      "sha256": "8f9f4cbc74924ab3909d6c83d1f1005e10a4079c6bab6f7055f6e8ae860e1e56",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_green.json",
+      "sha256": "8d708ff8bf2a5d3d4714688be3e1e627ba6c4a329bffce65a1e3c07f0acf2642",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_light_blue.json",
+      "sha256": "0f250a03811d7b91f910c427bb9f0e8e4f5f5dc061522abd799c84b383e399e6",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_light_gray.json",
+      "sha256": "7a74cd8b937386e394f9d63a9218f6bc04957287ada624c427917d8ae9a6b859",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_lime.json",
+      "sha256": "9764948c1dd69d5072b22edd6901a040cb988ec08a0c96f370ae08a5bc9eec90",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_magenta.json",
+      "sha256": "f9c552986187e555d520a9449c2148fa8e6d6406cdfb45a5bc74d4237bbd0b1b",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_orange.json",
+      "sha256": "3b289a475bbfe3172e07e7013e2131dbe5ceedae48bcfe21ccbde9147760e246",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_pink.json",
+      "sha256": "9d9e9740b46fc2f90033fbc3f9cdddf8592422833fad84e81a46859a183b6005",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_purple.json",
+      "sha256": "e62a438d9e71b1dbd0bf8cf375b3e255244dc0d4ea9435de6a4b5a537b123ba0",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_red.json",
+      "sha256": "0d78c5416913a85a1a2f898c23eecf1df8b05036ea19d47f8578285575f75c0d",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_white.json",
+      "sha256": "9782579a4ae0a15d261ed6599f99038775b86997fda3f99076c042c895bc77a7",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_candle_yellow.json",
+      "sha256": "d43865fe7608ee4740d87f1893dc4fd47c87bbe9e235b7e6d1b5b7b77b47f18a",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_chocolate.json",
+      "sha256": "70099ce738384b159b4a4bf0f308874857664c79f974c5f54129a0c9ebfc1469",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_comb_sinew.json",
+      "sha256": "320cb85b5f4cd281e7ea8bd29034f253908047e8e8555e1ac73c8c3e6d3109d0",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_conveyor.json",
+      "sha256": "910e8686b6b1c715ee453884240246ee1cb06d014a37d30e15acfd6e078a8dd0",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_crate.json",
+      "sha256": "09e2bf0715c215d39745f7ccde3f8929cf895a6f4b480bca39f6503c232b6f19",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_earmuffs.json",
+      "sha256": "e968278bf7a5a6becee443160bb159df61d2aa0f6eaaf30f9c2ce6f824b91627",
+      "modules": [
+        "pasture_fittings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_ersatz.json",
+      "sha256": "5c8729254e21e9184b66f5b875e35bea9ccd3121f1d703a3772ad5bb6e3332d6",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_filter.json",
+      "sha256": "102ec58fc82d2dcfad0e998494aac605f232182f896c3196a1dbc5c8bfcdec12",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_flax_oil.json",
+      "sha256": "74b57ca92768b1739b701e38ac7d0a739dca28d54af78f2f5f7b0ecd3fb693eb",
+      "modules": [
+        "flax_cultivation"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_flax.json",
+      "sha256": "975a46a6073a5030d4b126322601cbefc04e781658dc547933d42bac00efe2bd",
+      "modules": [
+        "flax_cultivation"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_frame.json",
+      "sha256": "8894d040880d3dedd8305f355edee83f03b96ced5d0cd7209fa763903fd2332f",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_horse.json",
+      "sha256": "b63cae4a5166ae5cde78a4c8803551a3eeaacdceb6fd2b07d6b1ed52850c4fce",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_lead_flax_string.json",
+      "sha256": "546caa2754ad8f7226ae31eec1f5e54374d907843b5ce1d945c1174b3a31b987",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_lead_sinew_fiber.json",
+      "sha256": "41ab88f6f20663b52ab1e19587a4abe3d2d4f50738b14973869f7c40f69be282",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_loom.json",
+      "sha256": "192205451f02e987fdc141d01898e064768901ae1f2fd39370c515573640aeb1",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_nozzle.json",
+      "sha256": "9f9b0e44990d58c128262f42866508acfed75ce97f4d61de557db1fd556d499d",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_package_filter.json",
+      "sha256": "c2daca66e3823a97b56acc56500cf35c54ce32afe632627e948667a9d956c0cd",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_painting.json",
+      "sha256": "99fe64637c25d5c082aa2469ed1e19aeefd846527f93289027d675cf857379d3",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_piece_1.json",
+      "sha256": "d4ed4cd7f49a22c0bce5cd4d4d748d47770c0f825b99c3e0f50ab1d4aa8b56d7",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_piece_2.json",
+      "sha256": "641c0cbea78a9b138e38a966dc7337ad6f5065033738be81ebad2c3a4789a0ce",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_piece_3.json",
+      "sha256": "a90b5d09c13d3196635acd2882a71ef2ec51ef8f77740a201ad8a9320ade57c3",
+      "modules": [
+        "hide_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_black.json",
+      "sha256": "126abe6776a07ce2ae98b3b06b57910c05e4463c48429686bb68a9533de0990d",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_blue.json",
+      "sha256": "5bcd688fff77c0127bb17494362bc0bae25a74a1fbd82ca416f5013375a2b414",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_brown.json",
+      "sha256": "482d21943e30b4bed8f03052c498960c5a0580de2dde15192f6a728e858b4d31",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_cyan.json",
+      "sha256": "3e2f1804023b2943354095cfc4bfa0d3391fe892ae9774545b7f8c80a6ec196f",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_gray.json",
+      "sha256": "153915d35bffa3b52e9f494f587c3fc291dbda14293d47624c774c7f48bbaf20",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_green.json",
+      "sha256": "ee2ce6314ea555a3edb20fa3d72604560721393b03c628c0de17064f291a80f0",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_light_blue.json",
+      "sha256": "8b320ee7749aa774aea30ed6395b972ad967078dc320677d91d016cc9d6864d2",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_light_gray.json",
+      "sha256": "5842e348149ce26f747a54fb7b70bf7167ba6e14a4004347dc156db578febd0b",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_lime.json",
+      "sha256": "8b3c84d7556d438ec3c2104ba3b69fb457a3aea8e6d7b804a63c838a53d037d4",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_magenta.json",
+      "sha256": "8c41a58d46d920d3a3d275f1802aabb276a0b4b83a2f588a4bd24893f44fe329",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_orange.json",
+      "sha256": "384ceacc810c927ea3ebd95551470ededa27441916b36de1cdc54aa404aecd99",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_pink.json",
+      "sha256": "834be57cb2a81be733c87647ca0a5bcdf2a8ea4cb2bec8bc120fafc7e7147d1a",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_purple.json",
+      "sha256": "842b76076c6b2bb7c53a37101825c66bf879db6e3dd2f9470f5c4382c0f35e80",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_red.json",
+      "sha256": "35ed0f0c77471e2f556b8addacbeb5cca3f12b283dbb29634e3029a553e5d84c",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_white.json",
+      "sha256": "b356fcf8da1e0237d61597fffd64da1ba49bdc0578d23735b0fce3828f9b32fe",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_postbox_yellow.json",
+      "sha256": "4584e68cdca8a703e811259d40bb323ae184636892064bd6cd7ae07cd9eccc3b",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_pulley.json",
+      "sha256": "1bc1692973ef158a234ef300a2728bf659f7138713dbce354881e6a23c8675e9",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rolls.json",
+      "sha256": "8565025d80009d055b5f19b0192f97e36298c6b733fd3a45a8e39c93df2f50ac",
+      "modules": [
+        "apiary_kitchen"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_black.json",
+      "sha256": "7d9be93e306eee813fab705958c1583ed1358f6c36045ca0aa2a5f62b51eea19",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_blue.json",
+      "sha256": "05a6201948bf81cb8ffc5d7c72299622eb7ed9e675543874768c7a961d201321",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_brown.json",
+      "sha256": "7f8f716b71f2b0d57a1ba653b07c01affa96bcb67147e901373319dfe5305c0f",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_cyan.json",
+      "sha256": "effc0cc319b2fdbf9f6117e90cb9d1ea83c551184e33ded2c00988c4a95b0082",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_gray.json",
+      "sha256": "06305514adc314a92e63d1b9697f053e75db65d01208ddaece54ee3ca79de94b",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_green.json",
+      "sha256": "106a7250d7365783a1183c088869a490302234f6ba4c6caad4f0c78c987946d2",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_light_blue.json",
+      "sha256": "a0cf99d621a6f5985b83d249f6a9f194eadd3daf530edb72d12ee5afd27a32d3",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_light_gray.json",
+      "sha256": "409290b421863884995856ac59cf21a802ee048bd1e05459b73e96ceb97ba2c5",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_lime.json",
+      "sha256": "80ff9d07f836d067b2bfc4a5b375db95c95f766d526778804fd4cfd3638442e4",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_magenta.json",
+      "sha256": "e2706538b9e9398a75295dcf23074c5da7a95447cbf7d6358f4830184996c180",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_orange.json",
+      "sha256": "2152fed62ebfceec6cc64047156b3489c9fc0fe30334005180a2d87582d867d2",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_pink.json",
+      "sha256": "d2a6c19542932246a33277d1049e02d35b760676b9a91cd2f9b17adf13189b0f",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_purple.json",
+      "sha256": "8bdb2c50757c01d3c2aedf4faa260d779b348c644892360332f05074133fb87a",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_red.json",
+      "sha256": "dd48137401c3016666ed12c031366b67e8a06ae160b70d85a142cfac402b0f7b",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_white.json",
+      "sha256": "180375c5bd24573071c95c9fa8ed284b8020fb543fa175254e896a689e64f893",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_rug_yellow.json",
+      "sha256": "57709ee45d490e625e76ef2a8b1d233d20b0e74eed8eaceb6688a669228bbfc2",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_sail.json",
+      "sha256": "8409b0b7c48372a5477a8dab15630a9b44baac8d9b0356d5028746c9a995e554",
+      "modules": [
+        "wool_furnishings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_shelf.json",
+      "sha256": "fd82bb312439960af0b5825a86f9cbd125b531c977fedad0cf2c14ff29656d3e",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_tank.json",
+      "sha256": "c44fd1751cea3e2d0ac9af1105a3586b6ead50c70109e105e48e9eeacf0741c2",
+      "modules": [
+        "homestead_joinery"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_weave_flax_string.json",
+      "sha256": "0d4039f04c412c2c243e8847c084f7406f369c874727519dd9dad8ac9a9949f4",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_weave_sinew_fiber.json",
+      "sha256": "0d842aa8e6e73feea2e890b217f611aedaf81f28e81414bc949a87c9b9d57984",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_wick_flax_string.json",
+      "sha256": "6121352740dc8331d158f13663993053273410f57b96809b20cf73b6e4a7e20e",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_wick_sinew_fiber.json",
+      "sha256": "a428764fb36ac152620e03f14904fbfa83ed45ca05ed52267eae3caffd48f98d",
+      "modules": [
+        "spinning_house"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_yard_fence.json",
+      "sha256": "2900b8fa497766f8d86859d835e554fc34a09a6f9d73050115e0a439ce314185",
+      "modules": [
+        "pasture_fittings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_yard_light.json",
+      "sha256": "68e88a2877d937d0dd1968d7625a128555a814447e3aa0dd0018e0c525e2c45b",
+      "modules": [
+        "pasture_fittings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/stead_yard_post.json",
+      "sha256": "616db1272976e5a88f69350a0d5f0867f4ae21c6bca356b3147190780e393b34",
+      "modules": [
+        "pasture_fittings"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/steelwoven_fiber_mixing.json",
+      "sha256": "e6147b76c80b104b36f0c5fa78331f7535ca3dfe67967dec98abd2fe09f4f857",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/steelwoven_fiber_weaving.json",
+      "sha256": "5b15acb642589490be0292f1d58a1d21220b9a084d05e0ee8e3054257c34471f",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/steelwoven_wire_mixing.json",
+      "sha256": "1ff160b9b156c8fa401c64e0cb02f21609b041019ad2dfe034cddc675c5c6ba9",
+      "modules": [
+        "wire_weaving"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/steelwoven_wire_weaving.json",
+      "sha256": "835ef21f3c961ac23fcd25a3cfc38183b83be61ecba92139db86f0866f64a611",
+      "modules": [
+        "wire_weaving"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_blastbrick_reinforced.json",
+      "sha256": "4680d69ce47f3b0f9d528e1d882daa347ef59867a9eb883661e460f2e4ceaa43",
+      "modules": [
+        "plant_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_chain_conveyor.json",
+      "sha256": "211c3df377627af8126f54b0e2af3f64a009d2c3478a094c6878a9030f43f6b3",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_clutch.json",
+      "sha256": "5c98b3ea334a598e4ff30f9b4ad1fd1302fd97289589a2250e2c4deefa25c50d",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_connector_probe.json",
+      "sha256": "e9aba1d1c71af7081486e2451199a6b399a5204d5cc86a5c4032c8428da67081",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_conveyor_dropper.json",
+      "sha256": "043c8bf0606a2a3067ba3445b387bc777e5564f6e0071daf757eee3087fb6028",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_conveyor_extract.json",
+      "sha256": "fb93248b0acce9593b74c1bb561218405948bdd95c92339bb1af7d0f4548b02a",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_conveyor_redstone.json",
+      "sha256": "8e58958a46f8501195a5a16440f35a00bb0efb0d6e407fa50f08558d3d98930e",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_conveyor_splitter.json",
+      "sha256": "662368084cdc7a49a4821db9aaaaaac219c0b65ba308d4819d8538a77fe96622",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_conveyor_vertical.json",
+      "sha256": "d6e59c16ac61c1dba909eb77e5f6b585c8e7d8d055072f3fee0e07b76a46c081",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_current_transformer.json",
+      "sha256": "6ea702c87a00c386e95abced7a135af02a9ee62bb4eafffef604e71800e81345",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_depot.json",
+      "sha256": "439411a254639d2fd66df83ef423c5301e7717bbd042e97e6e524370ec5b3e55",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_dynamo.json",
+      "sha256": "6c53051664df0ede618f70d75db1b60a743d6a133b1ac52e59e4c53e9952fee0",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_electric_lantern.json",
+      "sha256": "d8de9c743235fad465fdd27a66a88f9c8a9a941d1f779decf21d73866663dfa4",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_fluid_pump.json",
+      "sha256": "b6c25386b462aa0e870cb70651d97ed3ec90eb4379954912b1560d4303f9bd32",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_gearshift.json",
+      "sha256": "21562d6ce580f2a15af4fd758f57170591d7c207bb437773dc98c89c69e144fd",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_generator.json",
+      "sha256": "c0bcf8ec1f3f765d887878174cf3461b2297bc89bc52ca104e63dee1f3975874",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_heavy_engineering.json",
+      "sha256": "462ef69b2a1b8f80034ebffa0e4af17c0b0606a68d4a4ac84602d8f79b6c5874",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_light_engineering.json",
+      "sha256": "bd4285745b58b1105cc0c87a128149d3d74336679f9bbb5c46e4a44414f824dd",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_mechanical_pump.json",
+      "sha256": "9d2cc07023cdabd96a8d2734cb0f8140b6de3657de16a571cc63f8649c1f79f6",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_smart_chute.json",
+      "sha256": "b95881b7d232212d8a116b44a8e92061122293b1b5104b7467da232f0df3e522",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_sorter.json",
+      "sha256": "9b36a7adb2999211a5220c4d40fef96d937f71c3516167751f0b837d50d3828a",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_thermoelectric_generator.json",
+      "sha256": "5496a79f3232cce6778b3e5e36c834a7c449f2e9e08503538fd781dbe4e35858",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_transformer_hv.json",
+      "sha256": "e991052b4399bec19c1268c59984bcc862ff2b7ed39e5327f60bae34986c39c0",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_transformer.json",
+      "sha256": "1bcf90c26f71321080511379fdf585186a69d0bd2fa1bfe116d80af67088d115",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_watermill.json",
+      "sha256": "201170e4213ece379418e0fb500172cc8d76f37e99b00d2006d84f464069c0bf",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/strip_machine_windmill.json",
+      "sha256": "4fe090ea461e8c7950c0ae0587f24b2b91e33a589230c0a8de7f80a1704cd7cc",
+      "modules": [
+        "machine_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/tyrian_arc.json",
+      "sha256": "767d930c119cea4c3c2efc7a7fafae814c2c945b26a7a407a06ecf0db52a1502",
+      "modules": [
+        "advanced_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/tyrian_superheated.json",
+      "sha256": "4c9ec0924579280246676734759f4bff1be2b68b1be46383db7d4918b9d61fe4",
+      "modules": [
+        "advanced_metallurgy"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/weave_stable_plate.json",
+      "sha256": "b9a32f56fde98831f5fcbb71ad4afb2a28ebf2b73b8e34568a3005c0c1c21078",
+      "modules": [
+        "woven_shortcut"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/weave_stable_wire.json",
+      "sha256": "6f78db74d4269e601bb400d2497ab85f48dfa8c7aff15713591dfb666ed77bf2",
+      "modules": [
+        "woven_shortcut"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_filtering_shelf.json",
+      "sha256": "ed41434e21f95758113999cfe343dac2664d2abe12a9811d16b6e0262eb97d2d",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_library.json",
+      "sha256": "d5073c2204df58d536675bcb5883472de6e0cfdf3819b88ae84183b44c55b791",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_rectifier_t2.json",
+      "sha256": "40c12a8f1d25d8773e6e4ce635ecce51525f39260b65470ed885b689bda7fd8e",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_rectifier.json",
+      "sha256": "e0ab75fb4c8cab80b6fe9e95911d7cebbf32f2230f15fa973907c6d63f9749eb",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_sightshelf_t2.json",
+      "sha256": "45819d87605ac0258dc9aed7b982c4a38a0719bbe59625aa428bf9ff400980a6",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_sightshelf.json",
+      "sha256": "d30255619688ae52a68703eedb9d43fca489a480060a03925f98e066675b868c",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/workshop_treasure_shelf.json",
+      "sha256": "5a1bebc76e73ba12952108ed91bc2c7ce0659c79c6b1c71ac6c940acdac141f4",
+      "modules": [
+        "shelf_workshop"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/woven_belt.json",
+      "sha256": "a2a7c90aaffe49a976db39dd12bfc174d350028ee1cc8143ac4765b75a992621",
+      "modules": [
+        "woven_transport"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/recipes/woven_hemp.json",
+      "sha256": "105df666d0c40d6b43fb00478b6269f26e3cbc1e3dd2b7b8ed419bbc3096bb5e",
+      "modules": [
+        "woven_transport"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/astral_fiber.json",
+      "sha256": "45941e112b1b956e146b78985d959bd26dd7dd2dccd7cdf8c34499644f2a4ed2",
+      "modules": [
+        "astral_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/azure_electrum_finish.json",
+      "sha256": "4a96a2fd1ac98cb200079105a254c4d240dc85639b4e5ac85e60551088331099",
+      "modules": [
+        "powder_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/crimson_steel_finish.json",
+      "sha256": "9bab04f04a617276dfc43fb7249f480592f1ffe79329c40bec3887f3d54662ea",
+      "modules": [
+        "powder_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/dark_metal.json",
+      "sha256": "f6cbba60e8ace7ea277346c2bb7b8efe0bcc5270c1604ccf5cfee4866ba5a107",
+      "modules": [
+        "monster_materials"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/dark_plate.json",
+      "sha256": "027bedc570ec7c1eacd89687f56cf82304e44f158fbcd4c60c99c5d01b95f0d0",
+      "modules": [
+        "dark_lining"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/electrum_binding.json",
+      "sha256": "b57ef19ff76549484fabdd3dcbc4d7e520ab65bab5b403b30a83a6ef8a8dda69",
+      "modules": [
+        "electrum_binding"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/enduring_lining.json",
+      "sha256": "0665bdbffe0d74dcc72dd258110e0c701cc8456fff15d7c8c08bfb045d023f7c",
+      "modules": [
+        "enduring_lining"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/etherium_finish.json",
+      "sha256": "87bc45c06edc1d2aae78d712def263b9418e56223b1b791f98a8c6377936b399",
+      "modules": [
+        "otherworld_parts"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/hemp_fabric.json",
+      "sha256": "6dbe41ebe96f312b933dd0d710071590c9fa4625cebf49374a201729fdf2e3d5",
+      "modules": [
+        "hemp_grip"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/monster_hide.json",
+      "sha256": "7e0c0242b8e452b3613eb81edb8f4fd68075a6dc710cf9f3cd354714ecdd8e2a",
+      "modules": [
+        "monster_materials"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/mutant_bone.json",
+      "sha256": "90c3ff0921682329edc00fde0ef3e2325f6ccc2020f4f6d4272d9d30e6deccc1",
+      "modules": [
+        "mutant_parts"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/rift_tip.json",
+      "sha256": "01f8e418816d983dccc4f805cfe02dfb50cd5e8f8e923283dcf1f30896b3b9e9",
+      "modules": [
+        "otherworld_parts"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/rose_tip.json",
+      "sha256": "a337f13e6563738d131f6ffe9191e74ceba8ef3a5a2a879914f486946d7000b2",
+      "modules": [
+        "rose_tip"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/sigil_coating.json",
+      "sha256": "54dd545fa09af9f48ddfb276eb3f20b6f9168e06c889a26fedeb6568a313c5eb",
+      "modules": [
+        "sigil_coating"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/stable_fabric.json",
+      "sha256": "e38f1afa158a8e38404c152360a4d2de19817f70af407a3e576de430abd6fdc0",
+      "modules": [
+        "dimension_materials"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/steelwoven_fiber.json",
+      "sha256": "f513e4066780effcc94d4282f82c9e70f07e9c1409242d7e1e298598f8a0031e",
+      "modules": [
+        "steelwoven_fiber"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/sturdy_lining.json",
+      "sha256": "a943f611d52fc61e51f87b5a250b91221afc17b4e72d113830916e9985b63245",
+      "modules": [
+        "sturdy_lining"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/silentgear_materials/tyrian_steel_finish.json",
+      "sha256": "a7873754913c5a0a23ab1491ec53bfef23159ddc2145240548659d887ead3c85",
+      "modules": [
+        "powder_finishing"
+      ]
+    },
+    {
+      "path": "kubejs/data/expedition/tags/fluids/ration_chocolate.json",
+      "sha256": "770d89af16bcbfa9a38ece5c941aac65579d094a1f2e2be25775a06aed463de8",
+      "modules": [
+        "field_logistics"
+      ]
+    },
+    {
+      "path": "kubejs/data/immersiveengineering/recipes/sawmill/treated_wood_horizontal_slab.json",
+      "sha256": "99a9297ef27e89b9df6823720ac958d1092c688b5dc223eb5580c2a0504fd07f",
+      "modules": [
+        "industrial_returns"
+      ]
+    },
+    {
+      "path": "kubejs/data/immersiveengineering/recipes/sawmill/treated_wood_packaged_slab.json",
+      "sha256": "eaed553f0cae6bb0e80fd918169337226080f3954c12ef67d3d2069ec71ab330",
+      "modules": [
+        "industrial_returns"
+      ]
+    },
+    {
+      "path": "kubejs/data/immersiveengineering/recipes/sawmill/treated_wood_vertical_slab.json",
+      "sha256": "b646bf8bdf192cac7568951ba9dd0693b24853d712fb4dd335b80a7ad140c70e",
+      "modules": [
+        "industrial_returns"
+      ]
+    },
+    {
+      "path": "kubejs/data/lostcities/lostcities/conditions/chestloot.json",
+      "sha256": "1fa7bacd031d9481d7e80c21e2d54bef227c26fa88fcb3b4e384f63dc6b098a2",
+      "modules": [
+        "city_supplies"
+      ]
+    },
+    {
+      "path": "kubejs/data/silentgear/tags/items/grader_catalysts/tier2.json",
+      "sha256": "10deecc9a228cec60fbad4f8da24f027e6d9cd14eb9e6faceab2f01905a9e432",
+      "modules": [
+        "affix_grading"
+      ]
+    },
+    {
+      "path": "kubejs/data/silentgear/tags/items/grader_catalysts/tier3.json",
+      "sha256": "8414b77de4dd1da95702ed6e3361b1c8e38ccf668baeb62fc30f5a10b94520ed",
+      "modules": [
+        "affix_grading"
+      ]
+    },
+    {
+      "path": "kubejs/data/silentgear/tags/items/grader_catalysts/tier4.json",
+      "sha256": "13527d41f7fde506b21b94306f88045abf82b835e4a270827a5d520c580d751d",
+      "modules": [
+        "affix_grading"
+      ]
+    },
+    {
+      "path": "kubejs/server_scripts/expedition_guide.js",
+      "sha256": "0748103ba98701054f0b17b8ed48077d2048a13167afe8c08289461b03637503",
+      "modules": [
+        "field_guide",
+        "ammunition",
+        "monster_materials",
+        "dimension_materials",
+        "city_supplies",
+        "resource_processing",
+        "astral_fiber",
+        "apotheosis_support",
+        "mutant_parts",
+        "progression",
+        "steelwoven_fiber",
+        "industrial_alloys",
+        "gear_alloys",
+        "wire_weaving",
+        "slate_processing",
+        "dark_lining",
+        "hemp_grip",
+        "career_orders",
+        "milestone_choices",
+        "workshop_assembly",
+        "woven_transport",
+        "rose_tip",
+        "sturdy_lining",
+        "workshop_demand",
+        "workshop_recovery",
+        "sigil_workshop",
+        "electrum_binding",
+        "enduring_lining",
+        "sigil_coating",
+        "sheet_finishing",
+        "advanced_metallurgy",
+        "industrial_kits",
+        "powder_finishing",
+        "affix_salvage",
+        "affix_grading",
+        "industrial_service",
+        "reclaimed_orders",
+        "site_recovery",
+        "rift_metallurgy",
+        "ether_industry",
+        "otherworld_parts",
+        "scrap_components",
+        "scrap_sheets",
+        "socket_workshop",
+        "thread_press",
+        "field_barter",
+        "wire_recovery",
+        "scrap_parts",
+        "woven_shortcut",
+        "industrial_returns",
+        "arcane_tempering",
+        "master_outfits",
+        "relic_workshop",
+        "master_books",
+        "armor_sets",
+        "field_start"
+      ]
+    },
+    {
+      "path": "kubejs/startup_scripts/expedition_items.js",
+      "sha256": "02eb31f02082951e6fabfdd7635d2ee47d76a94226b10c88a7cba58f8777d6b6",
+      "modules": [
+        "ammunition",
+        "astral_fiber",
+        "apotheosis_support",
+        "steelwoven_fiber",
+        "field_rations",
+        "field_finds"
+      ]
+    }
+  ]
+}

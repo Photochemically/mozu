@@ -31,6 +31,7 @@ final class MidDesk {
     }
     private static LiteralArgumentBuilder<CommandSourceStack> route(String key,Way way,FieldRation food){
         var page=literal(key).executes(c->show(c.getSource().getPlayerOrException(),way,food));
+        page.then(literal("more").executes(c->show(c.getSource().getPlayerOrException(),way,food,false,null,true)));
         if(way==INDUSTRY||way==TRIP){
             var buy=literal("buy").executes(c->show(c.getSource().getPlayerOrException(),way,food,true,null));
             for(var good:MidSupply.Good.values())if(good.way==way)
@@ -79,6 +80,9 @@ final class MidDesk {
         return show(p,focus,target,false,null);
     }
     private static int show(ServerPlayer p,Way focus,FieldRation target,boolean buy,MidSupply.Good good){
+        return show(p,focus,target,buy,good,false);
+    }
+    private static int show(ServerPlayer p,Way focus,FieldRation target,boolean buy,MidSupply.Good good,boolean more){
         if(p instanceof net.minecraftforge.common.util.FakePlayer||p.isSpectator()||!p.isAlive()||p.isRemoved()
                 ||!JourneyDesk.clearHands(p))return Exchange.fail(p,"请收好物品，关闭菜单后再核对工坊。");
         var todo=new EnumMap<Way,Set<String>>(Way.class);
@@ -104,7 +108,8 @@ final class MidDesk {
         StudyView.care(p,stock.care().urgent(),Map.of(),stock.care().limited());
         if(buy)return MidCounter.show(p,stock,best(plans.get(focus)),todo.get(focus),complete,good);
         if(focus==null)overview(p,plans,complete,extra,stock);
-        else detail(p,plans,focus,stock,complete,extra,todo.get(focus));
+        else if(more||todo.get(focus).isEmpty())detail(p,plans,focus,stock,complete,extra,todo.get(focus),target);
+        else WorkshopDesk.show(p,stock,plans.get(focus),todo.get(focus),complete,extra,target);
         return 1;
     }
 
@@ -166,7 +171,7 @@ final class MidDesk {
         if(q.blocked()&&q.equipment().isEmpty())text.append(q.setup()==WorkFloor.Level.PLACE?" 先摆放":" 调整工位");
         return text.withStyle(ChatFormatting.YELLOW);
     }
-    private static MutableComponent summary(Quote q){
+    static MutableComponent summary(Quote q){
         var info=Component.empty();
         if(!q.missing().isEmpty())info.append("还缺 ").append(bill(q.missing())).append("\n");
         if(!q.equipment().isEmpty())info.append("未见 ").append(devices(q.equipment())).append("\n");
@@ -279,11 +284,12 @@ final class MidDesk {
         return labels.isEmpty()?(q.total().isEmpty()?"核对成品":"直接备成品"):String.join("·",labels);
     }
 
-    private static void detail(ServerPlayer p,Map<Way,List<Quote>> plans,Way way,Stock stock,boolean complete,boolean extra,Set<String> pending){
+    private static void detail(ServerPlayer p,Map<Way,List<Quote>> plans,Way way,Stock stock,boolean complete,boolean extra,Set<String> pending,FieldRation target){
         var choices=plans.get(way);
         var q=best(choices);
         var title=Component.literal(way.title+" · "+q.earned()+"/"+q.size()+"  ").withStyle(ChatFormatting.GOLD)
                 .append(state(q)).append(action("路线比较",ROOT)).append(Exchange.rewardLink(p,"works"));
+        if(!q.done())title.append(action("下一步",WorkshopDesk.path(way,target)));
         p.sendSystemMessage(title);
         if(q.done()){
             p.sendSystemMessage(Component.literal("本项已经登记，不必重做。"));
@@ -298,7 +304,7 @@ final class MidDesk {
         MidView.steps(p,stock,q,pending,complete);
         MidCounter.hint(p,stock,q,pending,complete);
         if(q.meal()!=null){
-            var eat=Component.literal("吃一份 ").append(name(q.meal().item)).append(" · "+q.meal().label)
+            var eat=Component.literal(stock.has(q.meal().item)?"吃一份 ":"备好后吃一份 ").append(name(q.meal().item)).append(" · "+q.meal().label)
                 .append(action("做法","food "+q.meal().mode.key()));
             if(Exchange.loaded.departure().enabled())eat.append(action("出发","trip "+q.meal().mode.key()));
             p.sendSystemMessage(eat);

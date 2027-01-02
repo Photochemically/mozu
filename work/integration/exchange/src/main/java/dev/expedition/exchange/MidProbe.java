@@ -41,11 +41,7 @@ final class MidProbe {
             items.merge(key,n,Integer::sum);
             // Exact hemp is reserved for hand meals before it can join the fabric tag.
             if(key.equals(FieldRation.WRAP))continue;
-            String match=null;
-            for(var tag:TAG_KEYS.entrySet())if(s.is(tag.getValue())){
-                if(match!=null){match=null;break;} // ambiguous custom stock is never credited twice
-                match=tag.getKey();
-            }
+            String match=uniqueTag(s);
             if(match!=null)items.merge(match,n,Integer::sum);
         }
         var floor=local?WorkScan.inspect(p,true):new WorkFloor(Map.of(),seen);
@@ -60,6 +56,15 @@ final class MidProbe {
             for(var route:FieldRation.Route.values())if(RationRecipes.valid(p,ration,route))meals.add(new Meal(ration,route));
         }
         return new Stock(items,stack,seen,methods,meals,edible,MidWorkshop.sites(floor,seen.contains(PRINT)),care);
+    }
+
+    static String uniqueTag(ItemStack s){
+        String match=null;
+        for(var tag:TAG_KEYS.entrySet())if(s.is(tag.getValue())){
+            if(match!=null)return null;
+            match=tag.getKey();
+        }
+        return match;
     }
 
     static boolean valid(ServerPlayer p,MidRecipe m){

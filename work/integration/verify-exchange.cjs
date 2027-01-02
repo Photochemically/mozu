@@ -797,7 +797,18 @@ function inspect(config=cfg) {
   contains('MidPlan',['together','joint','suggest','closest']);
   contains('MidGoal',['consume_item','materials','Trail']);
   contains('MidProbe',['RationRecipes','MidRecipe','Ingredient','WorkScan','MidWorkshop']);
-  contains('MidDesk',['MidCounter','MidView','buy','cancel']);
+  contains('MidDesk',['MidCounter','MidView','buy','cancel','more','WorkshopDesk']);
+  contains('WorkshopDesk',['WorkshopNext','WorkshopPrep','WorkshopRecipes','MidCounter','MidView','path mid']);
+  contains('WorkshopNext',['MidWorkshop','WorkshopPrep','SUBSTITUTE','PREPARE']);
+  contains('WorkshopPrep',['computeIfAbsent','available','visit','WorkFloor']);
+  contains('WorkshopRecipes',['MidProbe','RationRecipes','BookBinding','OrchardRoutes','KitchenPrep']);
+  contains('WorkshopRecipes$Iron',['KineticRoute','PressingRecipe','pressing/iron_ingot']);
+  for(const entry of classes.filter(name=>/^Workshop(?:Next|Prep|Recipes|Desk)(?:\$.*)?\.class$/.test(name.slice(prefix.length))&&name.startsWith(prefix))){
+    const pool=jar.read(entry).toString('latin1');
+    for(const method of ['RUN_COMMAND','giveExperienceLevels','getPersistentData','PlayerTickEvent','ServerTickEvent',
+        'openMenu','setItem','getChunk','getBlockEntity','setStackInSlot','increaseUses','shrink','WorkScan'])
+      assert(!pool.includes(method),entry+' cannot mutate stock, scan twice or run a background task: '+method);
+  }
   contains('MidWorkshop',['PARTS','DESK','before','batches','visits','held']);
   contains('MidView',['MidWorkshop','directions','first','locations']);
   contains('MidSupply',['MidPlan','payment','compare','options','rank']);

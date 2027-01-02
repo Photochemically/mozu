@@ -13,6 +13,9 @@ final class MidWorkshop {
         sites.put(HAND,new Site("手工",Level.READY,null,""));
         sites.put(LOOM,floor.site(Tool.WEAVE));
         sites.put(BENCH,floor.site(Tool.TABLE));
+        sites.put(OVEN,floor.site(Tool.SMELT));
+        sites.put(RAM,floor.site(Tool.PRESS));
+        sites.put(SPOUT,floor.site(Tool.POUR));
         sites.put(FURNACE,floor.site(Tool.BLAST));
         sites.put(PRESS_LINE,floor.site(Tool.COMPACT));
         sites.put(MIX_LINE,floor.site(Tool.HEAT));
