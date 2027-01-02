@@ -14,6 +14,7 @@ import static dev.expedition.exchange.EchoTransfer.*;
 
 /** The only gateway is a voluntary offhand walk. No login warp, automatic trial or party-wide summons. */
 public final class EchoJourney {
+    private final VacantWatch aftermath=new VacantWatch();
     private final Map<UUID,Visit> visits=new HashMap<>();
     private final Map<UUID,EchoTransfer> queued=new LinkedHashMap<>();
     private final Set<UUID> moving=new HashSet<>();
@@ -176,8 +177,13 @@ public final class EchoJourney {
         if(e.phase!=TickEvent.Phase.END)return;
         if(!queued.isEmpty())for(var t:List.copyOf(queued.values()))resolve(t);
         if(e.getServer().getTickCount()%5!=0)return;
+        aftermath.beginPulse();
         for(var p:e.getServer().getPlayerList().getPlayers()){
-            try{visit(p);}
+            try{
+                visit(p);
+                var v=visits.get(p.getUUID());
+                aftermath.visit(p,queued.containsKey(p.getUUID()) || v!=null && (v.coda>0 || v.drill!=null || v.walk.held()>0));
+            }
             catch(RuntimeException ex){
                 clear(p.getUUID());
                 LogUtils.getLogger().warn("Echo sign interrupted",ex);
@@ -185,6 +191,7 @@ public final class EchoJourney {
         }
     }
     private void clear(UUID id){
+        aftermath.remove(id);
         var visit=visits.remove(id);
         if(visit!=null)visit.scene.clear();
         if(!moving.contains(id)){
@@ -225,6 +232,6 @@ public final class EchoJourney {
         for(var t:queued.values())t.close();
         queued.clear();moving.clear();
         for(var v:visits.values())v.scene.clear();
-        visits.clear();
+        visits.clear();aftermath.close();
     }
 }

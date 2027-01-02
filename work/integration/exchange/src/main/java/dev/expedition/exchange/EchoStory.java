@@ -28,7 +28,8 @@ final class EchoStory {
             case UNHEARD -> "屠龙后，外岛残照留下的余响可放副手。站上开阔末地石，跟着脚印走。";
             case REPLIED -> LimboTrial.pastVictory(p)?"还差回来的那一步。循余响入边狱，从白门回来。":
                 "你已学会答到。带一颗裂隙珍珠进边狱，找点名人。";
-            case HOME -> "已经数到七了。余响能让你多停留五秒。";
+            case HOME -> Vacancy.open(state,LimboField.archive(),true)?VacantWatch.clue(p,state):
+                "已经数到七了。余响能让你多停留五秒。";
         };
     }
     static String detail(ServerPlayer p){

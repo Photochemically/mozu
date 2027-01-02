@@ -97,7 +97,15 @@ final class AdventureDesk {
                 line.append(Component.literal(" [白门]").withStyle(style->style.withColor(ChatFormatting.LIGHT_PURPLE)
                     .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,
                         Component.literal(EchoStory.detail(p))))));
-            if(mark==Mark.NAME && LimboField.shore())line.append(action("边狱","limbo"));
+            if(mark==Mark.NAME && LimboField.shore()){
+                if(Vacancy.open(state,LimboField.archive(),false)){
+                    var description=Component.literal(VacantWatch.clue(p,state));
+                    line.append(Component.literal(" [空席]").withStyle(style->style.withColor(ChatFormatting.GOLD)
+                        .withHoverEvent(new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,description))));
+                    if(p.level().dimension().equals(LimboField.DIM))line.append(action("遗址图","limbo map"));
+                }
+                line.append(action("边狱","limbo"));
+            }
             p.sendSystemMessage(line);
         }
         if(state.has(Mark.END))p.sendSystemMessage(Component.literal(EchoStory.next(p,state)+

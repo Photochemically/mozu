@@ -762,6 +762,16 @@ function inspect(config=cfg) {
   contains('Exchange',['AfterglowHunt','EchoRelic','RegionVisits']);
   contains('Exchange',['BossCounters']);
   contains('Exchange',['EchoJourney']);
+  contains('EchoJourney',['VacantWatch']);
+  contains('VacantWatch',['Vacancy','EchoThread','LimboTrial','EchoTransfer']);
+  contains('VacantWatch$Watch',['SeatRite','ChorusSignal','VacantScene','LightScene','LimboField']);
+  contains('Vacancy',['expedition_exchange:vacant_seats','WorldChapter','EchoThread']);
+  contains('SeatRite',['SeatRite$Move','SeatRite$Result']);
+  contains('ChorusSignal$Sweep',['TheEndGatewayBlockEntity','StructureStart','LimboSurvey','advance',
+    'prune','liveGate','liveCity','m_7131_','m_213652_','m_62954_','m_8055_']);
+  contains('AfterglowHunt$Cast',['SeatRite$Turn','VacantWatch','aim']);
+  contains('LimboExcursion',['Vacancy','VacantWatch']);
+  contains('AdventureDesk',['Vacancy','VacantWatch']);
   contains('EchoJourney',['ServerTickEvent','EchoTransfer','EchoStory','ItemPickupEvent','PlayerChangedDimensionEvent',
       'PlayerLoggedInEvent','PlayerRespawnEvent','PlayerLoggedOutEvent','ServerStoppingEvent']);
   contains('EchoJourney$Visit',['EchoSite','EchoWalk','EchoCurtain','LightScene','Rehearsal']);
@@ -793,7 +803,7 @@ function inspect(config=cfg) {
   assert(!metadata.includes('IGNORE_SERVER_VERSION'));
   for(const locale of ['zh_cn','en_us']){
     const lang=JSON.parse(text('assets/expedition_exchange/lang/'+locale+'.json'));
-    for(const suffix of ['','.use','.brake','.delay'])assert(lang['item.expedition_exchange.weightless_echo'+suffix]?.trim());
+    for(const suffix of ['','.use','.brake','.delay','.trail','.seat'])assert(lang['item.expedition_exchange.weightless_echo'+suffix]?.trim());
     for(const key of ['entity.expedition_exchange.last_light','item.expedition_exchange.watch_wick',
       'item.expedition_exchange.watch_wick.hint'])assert(lang[key]?.trim(),locale+' '+key);
   }

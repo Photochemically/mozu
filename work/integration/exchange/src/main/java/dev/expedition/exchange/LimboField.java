@@ -57,6 +57,10 @@ final class LimboField {
     static boolean hazards(){return hazards;}
     static boolean active(){return enabled;}
     static int marks(ServerPlayer p){return enabled?read(Exchange.ledger(p)):0;}
+    static boolean glimpsing(ServerPlayer p){
+        var v=visits.get(p.getUUID());
+        return v!=null && v.glimpse>0;
+    }
     static boolean occupied(ServerPlayer p){
         var visit=visits.get(p.getUUID());
         return visit!=null && (visit.focus!=null || visit.current.busy() || visit.excursion.busy() || visit.trail.busy() || visit.weather.busy());

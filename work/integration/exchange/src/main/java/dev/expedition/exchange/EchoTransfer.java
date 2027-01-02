@@ -35,7 +35,7 @@ final class EchoTransfer implements AutoCloseable {
     static boolean steady(ServerPlayer p){
         return LightCourt.survival(p) && p.onGround() && !p.isVehicle() && !p.isFallFlying() && !p.isInWaterOrBubble()
             && !p.isInLava() && !p.isOnFire() && p.hurtTime==0 && !p.isChangingDimension()
-            && !p.hasDisconnected() && p.containerMenu==p.inventoryMenu && !LimboTrial.member(p) && !LimboField.occupied(p);
+            && !p.hasDisconnected() && p.containerMenu==p.inventoryMenu && !LimboTrial.member(p) && !LimboField.occupied(p) && !AfterglowHunt.targets(p);
     }
     static boolean empty(ServerPlayer p){return p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty();}
     static boolean held(ServerPlayer p){return p.getOffhandItem().is(EchoRelic.ITEM.get()) && p.getOffhandItem().getCount()==1;}

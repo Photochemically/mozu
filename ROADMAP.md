@@ -12,6 +12,7 @@
 | 地区变化 | 外岛残照可以闪避和格挡。守卫者和凋灵胜利分别开放可回访的回流和灰渡 | [0.102.0 离线通过](work/integration/EXCHANGE.md#afterglow-01020)，[待合测](work/integration/EXCHANGE.md#trial-01020) |
 | 中期分支与配装 | 海底神殿和凋灵战支持工业架稳、神秘凝视、近战重击和举盾。基础装备可打，无需工厂。旧地牢只接已验真的最终结算 | [0.103.0 离线通过](work/integration/EXCHANGE.md#counters-01030)，[待合测](work/integration/EXCHANGE.md#trial-01030) |
 | 屠龙后与边狱 | 残照的余响引出外岛脚印，经白门探索边狱，亲自答到、挑战点名人，再回外岛听第七声。保留原路、协作和独立结算 | [0.104.0 离线通过](work/integration/EXCHANGE.md#seventh-01040)，[待合测](work/integration/EXCHANGE.md#trial-01040) |
+| 点名后的世界 | 三处常驻遗址出现空席。带任一段残声回外岛即可借紫颂根听城与折跃门。亲历第七声后还能用余响接住残照的红影 | [0.105.0 离线通过](work/integration/EXCHANGE.md#seats-01050)，[待合测](work/integration/EXCHANGE.md#trial-01050) |
 
 **范围控制**　暂停增加开荒教学、奖励窗口、出发核对、远征账本、回程分料和换装管理页。物流按需使用。新增内容优先交付场景、遭遇、行动能力和有辨识度的掉落。旧记录与玩家建造不删除。正式开关、旧存档迁移、多人安全和实机性能仍按各自验收条件处理。
 

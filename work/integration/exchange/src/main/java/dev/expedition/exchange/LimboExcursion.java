@@ -33,7 +33,7 @@ final class LimboExcursion {
             var here=local(p,now);
             if(here!=null)line.append(action("进入"+here.site().title,"limbo explore"));
         }
-        if(n!=0)line.append(action("回看残章","limbo journal"));
+        if(n!=0 || VacantWatch.live(p) && Vacancy.read(Exchange.ledger(p))>0)line.append(action("回看残章","limbo journal"));
         p.sendSystemMessage(line);
     }
     static int journal(ServerPlayer p){
@@ -45,6 +45,12 @@ final class LimboExcursion {
                 .withStyle(site.rare()?ChatFormatting.LIGHT_PURPLE:ChatFormatting.AQUA));
         p.sendSystemMessage(Component.literal((bound(n)?"已装订 · 第六页":"收齐三处常驻遗址后，第六页")
             +"可直接潜行守印。两次奇遇都收录后，终审多一枚星印。").append(action("遗址图","limbo map")));
+        if(VacantWatch.live(p)){
+            var bits=Vacancy.read(Exchange.ledger(p));
+            for(var seat:Vacancy.Seat.values())if(Vacancy.known(bits,seat))
+                p.sendSystemMessage(Component.literal(seat.site.title+" · "+seat.fragment+
+                    ((Vacancy.answered(bits)&seat.bit())!=0?seat.reply:"")).withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
         return 1;
     }
     static int map(ServerPlayer p,long now){
@@ -57,9 +63,11 @@ final class LimboExcursion {
         int x=p.getBlockX(),z=p.getBlockZ();
         long seed=p.serverLevel().getSeed();
         java.util.List<Stop> following=null;
+        var seats=VacantWatch.live(p)?Vacancy.read(Exchange.ledger(p)):-1;
         for(var s:guide(seed,x,z,now)){
             var pt=s.point();
             var name=s.site().title+(s.site().found(n)?" ✓":"");
+            if(seats>=0 && !s.site().rare() && !Vacancy.known(seats,Vacancy.Seat.at(s.site())))name+=" · 空席";
             var line=Component.literal(name+" · "+LimboSurvey.heading(pt.x()-x,pt.z()-z)+" X "+pt.x()+" Z "+pt.z())
                 .withStyle(s.site().rare()?ChatFormatting.LIGHT_PURPLE:ChatFormatting.AQUA);
             if(s.site().rare())line.append(s.open()?" · 余 "+((s.remaining()+19)/20)+" 秒":" · "+((s.waitTicks()+19)/20)+" 秒后开放");
@@ -107,10 +115,20 @@ final class LimboExcursion {
         if(now<next && !s.site().rare())return;
         int n=read(Exchange.ledger(p));
         noticed=s;cycle=tide;next=now+400;
-        if(n<0 || s.site().found(n))return;
+        if(n<0)return;
+        String whisper="";
+        if(!s.site().rare() && VacantWatch.live(p)){
+            int seats=Vacancy.read(Exchange.ledger(p));
+            if(seats>=0 && !Vacancy.known(seats,Vacancy.Seat.at(s.site()))){
+                whisper=WorldEvents.get(p.server).has(WorldChapter.Mark.END)?
+                    " · 空席旁压着东西。主手拿余响，副手留空。":" · 空席在等一件东西。屠龙后去外岛找余响。";
+                if(s.site().found(n))LightCourt.hint(p,s.site().title+whisper);
+            }
+        }
+        if(s.site().found(n))return;
         if(s.site().rare())LimboImages.front(p,LimboEffect.OMEN,s.site()==Site.TRAIN?0:1,4,.15);
         String time=s.site().rare()?" · "+((s.remaining()+19)/20)+" 秒后隐去":"";
-        p.sendSystemMessage(Component.literal("发现"+s.site().title+time+" · 面向开阔处，原地即可探索。")
+        p.sendSystemMessage(Component.literal("发现"+s.site().title+time+" · 面向开阔处，原地即可探索。"+whisper)
             .withStyle(s.site().rare()?ChatFormatting.LIGHT_PURPLE:ChatFormatting.AQUA)
             .append(action("进入","limbo explore")));
     }

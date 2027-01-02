@@ -28,6 +28,9 @@ exports.script=(reference,rations,version,limbo)=>{
       pages[4]='第七声\n\n白门通往边狱。带上书和裂隙珍珠。观察过一异，副手持余响，回门旁听点名。\n\n想回来，双手空着在门旁蹲两秒。迷路就看 /mozu boss。\n\n册上早有你的名字。';
     }else pages[4]='另一边\n\n脚印到了纸边，再没往下走。\n\n用 /mozu boss 看这个世界发生过的变化。';
   }
+  if(limbo && !/^0\.10[01234]\./.test(version)){
+    pages[4]='第七声\n\n白门通往边狱。带书和裂隙珍珠。看过一异，副手持余响回门旁。双手空着蹲两秒回岛。迷路看 /mozu boss。\n\n点名后，遗址多了把空椅子。主手持余响，副手空着。';
+  }
   const notes={title:'无名者的笔记',author:'佚名',generation:0,pages:pages.map(text=>JSON.stringify({text}))};
   return 'const expeditionNotes = '+JSON.stringify(notes,null,2)+';\n'+
     'const expeditionGuideData = '+JSON.stringify(reference,null,2)+';\n'+

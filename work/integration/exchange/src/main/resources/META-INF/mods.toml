@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="expedition_exchange"
-version="0.104.0"
+version="0.105.0"
 displayName="Expedition Exchange"
 description='''World encounters, career orders, personal rewards, industrial maintenance, gear continuity and gem-safe salvage.'''
 

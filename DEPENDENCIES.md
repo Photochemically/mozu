@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="seats-01050"></a>
+[0.105.0 点名后的空席](work/integration/EXCHANGE.md#seats-01050)使用同版联动包和 `expedition-exchange-0.105.0.jar`，双端同版。本次重映射构建 3,154,803 字节，SHA-256 `521482f500c72a5bd64cf22bc415bc59af8c6e5620350fff604201737b487c0c`。不增加依赖，复用原边狱遗址、余响及原版展示方块。空席需启用边狱遗址，外岛还需世界屠龙记录。新增玩家持久页 `expedition_exchange:vacant_seats`，不改世界胜利位、旧遗址与奖励记录。未安装。
+
 <a id="seventh-01040"></a>
 [0.104.0 第七声](work/integration/EXCHANGE.md#seventh-01040)使用同版联动包和 `expedition-exchange-0.104.0.jar`，双端同版。本次重映射构建 3,120,310 字节，SHA-256 `63a5ef2e1abe4e8b348ef18ef77d0c2facc18b7105a98a01291c6b3c2c68d646`。沿用 Forge 47.4.10、Dimensional Doors 5.4.4 及原有边狱配置。去程依赖海岸规则和可用的边狱维度。新记录仅为玩家当前往返锚点与持久答到进度，不新增注册项或改写旧物品。未安装。
 

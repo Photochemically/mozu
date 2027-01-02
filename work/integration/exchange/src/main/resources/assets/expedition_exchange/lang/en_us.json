@@ -6,5 +6,6 @@
   "item.expedition_exchange.weightless_echo.use": "Use in your main hand for 10s of slow falling (15s after the seventh call) and 8s of speed.",
   "item.expedition_exchange.weightless_echo.brake": "Sneak while falling to brake your drift.",
   "item.expedition_exchange.weightless_echo.trail": "After the dragon, hold offhand on open End stone in the outer islands.",
+  "item.expedition_exchange.weightless_echo.seat": "After roll call, hold in your main hand with an empty offhand at a Limbo ruin.",
   "item.expedition_exchange.weightless_echo.delay": "45s cooldown, 25s once sea and ash resonate."
 }

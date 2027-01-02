@@ -41,6 +41,10 @@ test('quiet starts run no login script, both manuals require deliberate crafting
   assert.match(added[3],/余响.*副手.*末地石/);
   assert.match(added[4],/白门.*边狱.*裂隙珍珠/);
   assert.match(added[4],/双手空着.*mozu boss/);
+  const seventh=recipes(assemble({...config,version:'0.104.0'})).get('expedition:field_notes').out.tag.pages;
+  assert.match(JSON.parse(seventh[4]).text,/册上早有你的名字/);
+  for(const i of [0,1,2,3,5])assert.equal(small.out.tag.pages[i],seventh[i]);
+  assert.match(added[4],/点名后.*遗址.*空椅子.*主手持余响.*副手空着/);
   assert.match(added[2],/灰渡.*灭火/);
   assert.match(added[3],/紫框.*迎面举盾.*红影/);
   for(const raw of small.out.tag.pages){
@@ -53,7 +57,7 @@ test('quiet starts run no login script, both manuals require deliberate crafting
 test('no ration promises in cuts, no scripts when guide is absent, classic generator still available',()=>{
   const off=key=>assemble({...config,modules:{...config.modules,[key]:false}});
   assert.doesNotMatch(JSON.stringify(recipes(off('field_rations')).get('expedition:field_notes')),/行粮|潜潮莓果|余烬蜜果/);
-  assert.doesNotMatch(JSON.stringify(recipes(off('limbo_trial')).get('expedition:field_notes')),/白门|第七声|去外岛|点名|副手/);
+  assert.doesNotMatch(JSON.stringify(recipes(off('limbo_trial')).get('expedition:field_notes')),/白门|第七声|去外岛|点名|副手|空椅子/);
   assert(!off('field_guide').files.has(guide));
   assert.match(off('quiet_progress').files.get(guide).content,/PlayerEvents.loggedIn/);
 });

@@ -22,7 +22,10 @@ import static dev.expedition.exchange.LimboBackdrop.Piece;
 
 /** A shadow borrowed from a hostile, naturally marked Enderman. No search for players or entity scans. */
 public final class AfterglowHunt {
-    private final Map<UUID,Cast> active=new LinkedHashMap<>();
+    private static final Map<UUID,Cast> active=new LinkedHashMap<>();
+    static boolean targets(ServerPlayer p){
+        return !active.isEmpty() && active.values().stream().anyMatch(c->c.target==p && !c.closed);
+    }
     private static final class Cast {
         final EnderMan mob;
         final ServerPlayer target;
@@ -31,7 +34,8 @@ public final class AfterglowHunt {
         final LightScene warning=new LightScene();
         BlockPos mark;
         DamageSource pulse;
-        boolean closed;
+        final SeatRite.Turn turn=new SeatRite.Turn();
+        boolean closed,echo;
         Cast(EnderMan mob,ServerPlayer target,BlockPos anchor){
             this.mob=mob;this.target=target;level=target.serverLevel();mark=anchor;
             rhythm=new AfterglowRhythm(WorldRules.faded(mob.getPersistentData()));
@@ -44,21 +48,32 @@ public final class AfterglowHunt {
         }
         void tell(){
             boolean again=rhythm.beat()==Beat.RETURN;
-            warning.show(target,mark,rhythm.beat().ordinal(),outline(again));
+            echo=again && VacantWatch.canAnswer(target);
+            var sign=outline(again);
+            if(echo)for(int i=-3;i<=3;i++)sign.add(new Piece("ochre_froglight",i*.22f,.08f,0,.09f,.085f,i==0?.41f:.18f));
+            warning.show(target,mark,rhythm.beat().ordinal(),sign);
             LightCourt.sound(target,again?.64f:1.28f);
-            LightCourt.hint(target,again?"残照又锁住了你的脚步。移出红框或迎面举盾。":
+            LightCourt.hint(target,echo?"红影 · 离框、迎面举盾，或主手握余响，空副手，背对残照蹲稳。":again?"残照又锁住了你的脚步。移出红框或迎面举盾。":
                 "残照 · 离开紫框，或面向残照举盾截断。");
         }
         boolean advance(){
             if(!bound())return false;
             if(rhythm.pinned())mob.getNavigation().stop();
             if(rhythm.tells() && rhythm.left()==10)LightCourt.sound(target,1.88f);
+            if(echo && rhythm.beat()==Beat.RETURN){
+                double dot=SeatRite.aim(target.getYRot(),mob.getX()-target.getX(),mob.getZ()-target.getZ());
+                boolean insideMark=inside(target.getX()-mark.getX()-.5,target.getY()-mark.getY(),target.getZ()-mark.getZ()-.5);
+                turn.tick(true,VacantWatch.holding(target),insideMark && target.isShiftKeyDown() && target.onGround()
+                    && target.containerMenu==target.inventoryMenu && !target.isInWaterOrBubble() && !target.isInLava(),dot);
+            }
             if(!rhythm.tick())return rhythm.beat()!=Beat.DONE;
             warning.clear();
             if(!floor(level,mark) || !visible(level,mob,target))return false;
             var look=target.getLookAngle();
             var result=answer(inside(target.getX()-mark.getX()-.5,target.getY()-mark.getY(),target.getZ()-mark.getZ()-.5),
                 target.isBlocking(),facing(look.x,look.z,mob.getX()-target.getX(),mob.getZ()-target.getZ()));
+            boolean answered=echo && turn.answers(rhythm.beat()==Beat.RETURN,VacantWatch.canAnswer(target),result==Answer.HIT);
+            if(answered)result=Answer.BLOCK;
             if(result==Answer.HIT){
                 pulse=level.damageSources().mobAttack(mob);
                 try{target.hurt(pulse,7);}
@@ -71,7 +86,7 @@ public final class AfterglowHunt {
             else {
                 if(result!=Answer.HIT){
                     LightCourt.sound(target,1.95f);
-                    LightCourt.hint(target,result==Answer.BLOCK?"盾面截断了残照。趁现在还击！":"残照扑空了。");
+                    LightCourt.hint(target,answered?"空席上的人替你挨了这一下。回头！":result==Answer.BLOCK?"盾面截断了残照。趁现在还击！":"残照扑空了。");
                 }
             }
             return true;

@@ -23,7 +23,7 @@ final class EchoRelic extends Item {
     static void register(IEventBus bus){ITEMS.register(bus);}
     private EchoRelic(){super(new Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());}
     @Override public void appendHoverText(ItemStack stack,Level level,List<Component> lines,TooltipFlag flags){
-        for(String suffix:new String[]{"use","brake","delay","trail"})
+        for(String suffix:new String[]{"use","brake","delay","trail","seat"})
             lines.add(Component.translatable("item.expedition_exchange.weightless_echo."+suffix).withStyle(ChatFormatting.GRAY));
     }
     static void convert(ServerPlayer p,ItemStack held){

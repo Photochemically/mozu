@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.104.0 联动包与独立 Forge 组件 expedition_exchange。联机双端配同版组件，旧版余响可手动转换。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.105.0 联动包与独立 Forge 组件 expedition_exchange。联机双端配同版组件，旧版余响可手动转换。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[点名后的空席](work/integration/EXCHANGE.md#seats-01050)复用点名人和末影龙的世界记录。VacantWatch 与白门共用玩家生命周期，VacantScene 用个人投影显示遗址异象，SeatRite 判断动作。Vacancy 分开保存本人发现和听到的回声。ChorusSignal 只在玩家主动应答后分批读附近已加载区块。AfterglowHunt 在原有第二击中核对余响反制，不改变普通攻击或首领掉落。
 
 [外岛与白门](work/integration/EXCHANGE.md#seventh-01040)由 EchoJourney 串起残照掉落、个人脚印、边狱观察、点名人和返岛尾声。EchoSite 和 EchoTransfer 管落脚条件与限时区块请求，EchoWalk 读取动作，EchoCurtain 复用 LightScene 做个人演出。EchoThread 将当前身体的回程绑定与跨死亡保存的答到记忆分开。沿用原来的世界屠龙记录、个人点名人战绩与余响冷却。
 
