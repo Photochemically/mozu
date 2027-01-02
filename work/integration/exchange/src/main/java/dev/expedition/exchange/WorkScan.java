@@ -15,9 +15,17 @@ final class WorkScan {
     private WorkScan(){}
     static final int RANGE=4;
     static WorkFloor inspect(ServerPlayer p){
+        return inspect(p,false);
+    }
+    static WorkFloor inspect(ServerPlayer p,boolean offhand){
         var carried=new HashSet<String>();
         for(var stack:p.getInventory().items)if(!stack.isEmpty() && stack.getCount()<=stack.getMaxStackSize()){
             var id=CareerOrders.id(stack);
+            if(BLOCKS.contains(id)&&(!offhand||WorkshopPrices.plain(stack)))carried.add(id);
+        }
+        if(offhand&&!p.getOffhandItem().isEmpty()&&WorkshopPrices.plain(p.getOffhandItem())
+                &&p.getOffhandItem().getCount()<=p.getOffhandItem().getMaxStackSize()){
+            var id=CareerOrders.id(p.getOffhandItem());
             if(BLOCKS.contains(id))carried.add(id);
         }
         var found=new HashMap<At,Node>();

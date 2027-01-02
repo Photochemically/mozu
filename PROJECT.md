@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.89.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.90.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.90.0 工坊选路与问价](work/integration/EXCHANGE.md#workshop-0900)沿用成熟工坊与个人交易窗口。MidProbe 按请求读取随身普通材料和当前配方，复用 WorkScan 的局部工位检查。MidWorkshop 把实际可做批数与整条路线用量分开，MidPlan 先认成品，再按缺料与工位选做法，MidView 合并相邻的同工位步骤。MidSupply 每次独立试算一笔，MidCounter 只为主动问价者保留一份限时意向，在 WorkshopPrices 核对过的交易窗口读实价。没有增加常驻扫描、玩家存档或交易写入。
 
 [0.89.0 花料后核对](work/integration/EXCHANGE.md#after-0890)沿用起步整理入口。SpendProbe 将本次查过的配方与建议配对，SpendFollow 只在个人主动记下时保存一份短期对照，复用 GearOutcome 的时间窗与装备比较、WorkReceipt 的整批核对。SpendResult 比较随身成品、耐久、普通用料和中期条件，SpendView 按当前可支配余量给一个下一步。取件和铁砧事件只补充证据，不发新消息。工坊目标与整套维修原有回执保持独立。
 

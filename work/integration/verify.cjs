@@ -762,7 +762,8 @@ test('中期路线手册标出同格数量，远行分支跟随行粮开关',()=
   const m=config.modules;
   if(!m.field_guide || !m.progression || !m.field_path || !m.milestone_choices)return;
   const page=built.book.pages.map(require('./guide.cjs').plain).find(p=>p.startsWith('成熟工坊\n'));
-  assert(page?.includes('/mozu path mid') && page.includes('同格 4 个稳定织物') && page.includes('暗金属锭'));
+  assert(page?.includes(m.field_start?'/mozu path mid 查工位':'/mozu path mid 比路线') && page.includes('同格 4 个稳定织物') && page.includes('暗金属锭'));
+  assert.equal(page.includes('问价'),!!(m.field_start&&m.career_orders&&m.field_market));
   assert.equal(page.includes('远行前夜'),!!m.field_rations);
 });
 test('高阶研习仍为任选一条，手册能找到合并备料与渠道比较',()=>{

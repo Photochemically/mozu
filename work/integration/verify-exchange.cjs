@@ -756,7 +756,14 @@ function inspect(config=cfg) {
   contains('TradeDesk',['MidReserve']);
   contains('MidPlan',['together','joint','suggest','closest']);
   contains('MidGoal',['consume_item','materials','Trail']);
-  contains('MidProbe',['RationRecipes','MidRecipe','Ingredient']);
+  contains('MidProbe',['RationRecipes','MidRecipe','Ingredient','WorkScan','MidWorkshop']);
+  contains('MidDesk',['MidCounter','MidView','buy','cancel']);
+  contains('MidWorkshop',['PARTS','DESK','before','batches','visits','held']);
+  contains('MidView',['MidWorkshop','directions','first','locations']);
+  contains('MidSupply',['MidPlan','payment','compare','options','rank']);
+  contains('MidCounter',['MidSupply','MidDesk','MidProbe','MerchantMenu','MerchantOffer','opened','take']);
+  contains('WorkshopPrices',['MidCounter']);
+  contains('MarketDesk',['MidCounter']);
   contains('FieldPath',['hearth','provision','survey','ServerAdvancementManager','m_136041_','HoverEvent','rewardLink','rewardTip','craft','works']);
   const nodes=payload('expedition_exchange/choices').nodes;
   const routes=payload('expedition_exchange/routes');

@@ -23,8 +23,13 @@ final class MidPlan {
     }
     record Meal(FieldRation food,FieldRation.Route route){}
     record Stock(Map<String,Integer> items,int biggestFabric,Set<String> devices,
-                 Set<MidRecipe> methods,List<Meal> meals,Set<FieldRation> edible) {
+                 Set<MidRecipe> methods,List<Meal> meals,Set<FieldRation> edible,Map<String,WorkFloor.Site> sites) {
+        Stock(Map<String,Integer> items,int biggestFabric,Set<String> devices,Set<MidRecipe> methods,
+              List<Meal> meals,Set<FieldRation> edible){
+            this(items,biggestFabric,devices,methods,meals,edible,Map.of());
+        }
         Stock {
+            sites=Map.copyOf(sites);
             items=Map.copyOf(items);
             devices=Set.copyOf(devices);
             methods=Set.copyOf(methods);
@@ -38,16 +43,20 @@ final class MidPlan {
 
     record Job(String product,int runs,String station,Map<String,Integer> bill){}
     record Quote(Way way,List<Job> jobs,Map<String,Integer> total,Map<String,Integer> missing,
-                 Set<String> equipment, List<String> notes,FieldRation meal,int earned,int size) {
+                 Set<String> equipment, List<String> notes,FieldRation meal,int earned,int size,WorkFloor.Level setup) {
         boolean done(){return earned==size;}
-        boolean prepared(){return missing.isEmpty() && equipment.isEmpty();}
+        boolean blocked(){return setup.compareTo(WorkFloor.Level.VERIFY)>0;}
+        boolean prepared(){return missing.isEmpty() && equipment.isEmpty() && !blocked();}
         int units(){return missing.values().stream().mapToInt(Integer::intValue).sum();}
-        int gaps(){return missing.size()+equipment.size();}
+        int gaps(){return missing.size()+equipment.size()+(blocked()&&equipment.isEmpty()?1:0);}
     }
 
     // Stable ties keep the authored order. Always prefer an earned branch to unnecessary new work.
     static final Comparator<Quote> ORDER=Comparator.<Quote,Boolean>comparing(Quote::done).reversed()
             .thenComparingInt(Quote::gaps)
+            // With one remaining obstacle, setting up owned equipment beats fetching another input.
+            .thenComparingInt(q->q.missing.isEmpty()&&q.equipment.isEmpty()?0:1)
+            .thenComparing(Quote::setup)
             // One missing plate is less of a detour than an unconfirmed machine.
             .thenComparingInt(q->q.units()+2*q.equipment.size())
             .thenComparingInt(q->-q.earned*6/q.size).thenComparingInt(Quote::units)
@@ -75,21 +84,22 @@ final class MidPlan {
             case BASE -> {
                 int need=Math.max(0,4-stock.count(FABRIC_ID));
                 if(need==0 && stock.biggestFabric<4)start.notes.add("把分散的稳定织物合为一叠，至少 4 个。");
-                if(need==0 && stock.has(DARK) && stock.biggestFabric>=4)
-                    start.notes.add("材料已在身上。将两种物品放进主背包，重新拿起其中一叠再查看进度。");
                 for(var cloth:available(stock,need>0,PRESS,FABRIC)){
                     for(var metal:available(stock,!stock.has(DARK),SMELT,NUGGETS)){
-                        var plan=start.copy();
-                        if(need>0)plan.fabric(cloth,need);
-                        if(!stock.has(DARK)){
-                            if(metal==SMELT && !stock.has(HEAP) && stock.methods.contains(PILE)){
-                                plan.add(PILE,1);
-                                plan.intermediate(HEAP);
+                        boolean pile=metal==SMELT&&!stock.has(HEAP);
+                        for(var compact:available(stock,pile,PILE,PILE_PRESS)){
+                            var plan=start.copy();
+                            if(need>0)plan.fabric(cloth,need);
+                            if(!stock.has(DARK)){
+                                if(compact!=null){
+                                    plan.add(compact,1);
+                                    plan.intermediate(HEAP);
+                                }
+                                plan.make(metal,DARK,1);
+                                if(metal==SMELT)plan.notes.add("高炉另备燃料，清单只计原料。");
                             }
-                            plan.make(metal,DARK,1);
-                            if(metal==SMELT)plan.notes.add("高炉另备燃料，清单只计原料。");
+                            list.add(plan.finish());
                         }
-                        list.add(plan.finish());
                     }
                 }
             }
@@ -99,8 +109,18 @@ final class MidPlan {
                 for(var method:available(stock,part,IRON_PART,STEEL_PART,AUTO_IRON,AUTO_STEEL,BLUE_IRON,BLUE_STEEL,SCRAP_IRON,SCRAP_STEEL)){
                     var plan=start.copy();
                     if(part){
+                        if(method!=null&&method.station.equals(BLUEPRINT)&&!stock.sees(PRINT)
+                                &&stock.sees(WORKBENCH)&&stock.methods.contains(PRINT_KIT)){
+                            var kit=plan.copy();
+                            kit.add(PRINT_KIT,1);
+                            kit.make(method,IRON_ID,1);
+                            kit.equipment.remove(PRINT);
+                            kit.notes.add("先查装配台内有无制作组件蓝图。自制只计一张，另留铜锭做零件。");
+                            list.add(kit.finish());
+                        }
                         plan.make(method,IRON_ID,1);
-                        if(method==AUTO_IRON || method==AUTO_STEEL)plan.notes.add("动力合成按 3×2 图样摆放，另核合成器数量、空位和朝向。");
+                        if((method==AUTO_IRON || method==AUTO_STEEL)&&!stock.sites.containsKey(CRAFTER))
+                            plan.notes.add("动力合成按 3×2 图样摆放，另核合成器数量、空位和朝向。");
                     }
                     list.add(plan.finish());
                 }
@@ -192,7 +212,7 @@ final class MidPlan {
         for(String note:branch.notes)if(!p.notes.contains(note))p.notes.add(note);
         var both=p.finish();
         return new Quote(branch.way,both.jobs,both.total,both.missing,both.equipment,both.notes,both.meal,
-                common.earned+branch.earned,common.size+branch.size);
+                common.earned+branch.earned,common.size+branch.size,both.setup);
     }
 
     static Quote together(List<Quote> common,List<Quote> branch,Stock stock){
@@ -232,10 +252,7 @@ final class MidPlan {
             return draft;
         }
         boolean need(String key,String... choices){
-            if(!pending.contains(key))return false;
-            if(Arrays.stream(choices).noneMatch(stock::has))return true;
-            if(notes.isEmpty())notes.add("背包已有未登记的成品，重新拿到主背包再查。");
-            return false;
+            return pending.contains(key)&&Arrays.stream(choices).noneMatch(stock::has);
         }
         void fabric(MidRecipe method,int n){
             if(method==FABRIC)ensureLoom();
@@ -296,7 +313,7 @@ final class MidPlan {
             });
             var size=way.criteria.size();
             return new Quote(way,List.copyOf(jobs),Collections.unmodifiableMap(total),Collections.unmodifiableMap(missing),
-                    Collections.unmodifiableSet(equipment),List.copyOf(notes),meal,size-pending.size(),size);
+                    Collections.unmodifiableSet(equipment),List.copyOf(notes),meal,size-pending.size(),size,MidWorkshop.setup(stock,jobs));
         }
     }
 }

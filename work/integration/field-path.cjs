@@ -65,7 +65,8 @@ function expand(modules){
     if(page.startsWith('挑选补给\n'))return !quiet
       ?'挑选补给\n\n/mozu rewards 查缺项。初次工业加工、从田里到工坊任选一条，领工坊起步补给。\n\n装备和材料二选一，按回车确认。每人每行限领一次。满包可重试。固定奖励照发。'
       :'挑选补给\n\n/mozu rewards 看补给。点「条件」查下一步，点「全部路线」看其他做法。\n\n初次工业加工、从田里到工坊共用一份。装备材料二选一，回车确认。满包可重试。固定奖励照发。';
-    if(page.startsWith('成熟工坊\n'))return ['成熟工坊','/mozu path mid 比路线。',
+    if(page.startsWith('成熟工坊\n'))return ['成熟工坊',
+      !get('field_start')?'/mozu path mid 比路线。':get('career_orders')&&get('field_market')?'/mozu path mid 查工位、问价。':'/mozu path mid 查工位。',
       '同格 4 个稳定织物，另带 1 个暗金属锭。再任选一项，顺序不限。',
       '机电合流 · 电子管和铁或钢机械零件。','秘艺入门 · 裂隙珍珠和宝石切割台或回收台。',
       ...(food?['远行前夜 · 黄铜机壳、坚韧布料，吃一份行粮。']:[])].join('\n');

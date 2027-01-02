@@ -1,7 +1,6 @@
 package dev.expedition.exchange;
 
 import java.util.*;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
@@ -14,26 +13,26 @@ import static dev.expedition.exchange.MidGoods.*;
 import static dev.expedition.exchange.MidRecipe.*;
 import static dev.expedition.exchange.MidPlan.*;
 
-/** Read only on explicit request. No inventory capabilities, block entities or chunk tickets. */
+/** Single loaded-workshop snapshot per query. Never consult machine inventories or load chunks. */
 final class MidProbe {
     private MidProbe(){}
-    static final int RADIUS=3,HEIGHT=2;
     private static final Map<String,TagKey<Item>> TAG_KEYS=new HashMap<>();
     static {
         TAGS.keySet().forEach(key->TAG_KEYS.put(key,TagKey.create(Registries.ITEM,ResourceLocation.parse(key.substring(1)))));
     }
 
-    static Stock read(ServerPlayer p,boolean food){
+    static Stock read(ServerPlayer p,boolean food){return read(p,food,true);}
+    static Stock read(ServerPlayer p,boolean food,boolean local){
         var items=new HashMap<String,Integer>();
         var seen=new HashSet<String>();
         int stack=0;
         for(var bag:List.of(p.getInventory().items,p.getInventory().offhand))for(var s:bag){
-            if(s.isEmpty() || s.getCount()>s.getMaxStackSize())continue;
+            if(s.isEmpty() || !RepairWatch.safe(s) || s.getCount()>Math.min(64,s.getMaxStackSize()))continue;
             var key=SilentParts.key(s);
-            if(EQUIPMENT.contains(key))seen.add(key);
             if(PRINT.equals(key) && s.hasTag() && "components".equals(s.getTag().getString("blueprint")))seen.add(PRINT);
             // Only count unmodified supplies. A fresh damageable item may carry a zero damage tag.
             if(s.hasTag() && !ItemStack.isSameItemSameTags(s,ForgeGuide.sample(key)))continue;
+            if(EQUIPMENT.contains(key))seen.add(key);
             int n=s.getCount();
             if(FABRIC_ID.equals(key))stack=Math.max(stack,n);
             items.merge(key,n,Integer::sum);
@@ -46,7 +45,8 @@ final class MidProbe {
             }
             if(match!=null)items.merge(match,n,Integer::sum);
         }
-        around(p,seen);
+        var floor=local?WorkScan.inspect(p,true):new WorkFloor(Map.of(),seen);
+        seen.addAll(floor.installed());
         var methods=EnumSet.noneOf(MidRecipe.class);
         for(var method:MidRecipe.values())if(valid(p,method))methods.add(method);
         var meals=new ArrayList<Meal>();
@@ -56,28 +56,7 @@ final class MidProbe {
             edible.add(ration);
             for(var route:FieldRation.Route.values())if(RationRecipes.valid(p,ration,route))meals.add(new Meal(ration,route));
         }
-        return new Stock(items,stack,seen,methods,meals,edible);
-    }
-
-    static void around(ServerPlayer p,Set<String> seen){
-        var level=p.serverLevel();
-        var center=p.blockPosition();
-        int x0=center.getX()-RADIUS,x1=center.getX()+RADIUS,z0=center.getZ()-RADIUS,z1=center.getZ()+RADIUS;
-        int low=Math.max(level.getMinBuildHeight(),center.getY()-HEIGHT);
-        int high=Math.min(level.getMaxBuildHeight()-1,center.getY()+HEIGHT);
-        var pos=new BlockPos.MutableBlockPos();
-        for(int cx=x0>>4;cx<=x1>>4;cx++)for(int cz=z0>>4;cz<=z1>>4;cz++){
-            var chunk=level.getChunkSource().getChunkNow(cx,cz);
-            if(chunk==null)continue;
-            for(int x=Math.max(x0,cx<<4);x<=Math.min(x1,(cx<<4)+15);x++)
-                for(int z=Math.max(z0,cz<<4);z<=Math.min(z1,(cz<<4)+15);z++)
-                    for(int y=low;y<=high;y++){
-                        var state=chunk.getBlockState(pos.set(x,y,z));
-                        if(state.isAir())continue;
-                        String key=BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-                        if(EQUIPMENT.contains(key))seen.add(key);
-                    }
-        }
+        return new Stock(items,stack,seen,methods,meals,edible,MidWorkshop.sites(floor,seen.contains(PRINT)));
     }
 
     static boolean valid(ServerPlayer p,MidRecipe m){
@@ -86,7 +65,7 @@ final class MidProbe {
             if(r==null)return false;
             if(m.station.equals(BLUEPRINT))return Blueprint.valid(r,m);
             if(m.station.equals(CRAFTER))return Create.crafter(r,m,p);
-            if(m==PRESS || m==LOG || m==WOOD)return Create.valid(r,m);
+            if(m==PRESS || m==PILE_PRESS || m==LOG || m==WOOD)return Create.valid(r,m);
             if(m==FABRIC || m==PEARL){
                 if(!r.getClass().getName().equals("org.dimdev.dimdoors.recipe.ShapedTesselatingRecipe")
                     || !ResourceLocation.parse("dimdoors:shaped_tesselating").equals(
@@ -100,7 +79,9 @@ final class MidProbe {
     }
 
     private static boolean product(ItemStack s,MidRecipe m){
-        return s.getCount()==1 && !s.hasTag() && m.product.equals(SilentParts.key(s));
+        if(s.getCount()!=1||!m.product.equals(SilentParts.key(s)))return false;
+        if(m==PRINT_KIT)return s.hasTag()&&s.getTag().size()==1&&BLUEPRINT.equals(s.getTag().getString("blueprint"));
+        return !s.hasTag();
     }
     private static boolean cells(Recipe<?> r,MidRecipe m){
         var slots=r.getIngredients();
@@ -140,7 +121,7 @@ final class MidProbe {
                     && product(raw.getResultItem(p.serverLevel().registryAccess()),m);
         }
         static boolean valid(Recipe<?> raw,MidRecipe m){
-            if(m==PRESS){
+            if(m==PRESS || m==PILE_PRESS){
                 if(raw.getClass()!=com.simibubi.create.content.kinetics.mixer.CompactingRecipe.class)return false;
             }else if(raw.getClass()!=com.simibubi.create.content.kinetics.deployer.ManualApplicationRecipe.class)return false;
             var recipe=(com.simibubi.create.content.processing.recipe.ProcessingRecipe<?>)raw;

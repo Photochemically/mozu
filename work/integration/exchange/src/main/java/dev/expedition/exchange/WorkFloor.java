@@ -7,7 +7,7 @@ import static dev.expedition.exchange.MidGoods.*;
 final class WorkFloor {
     static final String OVEN="minecraft:furnace",ARC="immersiveengineering:arc_furnace",
             SPOUT="create:spout",DEPOT="create:depot",BELT="create:belt";
-    static final Set<String> BLOCKS=Set.of(LOOM,BENCH,OVEN,FURNACE,ARC,MIXER,BASIN,RAM,CRAFTER,SPOUT,DEPOT,BELT);
+    static final Set<String> BLOCKS=Set.of(LOOM,BENCH,OVEN,FURNACE,ARC,MIXER,BASIN,RAM,CRAFTER,SPOUT,DEPOT,BELT,WORKBENCH,CUTTER,SALVAGE);
     enum Power { TURNING, STOPPED, UNKNOWN }
     enum Level { READY, VERIFY, ADJUST, PLACE, FIND }
     record At(int x,int y,int z){
@@ -27,6 +27,7 @@ final class WorkFloor {
         int distance(){return pos==null?Integer.MAX_VALUE:pos.distance();}
     }
     enum Tool {
+        PARTS(CRAFTER,"动力合成 3×2"),DESK(WORKBENCH,"工程师装配台"),
         TABLE(BENCH,"工作台"),WEAVE(LOOM,"维度门织机"),SMELT(OVEN,"熔炉"),BLAST(FURNACE,"高炉"),
         ARC_FURNACE(ARC,"电弧炉"),HEAT(MIXER,"加热搅拌"),SUPER(MIXER,"超级加热搅拌"),
         COMPACT(RAM,"工作盆辊压"),PRESS(RAM,"辊压机"),GRID(CRAFTER,"动力合成"),FILL(SPOUT,"注液器");
@@ -56,6 +57,11 @@ final class WorkFloor {
         this.carried=Set.copyOf(carried);
     }
     Site site(Tool t){return checked.computeIfAbsent(t,this::locate);}
+    Set<String> installed(){
+        var seen=new HashSet<String>();
+        for(var node:blocks.values())seen.add(node.id);
+        return seen;
+    }
     Set<String> equipment(){
         var seen=new HashSet<String>();
         for(Node n:blocks.values())seen.add(n.id);
@@ -80,7 +86,8 @@ final class WorkFloor {
             case TABLE,WEAVE: return new Site(t.label,Level.READY,at,"");
             case SMELT,BLAST: return new Site(t.label,Level.VERIFY,at,"另查燃料与空位");
             case ARC_FURNACE: return new Site(t.label,Level.VERIFY,at,"核对供电、电极与空位");
-            case GRID: return grid(t,at,n);
+            case DESK: return new Site(t.label,Level.VERIFY,at,"另查装配台与制作组件蓝图");
+            case PARTS,GRID: return grid(t,at,n);
             case FILL:
                 if(!platform(at))return new Site(t.label,Level.ADJUST,at,"正下两格需置物台或传送带");
                 var press=site(Tool.PRESS);
@@ -108,13 +115,14 @@ final class WorkFloor {
         boolean xAxis=n.facing.equals("north") || n.facing.equals("south");
         boolean powered=true;
         boolean oriented=xAxis || n.facing.equals("east") || n.facing.equals("west");
-        for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+        boolean parts=t==Tool.PARTS;
+        for(int i=-1;i<=1;i++)for(int j=parts?0:-1;j<=1;j++){
             var cell=blocks.get(new At(center.x+(xAxis?i:0),center.y+j,center.z+(xAxis?0:i)));
             if(!oriented || cell==null || !CRAFTER.equals(cell.id) || !cell.facing.equals(n.facing))
-                return new Site(t.label,Level.ADJUST,center,"先排成同向 3×3，再查动力");
+                return new Site(t.label,Level.ADJUST,center,parts?"先排成同向 3×2，再查动力":"先排成同向 3×3，再查动力");
             if(cell.power!=Power.TURNING)powered=false;
         }
-        return powered?new Site(t.label,Level.VERIFY,center,"另查九格传递方向与出口"):
-                new Site(t.label,Level.ADJUST,center,"核对九格动力");
+        return powered?new Site(t.label,Level.VERIFY,center,parts?"核对六格的空位、传递方向与出口":"另查九格传递方向与出口"):
+                new Site(t.label,Level.ADJUST,center,parts?"核对六格动力":"核对九格动力");
     }
 }

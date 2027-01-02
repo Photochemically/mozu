@@ -207,8 +207,9 @@ test('midgame planning does not rewrite any shipped 0.79 recipe, trade, advancem
 });
 test('midgame inspection is requested by the player and never loads chunks, opens storage or delivers items',()=>{
   const all=['MidDesk','MidPlan','MidProbe','MidReserve'].map(java).join('\n');
-  assert.match(all,/getChunkNow\(cx,cz\)/);
-  assert.match(all,/if\(chunk==null\)continue/);
+  assert.match(all,/WorkScan.inspect\(p,true\)/);
+  assert.match(java('WorkScan'),/getChunkNow\(cx,cz\)/);
+  assert.match(java('WorkScan'),/if\(chunk==null\)continue/);
   assert.match(all,/getRecipeManager\(\).byKey/);
   assert.match(java('Exchange'),/then\(MidDesk.commands\(\)\)/);
   assert.match(java('TradeDesk'),/MidReserve.read\(player\)/);

@@ -21,13 +21,23 @@ final class MidDesk {
     private static final String ROOT="path mid";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var mid=literal("mid").executes(c->show(c.getSource().getPlayerOrException(),null,null));
+        mid.then(literal("cancel").executes(c->MidCounter.cancel(c.getSource().getPlayerOrException())));
         for(var way:Way.values()){
-            var page=literal(way.key()).executes(c->show(c.getSource().getPlayerOrException(),way,null));
-            if(way==TRIP)for(var meal:FieldRation.values())page.then(literal(meal.mode.key())
-                    .executes(c->show(c.getSource().getPlayerOrException(),way,meal)));
+            var page=route(way.key(),way,null);
+            if(way==TRIP)for(var meal:FieldRation.values())page.then(route(meal.mode.key(),way,meal));
             mid.then(page);
         }
         return mid;
+    }
+    private static LiteralArgumentBuilder<CommandSourceStack> route(String key,Way way,FieldRation food){
+        var page=literal(key).executes(c->show(c.getSource().getPlayerOrException(),way,food));
+        if(way==INDUSTRY||way==TRIP){
+            var buy=literal("buy").executes(c->show(c.getSource().getPlayerOrException(),way,food,true,null));
+            for(var good:MidSupply.Good.values())if(good.way==way)
+                buy.then(literal(good.key()).executes(c->show(c.getSource().getPlayerOrException(),way,food,true,good)));
+            page.then(buy);
+        }
+        return page;
     }
     private static String id(Way way){return FieldPath.BASE+way.goal;}
 
@@ -66,6 +76,11 @@ final class MidDesk {
     }
 
     private static int show(ServerPlayer p,Way focus,FieldRation target){
+        return show(p,focus,target,false,null);
+    }
+    private static int show(ServerPlayer p,Way focus,FieldRation target,boolean buy,MidSupply.Good good){
+        if(p instanceof net.minecraftforge.common.util.FakePlayer||p.isSpectator()||!p.isAlive()||p.isRemoved()
+                ||!JourneyDesk.clearHands(p))return Exchange.fail(p,"请收好物品，关闭菜单后再核对工坊。");
         var todo=new EnumMap<Way,Set<String>>(Way.class);
         var active=enabled(Exchange.catalog(),Exchange.loaded.rations());
         if(FieldPath.available(p))for(var way:active){
@@ -86,15 +101,16 @@ final class MidDesk {
         todo.forEach((way,missing)->{
             if(focus==null || way==focus || way==BASE)plans.put(way,options(way,missing,stock,complete,target));
         });
+        if(buy)return MidCounter.show(p,stock,best(plans.get(focus)),todo.get(focus),complete,good);
         if(focus==null)overview(p,plans,complete,extra,stock);
-        else detail(p,plans,focus,stock,complete,extra);
+        else detail(p,plans,focus,stock,complete,extra,todo.get(focus));
         return 1;
     }
 
     private static MutableComponent link(Way way){
         return action(way.title,ROOT+" "+way.key());
     }
-    private static MutableComponent hover(MutableComponent line,Component info){
+    static MutableComponent hover(MutableComponent line,Component info){
         return line.withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,info)));
     }
     static Component name(String key){
@@ -141,10 +157,12 @@ final class MidDesk {
     }
     private static MutableComponent state(Quote q){
         if(q.done())return Component.literal("已达成").withStyle(ChatFormatting.GREEN);
-        if(q.prepared())return Component.literal(q.jobs().isEmpty()?"待操作":"可以备制").withStyle(ChatFormatting.AQUA);
+        if(q.prepared())return Component.literal(q.jobs().isEmpty()?"待操作":
+                q.setup()==WorkFloor.Level.VERIFY?"料齐，核对工位":"可以备制").withStyle(ChatFormatting.AQUA);
         var text=Component.empty();
         if(!q.missing().isEmpty())text.append("缺 "+q.missing().size()+" 种材料");
         if(!q.equipment().isEmpty())text.append(" 待核 "+q.equipment().size()+" 项");
+        if(q.blocked()&&q.equipment().isEmpty())text.append(q.setup()==WorkFloor.Level.PLACE?" 先摆放":" 调整工位");
         return text.withStyle(ChatFormatting.YELLOW);
     }
     private static MutableComponent summary(Quote q){
@@ -230,7 +248,7 @@ final class MidDesk {
         if(!links.getSiblings().isEmpty())p.sendSystemMessage(links);
     }
 
-    private static String method(Quote q){
+    static String method(Quote q){
         var labels=new ArrayList<String>();
         for(var job:q.jobs()){
             switch(job.product()){
@@ -243,6 +261,11 @@ final class MidDesk {
                         default -> "手作";
                     });
                 }
+                case TUBE_ID -> labels.add("手制电子管");
+                case PEARL_ID -> labels.add("织珍珠");
+                case CLOTH_ID -> labels.add("制布");
+                case PRINT -> labels.add("自制蓝图");
+                case HEAP -> labels.add(job.station().equals(PRESS_LINE)?"压堆":"手作堆");
                 case FABRIC_ID -> labels.add(job.station().equals(LOOM)?"织":"压");
                 case DARK -> labels.add(job.station().equals(BENCH)?"粒":"炼");
                 case CUTTER -> labels.add("切割台");
@@ -253,10 +276,10 @@ final class MidDesk {
                 }
             }
         }
-        return String.join("·",labels);
+        return labels.isEmpty()?(q.total().isEmpty()?"核对成品":"直接备成品"):String.join("·",labels);
     }
 
-    private static void detail(ServerPlayer p,Map<Way,List<Quote>> plans,Way way,Stock stock,boolean complete,boolean extra){
+    private static void detail(ServerPlayer p,Map<Way,List<Quote>> plans,Way way,Stock stock,boolean complete,boolean extra,Set<String> pending){
         var choices=plans.get(way);
         var q=best(choices);
         var title=Component.literal(way.title+" · "+q.earned()+"/"+q.size()+"  ").withStyle(ChatFormatting.GOLD)
@@ -269,12 +292,10 @@ final class MidDesk {
             return;
         }
         if(way!=BASE && extra)p.sendSystemMessage(Component.literal("已有其他分支达成。下面是可选做法，不会多发补给。"));
-        if(way==BASE)p.sendSystemMessage(Component.literal("先把 4 个稳定织物放在一格，再把 1 个暗金属锭拿到背包。"));
-        for(var job:q.jobs()){
-            var line=Component.literal("· ").append(name(job.station())).append(" → ").append(name(job.product()));
-            line.append(" ×"+(job.station().equals(MIX_LINE)?2:job.runs()));
-            p.sendSystemMessage(hover(line,Component.literal("本步用 ").append(bill(job.bill()))));
-        }
+        if(way==BASE&&(stock.count(FABRIC_ID)<4||!stock.has(DARK)))
+            p.sendSystemMessage(Component.literal("先把 4 个稳定织物放在一格，再把 1 个暗金属锭拿到背包。"));
+        MidView.steps(p,stock,q,pending,complete);
+        MidCounter.hint(p,stock,q,pending,complete);
         if(q.meal()!=null){
             var eat=Component.literal("吃一份 ").append(name(q.meal().item)).append(" · "+q.meal().label)
                 .append(action("做法","food "+q.meal().mode.key()));
@@ -295,14 +316,15 @@ final class MidDesk {
         int alternatives=0;
         var methods=new HashSet<String>();
         methods.add(method(q));
-        for(int i=1;i<choices.size() && alternatives<3;i++){
-            var other=choices.get(i);
+        for(var other:choices){
+            if(alternatives>=3)break;
+            if(other==q)continue;
             if(other.meal()!=q.meal() || other.jobs().isEmpty())continue;
             String label=method(other);
             if(label.isEmpty() || !methods.add(label))continue;
             alternatives++;
-            alt.append(hover(Component.literal(" ["+label+"]").withStyle(ChatFormatting.AQUA),
-                Component.literal("本项备料 ").append(bill(other.total())).append("\n").append(summary(other))));
+            alt.append(hover(Component.literal(" ["+label+"]").withStyle(other.prepared()?ChatFormatting.GREEN:ChatFormatting.AQUA),
+                Component.literal("本项备料 ").append(bill(other.total())).append("\n").append(state(other)).append("\n").append(summary(other)).append(MidView.locations(stock,other))));
         }
         if(alternatives>0)p.sendSystemMessage(alt);
         if(way!=BASE && !complete){
@@ -321,7 +343,7 @@ final class MidDesk {
             }
         }
         nextTools(p,q);
-        var end=Component.literal("按背包、副手与附近设备估算，未验动力和连线。").withStyle(ChatFormatting.GRAY);
+        var end=Component.literal("按随身与各方向 4 格内已加载工位估算，未查机内库存和后续供能。").withStyle(ChatFormatting.GRAY);
         if(way!=BASE && DepotDesk.enabled())end.append(action("基地配送","depot"));
         p.sendSystemMessage(end);
     }

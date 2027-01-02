@@ -1,6 +1,6 @@
 # 路线图入口
 
-[0.89.0 花料后核对](work/integration/EXCHANGE.md#after-0890)衔接[0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)，从首次花料跟到成品、耐久、余料与下一步。后续把开局到中期路线合在一次生存复测中。
+[0.90.0 工坊选路与问价](work/integration/EXCHANGE.md#workshop-0900)把现有成品、可用工位和单笔采购带入中期分支。前一段由[0.89.0 花料后核对](work/integration/EXCHANGE.md#after-0890)衔接[0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)，从首次花料跟到成品、耐久、余料与下一步。后续把开局到中期路线合在一次生存复测中。
 
 [0.88.0 归来用料取舍](work/integration/EXCHANGE.md#spending-0880)衔接[0.87.0 首次归来整理](work/integration/EXCHANGE.md#homecoming-0870)，覆盖首次登记、普通维修、装备与工坊备料、研习和目录换货。实机随开局流程一起复核。
 

@@ -20,6 +20,7 @@ class MidRecipeTest {
         var key=id.split(":",2);
         if(key[0].equals("expedition")){
             var module=switch(key[1]){
+                case "dark_metal_pile_compacting" -> "resource_processing";
                 case "press_stable_fabric","direct_astral_fiber" -> "thread_press";
                 case "astral_fiber_mixing","astral_fiber_weaving" -> "astral_fiber";
                 case "steelwoven_fiber_mixing","steelwoven_fiber_weaving" -> "steelwoven_fiber";
@@ -99,7 +100,11 @@ class MidRecipeTest {
                 var product=out.getAsJsonObject();
                 assertEquals(method.product,key(product),method.id);
                 assertEquals(1,product.has("count")?product.get("count").getAsInt():1);
-                assertFalse(product.has("chance") || product.has("nbt"));
+                assertFalse(product.has("chance"));
+                if(method==MidRecipe.PRINT_KIT){
+                    assertEquals(1,product.getAsJsonObject("nbt").size());
+                    assertEquals(BLUEPRINT,product.getAsJsonObject("nbt").get("blueprint").getAsString());
+                }else assertFalse(product.has("nbt"));
             }
             assertEquals(method.cells,cells,method.id);
             for(String cell:cells)if(cell.startsWith("#"))assertTrue(TAGS.containsKey(cell),cell);
