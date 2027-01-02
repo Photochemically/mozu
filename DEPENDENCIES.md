@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="departure-0930"></a>
+[0.93.0 穿戴与远征备料](work/integration/EXCHANGE.md#departure-0930)配套同版联动包与 `expedition-exchange-0.93.0.jar`，组件 2,795,656 字节，SHA-256 `29769ab598d3704bf659ee62dec81299db0b4a9f610b2e5ad2e86110897b984d`。复用机械动力气罐、Curios 功能槽、神秘遗物、现有装备强化、研习及远征接口。未新增依赖、存档字段或世界配置。未安装。
+
 <a id="application-0920"></a>
 [0.92.0 高阶成品与首次强化](work/integration/EXCHANGE.md#application-0920)配套同版联动包与 `expedition-exchange-0.92.0.jar`，组件 2,772,280 字节，SHA-256 `fe2a66134afa08ac8d8381c7c4291ab2b6b2047c3ee288ce8f720a37c415bbb8`。沿用既有 Forge、机械动力、沉浸工程、维度门、寂静装备、神化和研习数据。没有新增依赖、存档字段或进度条件。手续费对照仅保留在当前会话。未安装。
 

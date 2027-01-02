@@ -271,7 +271,7 @@ test('source book and trip preview do not trigger a transfer, route change or au
   for(const key of ['OutlookDesk','JourneyDesk'])assert.match(java(key),/SourceDesk\.outlook\(p,/);
   assert.match(ui,/SUGGEST_COMMAND/);
   assert.match(ui,/confirm\("按缺口取料",job\.command\(\)\+" take"\)/);
-  assert.match(ui,/JourneyLog\.target\(kit,true\).missing\(JourneyLog\.stock/);
+  assert.match(ui,/DepartureBag\.personal\(p,stop\.kit\(\)\)[\s\S]*bag\.target\(kit,true\)\.missing\(JourneyLog\.stock/);
   assert.doesNotMatch(ui+java('SourceMap')+java('SourceProbe'),/TickEvent|RUN_COMMAND|getBlockEntity|getChunk\(|setItem\(|\.give\(|\.shrink\(|\.grow\(|\.teleport/);
   const tr=java('DepotTransfer');
   const start=tr.indexOf('private static void receive(');

@@ -111,6 +111,6 @@ public final class TripCrew {
                 .withStyle(s->s.withColor(ChatFormatting.AQUA)
                     .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD,"/mozu "+JOIN+g.code())))));
         }
-        return SupplyDesk.report(p,g.mode(),g.extended(),members);
+        return SupplyDesk.report(p,g.mode(),g.extended(),members,true);
     }
 }

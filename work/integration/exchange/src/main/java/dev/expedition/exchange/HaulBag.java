@@ -23,7 +23,7 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         return !canonical.isEmpty() && ItemStack.isSameItemSameTags(canonical,s)?unit:null;
     }
     static HaulBag inspect(ServerPlayer p,JourneyBook trip){
-        return inspect(p,trip,null,new DepartureBag(p,false));
+        return inspect(p,trip,null,DepartureBag.personal(p,trip.mode()));
     }
     record Base(HaulPlan.Planner planner,Map<String,List<Site>> samples,boolean bad,String other){}
     static Base collect(ServerPlayer p,JourneyBook trip,PackingPlan next,DepartureBag bag){
@@ -86,7 +86,7 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         var base=collect(p,null,next,bag);
         require(!base.bad() && !next.uncertain() && bag.skipped==0,"Unverified supply inventory");
         var mode=next.mode();
-        var target=next.target(JourneyLog.target(mode,next.extended()));
+        var target=next.target(bag.target(mode,next.extended()));
         var ready=protect(base,bag,mode,target,next);
         return ResupplyPlan.reserve(mode,target,ready,base.planner(),SupplyDesk.routes(p,mode));
     }
@@ -95,7 +95,7 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         boolean bad=base.bad();
         var planner=base.planner();
         var mode=next==null?trip.mode():next.mode();
-        var target=JourneyLog.target(mode,next==null?trip.extended():next.extended());
+        var target=bag.target(mode,next==null?trip.extended():next.extended());
         if(next!=null)target=next.target(target);
         var carried=protect(base,bag,mode,target,next);
         var supply=next!=null && TripCrew.enabled()

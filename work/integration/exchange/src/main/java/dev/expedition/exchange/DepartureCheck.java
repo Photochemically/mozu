@@ -12,7 +12,7 @@ record DepartureCheck(Stock missing,List<String> tools,String air,boolean uncert
 
     static DepartureCheck inspect(PackingPlan plan,DepartureBag bag){
         var mode=plan.mode();
-        var standard=JourneyLog.target(mode,plan.extended());
+        var standard=bag.gear.adjust(mode,JourneyLog.target(mode,plan.extended()));
         return assess(plan,standard,JourneyLog.stock(bag,mode),CrewPersonal.Kit.read(bag),
             PackingPlan.HAND_LIGHTS.stream().anyMatch(id->bag.ready(id)>0),FieldWear.available(),
             !bag.kits.isEmpty(),bag.air,bag.skipped>0);

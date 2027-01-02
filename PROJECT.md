@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.92.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.93.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.93.0 穿戴与远征备料](work/integration/EXCHANGE.md#departure-0930)把玩家当前穿戴接入个人出发清单。DepartureBag 收集随身成品和观测组合，TripWear 只读当前穿戴，TripGear 按目的地和行程长度调整个人建议数。行装核对、个人生产、补货、备药、问价和基地远征订单共用这个口径。TripGearDesk 在玩家主动请求时才比较装备和强化余料。队伍分料仍按通用量，历史行程只记实物。没有新增定时检查或存档字段。
 
 [0.92.0 高阶成品与首次强化](work/integration/EXCHANGE.md#application-0920)复用个人研习进度、已记目标、急修分料和铁砧报价。StudyUseProbe 只在主动查询时读取主背包，逐件用防具副本试算。StudyUseDesk 与 ArmorBench 共用可用量。WorkReceipt 对照本步原计划与实际净增。GearCheck 的临时记录可附一份单次强化预览，TemperReceipt 比对完整结果、普通材料与经验，沿用原比较入口。未新增常驻扫描、存档字段或扣费逻辑。
 

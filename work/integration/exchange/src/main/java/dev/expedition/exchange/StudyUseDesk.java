@@ -61,6 +61,7 @@ final class StudyUseDesk {
                 if(data.choices().stream().anyMatch(Choice::held))footer.append(action("查费用","gear enhance"));
                 if(!all&&data.choices().size()>1)footer.append(action("全部 "+data.choices().size()+" 项","path master use all"));
                 else if(all)footer.append(link());
+                if(Exchange.loaded.departure().enabled())footer.append(DepartureDesk.link(null));
                 p.sendSystemMessage(footer);
             }
             if(all&&data.unsupported()>0)p.sendSystemMessage(Component.literal(data.unsupported()+" 件未列出可行强化，主手查看冲突或上限。"));

@@ -141,7 +141,7 @@ final class PackingDesk {
             else text.append(link(plan.mode(),plan.extended(),f));
         }
         if(!automatic){
-            text.append(checkLink(plan));
+            text.append(checkLink(plan)).append(TripGearDesk.link(plan.mode(),plan.extended()));
             if(!live)text.append(action(result.ready()?"记下行程":"照常出发",path+" start"+(f==Focus.ALL?"":" "+f.key())));
         }
         p.sendSystemMessage(text);
@@ -166,7 +166,7 @@ final class PackingDesk {
         if(bag.made().supply()!=null)options(p,plan,bag,inv);
         else{
             var made=bag.made();
-            var target=plan.target(JourneyLog.target(m,plan.extended()));
+            var target=plan.target(inv.target(m,plan.extended()));
             var output=new JourneyBook.Stock(made.lights().added(m==Mode.DIVE),made.meals().total(),made.powders());
             var gap=target.missing(JourneyLog.stock(inv,m)).missing(output);
             if(!gap.empty())p.sendSystemMessage(Component.literal("现制后还缺 "+ResupplyPlan.list(gap)));
@@ -205,6 +205,7 @@ final class PackingDesk {
     }
     private static void personal(ServerPlayer p,PackingPlan plan,DepartureBag inv,HaulBag.Production made){
         var m=plan.mode();
+        TripGearDesk.summary(p,inv,m,plan.extended(),plan.powder());
         var tools=CrewPersonal.Kit.read(inv);
         var list=new StringJoiner(" · ");
         if(plan.field()>0)list.add("野外待查 "+plan.field()+" 项");
@@ -234,7 +235,7 @@ final class PackingDesk {
     }
     private static void quantities(ServerPlayer p,PackingPlan plan,DepartureBag inv,HaulBag.Production made){
         var m=plan.mode();
-        var target=plan.target(JourneyLog.target(m,plan.extended()));
+        var target=plan.target(inv.target(m,plan.extended()));
         var ready=JourneyLog.stock(inv,m);
         var l=made.lights();
         int lights=l.glow()+l.sea()+(m==Mode.DIVE?l.lanterns():4*l.batches());

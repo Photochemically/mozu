@@ -89,15 +89,16 @@ final class BrewDesk {
         return new Stock(med.ration==null?0:bag.food(med.ration),regular,upgraded,clean,awkward,water);
     }
     private static void show(ServerPlayer p,Medicine med,boolean longer,boolean plus){
-        var bag=DepartureBag.supplies(p);
-        var s=inventory(p,bag,med);
         boolean expedition=med.ration!=null && trips();
-        int goal=expedition?loaded.departure().target(med.ration.mode,longer).meals():loaded.brewBatch();
+        var bag=expedition && med.ration==FieldRation.DIVE?DepartureBag.personal(p,FieldKits.Mode.DIVE):DepartureBag.supplies(p);
+        var s=inventory(p,bag,med);
+        int goal=expedition?bag.goal(med.ration.mode,longer).meals():loaded.brewBatch();
         String key="brew "+med.key();
         String path=key+(longer?" long":"");
         var title=Component.literal(med.label(plus)+" · "+(expedition?longer?"长途":"短途":"日常")+
             " · 现有 "+s.available(plus)+" / 目标 "+goal).withStyle(ChatFormatting.GOLD);
         title.append(action(med.label(!plus),path+(plus?"":" plus")));
+        if(expedition && bag.advice(med.ration.mode,longer).savesMeal())title.append("（气源已抵一份备用）");
         if(expedition)title.append(action(longer?"短途":"长途",key+(longer?"":" long")+(plus?" plus":"")));
         title.append(action("药圃","brew garden")).append(action("换药","brew"));
         if(loaded.marketMinutes()>0)title.append(MarketDesk.link(med,longer,plus,false));

@@ -130,7 +130,7 @@ final class JourneyDesk {
         var key=TripCrew.key(j.mode(),j.extended());
         var before=j.start();
         var after=j.end();
-        var need=JourneyLog.target(j.mode(),j.extended()).missing(after.carried());
+        var need=(closed?JourneyLog.target(j.mode(),j.extended()):bag.target(j.mode(),j.extended())).missing(after.carried());
         p.sendSystemMessage(Component.literal(title(j)+(closed?" · 回程记录":" · 途中余量")).withStyle(ChatFormatting.GOLD)
             .append(action("当前清单",key)).append(GoalDesk.link(j.mode(),j.extended())).append(OutlookDesk.link(j.extended())));
         if(page==1){
@@ -148,10 +148,10 @@ final class JourneyDesk {
             if(before.deaths()!=after.deaths() || before.skipped()+after.skipped()>0)
                 p.sendSystemMessage(Component.literal("途中有死亡统计变化或未计入的物品，净变化可能包含遗失。").withStyle(ChatFormatting.YELLOW));
             if(closed || !goalStatus(p,active,bag)){
-                var text=Component.literal((closed?"回程时按通用量":"按通用量")+
+                var text=Component.literal((closed?"回程时按通用量":"按当前穿戴")+
                     (need.empty()?"消耗品已齐":"仍缺 "+ResupplyPlan.list(need)));
                 if(closed && PackingDesk.enabled() && TripCrew.enabled())text.append(action("重新选重点",key+" aim"));
-                if(!need.empty())text.append(action("按通用量补齐",key+" refill"));
+                if(!need.empty())text.append(closed?action("重查现有装备",key):action("按穿戴补齐",key+" refill"));
                 if(BrewDesk.trips() && (need.meals()>0 || j.potionsUsed()>0))
                     text.append(action("按现货备药","brew "+j.mode().key()+(j.extended()?" long":"")));
                 p.sendSystemMessage(text);
@@ -196,7 +196,7 @@ final class JourneyDesk {
             .withStyle(ChatFormatting.GOLD));
         for(var f:FieldFind.values()){
             if(f.sources.stream().noneMatch(s->j.available(s.id(),LIMIT,0)>0))continue;
-            var target=loaded.departure().target(f.mode,j.extended());
+            var target=bag.goal(f.mode,j.extended());
             int reserve=f.mode==Mode.DIVE && bag.light.packed(true)<target.lights()
                 ?preview.estimateLights(f.mode,bag.light.packed(true),target.lights(),DepartureLights.routes(p)).reserved():0;
             var sources=new ArrayList<FieldFind.Supply>();

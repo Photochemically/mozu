@@ -20,7 +20,7 @@ final class SupplyDesk {
     static LiteralArgumentBuilder<CommandSourceStack> route(Mode mode,boolean extended){
         var line=literal("line").executes(c->{
             var p=c.getSource().getPlayerOrException();
-            return report(p,mode,extended,List.of(p));
+            return report(p,mode,extended,List.of(p),false);
         });
         for(var f:TravelRecord.Focus.values())if(f.available(mode,true,true,true))
             line.then(literal(f.key()).executes(c->PackingDesk.production(c.getSource().getPlayerOrException(),mode,extended,f)));
@@ -39,21 +39,27 @@ final class SupplyDesk {
             mode==Mode.DIVE && food && loaded.coast()?CoastRoutes.live(p):null);
     }
 
-    static int report(ServerPlayer p,Mode mode,boolean extended,List<ServerPlayer> members){
+    static int report(ServerPlayer p,Mode mode,boolean extended,List<ServerPlayer> members,boolean shared){
         if(!TripCrew.enabled())return fail(p,"未启用远征补给生产清单");
         var goal=loaded.departure().target(mode,extended);
         if(!loaded.finds())goal=new Departure.Target(goal.lights(),goal.meals(),0);
         boolean dive=mode==Mode.DIVE;
         var bags=members.stream().map(member->new DepartureBag(member,dive)).toList();
+        if(!shared){
+            if(members.size()!=1 || members.get(0)!=p)return fail(p,"请按个人或小队分别查询。");
+            goal=bags.get(0).goal(mode,extended);
+        }
         var routes=routes(p,mode);
         var order=new ProvisionOrder(mode,goal,bags.stream().map(b->b.pack(mode)).toList(),routes);
         int self=members.indexOf(p);
         var own=bags.get(self);
         var r=FieldRation.valueOf(mode.name());
-        var title=Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+" · 通用 "+members.size()+" 人用量")
+        var title=Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")+(shared?" · 通用 "+members.size()+" 人用量":" · 个人用量"))
             .withStyle(ChatFormatting.GOLD).append(action("个人清单",TripCrew.key(mode,extended)));
-        if(members.size()==1)title.append(action("组队",TripCrew.key(mode,extended)+" crew"));
+        if(!shared)title.append(action("组队",TripCrew.key(mode,extended)+" crew"));
         p.sendSystemMessage(title);
+        if(shared)send(p,"小队按通用量备份，不折算个人装备。");
+        else TripGearDesk.summary(p,own,mode,extended,true);
         if(dive){
             long warnings=bags.stream().filter(b->b.air.state()!=Departure.SupplyState.CONNECTED
                 || b.air.worn().uncertain()>0).count();

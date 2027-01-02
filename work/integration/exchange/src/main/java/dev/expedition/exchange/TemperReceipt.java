@@ -69,6 +69,11 @@ final class TemperReceipt {
             else row.append(" · 经验未核验");
             row.append(check.consistent?" · 净变化与报价相符":" · 费用待核");
             if(MasterDesk.available(p))row.append(StudyUseDesk.link());
+            if(Exchange.loaded.departure().enabled()){
+                var mode=TripGear.route(plan.quote.mark().enchantment());
+                if(TripGear.LAST.equals(plan.quote.mark().enchantment()))row.append(DepartureDesk.link(null));
+                else row.append(Exchange.action("穿上再查"+mode.title,TripCrew.key(mode,false)+" gear"));
+            }
             p.sendSystemMessage(MidDesk.hover(row,Component.literal("仅比较十分钟内同种防具与普通材料、经验的净变化。换件、转存和途中获得经验都会影响对照，无法确认物品身份或单次扣费。")));
         }catch(RuntimeException|LinkageError ignored){
             p.sendSystemMessage(Component.literal("强化费用无法核对，保留原有装备对照。"));

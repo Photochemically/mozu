@@ -21,10 +21,10 @@ final class DepartureDesk {
         var root=literal("trip").executes(c->show(c.getSource().getPlayerOrException(),null,false));
         for(var m:Mode.values()){
             root.then(literal(m.key()).executes(c->show(c.getSource().getPlayerOrException(),m,false))
-                .then(PackingDesk.check(m,false)).then(PackingDesk.route(m,false)).then(TravelDesk.aim(m,false)).then(GoalDesk.route(m,false)).then(JourneyDesk.start(m,false)).then(SupplyRefill.route(m,false))
+                .then(TripGearDesk.route(m,false)).then(PackingDesk.check(m,false)).then(PackingDesk.route(m,false)).then(TravelDesk.aim(m,false)).then(GoalDesk.route(m,false)).then(JourneyDesk.start(m,false)).then(SupplyRefill.route(m,false))
                 .then(SupplyDesk.route(m,false)).then(TripCrew.route(m,false))
                 .then(literal("long").executes(c->show(c.getSource().getPlayerOrException(),m,true))
-                    .then(PackingDesk.check(m,true)).then(PackingDesk.route(m,true)).then(TravelDesk.aim(m,true)).then(GoalDesk.route(m,true)).then(JourneyDesk.start(m,true)).then(SupplyRefill.route(m,true))
+                    .then(TripGearDesk.route(m,true)).then(PackingDesk.check(m,true)).then(PackingDesk.route(m,true)).then(TravelDesk.aim(m,true)).then(GoalDesk.route(m,true)).then(JourneyDesk.start(m,true)).then(SupplyRefill.route(m,true))
                     .then(SupplyDesk.route(m,true)).then(TripCrew.route(m,true))));
         }
         root.then(GoalDesk.commands());
@@ -53,7 +53,7 @@ final class DepartureDesk {
             for(var m:Mode.values()){
                 var r=FieldRation.valueOf(m.name());
                 var f=FieldFind.valueOf(m.name());
-                var need=config.target(m,false);
+                var need=bag.goal(m,false);
                 var gaps=new ArrayList<String>();
                 if(m==Mode.DIVE && (bag.air.state()!=SupplyState.CONNECTED || bag.air.worn().uncertain()>0))gaps.add("查供气");
                 gap(gaps,"照明",need.lights()-bag.light.packed(m==Mode.DIVE));
@@ -68,10 +68,10 @@ final class DepartureDesk {
             p.sendSystemMessage(Component.literal("对应的行粮与饮用药水可以互替。只作提醒，随时可以出发。")
                 .withStyle(ChatFormatting.GRAY));
         }else{
-            var target=config.target(selected,extended);
+            var target=bag.goal(selected,extended);
             var key="trip "+selected.key();
             p.sendSystemMessage(Component.literal(title(selected)+(extended?" · 长途":" · 短途")).withStyle(ChatFormatting.GOLD)
-                .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip"))
+                .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip")).append(TripGearDesk.link(selected,extended))
                 .append(BrewDesk.trips()?BrewDesk.link(selected,extended):Component.empty())
                 .append(Exchange.loaded.care().enabled()?CareDesk.link(extended):Component.empty()));
             if(TripCrew.enabled()){
@@ -79,13 +79,14 @@ final class DepartureDesk {
                 p.sendSystemMessage(Component.empty().append(action("通用生产",path+" line"))
                     .append(action("临时组队",path+" crew")).append(action("队伍分料","trip crew")).append(CrewDesk.link()));
             }
+            TripGearDesk.summary(p,bag,selected,extended,true);
             var notes=new ArrayList<Note>();
             if(selected==Mode.DIVE)breathing(bag.air,notes);
             var light=lighting(p,bag,selected,target,notes);
             food(p,bag,selected,target,extended,notes);
             int reserve=selected==Mode.DIVE?light.reserved():0;
             if(Exchange.loaded.finds())powder(p,bag,selected,target,reserve,notes);
-            tools(p,bag,selected,notes);
+            tools(p,bag,selected,extended,notes);
             notes.sort(Comparator.comparing(Note::rank));
             for(var n:notes)p.sendSystemMessage(n.line);
             p.sendSystemMessage(Component.literal("按背包与副手估算。加工只查普通材料与配方，设备和热源另备。")
@@ -176,8 +177,8 @@ final class DepartureDesk {
         if(batch.mix()>0)row.append(" · 热搅拌 "+batch.mix()+" 批（每批 2 包）");
         if(local>0)row.append(" · 沿海可做 "+local+" 包");
         if(batch.total()+local<need)row.append(" · 仍缺 "+(need-batch.total()-local));
-        if(Exchange.loaded.rations())row.append(action("备料","food "+m.key()));
-        if(m==Mode.DIVE && Exchange.loaded.coast())row.append(action("沿海备餐","market coast"+(extended?" long":"")));
+        if(need>0 && Exchange.loaded.rations())row.append(action("备料","food "+m.key()));
+        if(need>0 && m==Mode.DIVE && Exchange.loaded.coast())row.append(action("沿海备餐","market coast"+(extended?" long":"")));
         var effect=BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(r.effect));
         var current=effect==null?null:p.getEffect(effect);
         var active=new StringJoiner(" · ");
@@ -199,21 +200,23 @@ final class DepartureDesk {
         if(plan.diverted()>0)status+=" · 先留 "+reserve+" 碎片做灯";
         if(need>0)status+=" · 余料可制 "+plan.possible();
         if(left>0)status+=" · 仍缺 "+left;
-        if(plan.missingRoute())status+=" · 部分原料未核实";
-        note(notes,left>0?0:need>0?1:2,"").append(label(f.item)).append(status).append(action("单独估算","finds "+m.key()));
+        if(need>0 && plan.missingRoute())status+=" · 部分原料未核实";
+        var row=note(notes,left>0?0:need>0?1:2,"").append(label(f.item)).append(status);
+        if(need>0)row.append(action("单独估算","finds "+m.key()));
     }
     private static Component label(String id){
         var stack=ForgeGuide.sample(id);
         return stack.isEmpty()?Component.literal(id).withStyle(ChatFormatting.RED):stack.getHoverName();
     }
-    private static void tools(ServerPlayer p,DepartureBag bag,Mode m,List<Note> notes){
+    private static void tools(ServerPlayer p,DepartureBag bag,Mode m,boolean longer,List<Note> notes){
         boolean survey=FieldWear.available();
         if(!Exchange.loaded.finds() && !survey)return;
         boolean kit=bag.kits.contains(m);
         String status=bag.lens?"已带望远镜":"缺望远镜 · 备紫水晶碎片 1、铜锭 2";
         if(Exchange.loaded.finds())status+=" · 持粉 "+FieldLens.range(kit)+" 格内至多 "+FieldLens.limit(kit,DiscoveryDesk.trained(p,m))+" 处";
-        if(kit)status+=" · 可免费单点观测";
-        else if(!Exchange.loaded.finds())status+=" · 尚未配齐观测装备";
+        if(kit && bag.lens && !bag.gear.single(m))status+=" · 单点观测装备需复查";
+        else if(kit && bag.lens && !bag.advice(m,longer).savesPowder())status+=" · 可免费单点观测";
+        else if(!kit && !Exchange.loaded.finds())status+=" · 尚未配齐观测装备";
         var row=note(notes,!bag.lens?0:!Exchange.loaded.finds() && !kit?1:3,status);
         if(survey)row.append(action("观测搭配","gear field"));
         if(m==Mode.PATH && survey){

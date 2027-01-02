@@ -641,7 +641,14 @@ function inspect(config=cfg) {
     type:'create:deploying',ingredients:[{item:'minecraft:stick'},{item:'minecraft:'+fuel}],results:[{item:'minecraft:torch',count:4}]});
   contains('Exchange',['DepartureDesk','departure','trip']);
   contains('Catalog',['Departure','departures']);
-  contains('DepartureDesk',['trip','long','food ','finds ','gear field','FieldLens','CampMeal','lightingBill']);
+  contains('DepartureDesk',['trip','long','food ','finds ','gear field','FieldLens','CampMeal','lightingBill','TripGearDesk']);
+  contains('TripGear',['Departure$Breathing','FieldSupplies$Gauge','JourneyBook$Stock','capacity','uncertain']);
+  contains('TripGear$Outfit',['StudyUse$Choice','ready','StudyUse','wornOut']);
+  contains('TripWear',['FieldWear','RepairWatch','ArmorTags','getEnchantmentLevel','TripGear$Piece']);
+  contains('TripGearDesk',['TripWear','StudyUseProbe','ServiceAnvil','gear','TripGear$Outfit']);
+  contains('DepartureBag',['TripWear','TripGear','JourneyLog','target']);
+  contains('DepartureCheck',['TripGear','adjust']);
+  contains('TemperReceipt',['TripGear','TripCrew']);
   contains('DepartureBag',['PotionUtils','FieldSupplies','CampMeal','FieldWear','RationRecipes','FindShelf','CustomPotionEffects']);
   contains('DepartureLights',['ShapedRecipe','iron_nugget','glowstone_dust','prismarine_crystals','prismarine_shard']);
   const departures=payload('expedition_exchange/departures').departures;

@@ -59,8 +59,13 @@ function expand(modules){
   }
   if(!choices)return;
   const anvil=get('arcane_tempering');
+  const depart=get('field_departure');
+  if(depart&&get('field_start')){
+    depart.jeiInfo['minecraft:spyglass'][1]='点「看穿戴」查装备影响。长途先将基础量翻倍，再按已穿装备调整。';
+    depart.jeiInfo['minecraft:sea_lantern'][2]='潜水头盔接气且储气至少一半，可少备一份水肺，至少留一份。呼吸与水下速掘不供气。';
+  }
   if(anvil&&get('field_start'))anvil.guidePages=anvil.guidePages.map(page=>page.startsWith('秘艺强化\n')?
-    ['秘艺强化','/mozu path master use','查现货与预留。主手拿钢甲或潜水防具。','/mozu gear enhance','查铁砧报价。先记录，再把防具放左边，普通材料放右边，不改名。','取件后拿回主手。','/mozu gear compare','十分钟内比材料与经验。'].join('\n'):page);
+    ['秘艺强化','/mozu path master use','查余料，主手拿防具。','/mozu gear enhance','先记录。左甲右料，不改名。取件后拿回主手。','/mozu gear compare','十分钟内比用料和经验。',...(depart?['穿好再看出发清单。','/mozu trip dive gear']:[])].join('\n'):page);
   // Keep historical choices byte-for-byte stable for older components and existing installations.
   data['kubejs/data/expedition/expedition_exchange/field_path.json']={
     schema:1,craft:base+'handwork',...(food?{works:base+'provision'}:{})};

@@ -101,7 +101,7 @@ public final class MarketDesk {
             else{
                 var reserved=supply.list.reserve(supply.bag);
                 if(goal.orchard())OrchardDesk.report(p,goal,supply.bag,reserved);
-                details(p,supply,reserved);
+                details(p,supply,reserved,goal.longer());
             }
             visits.select(p,goal,p.server.getTickCount(),loaded.marketMinutes());
             p.sendSystemMessage(Component.literal("接下来 "+loaded.marketMinutes()+" 分钟内打开农民、牧师、"+(loaded.coast()?"渔夫、":"")+"流浪商人的菜单查看实价。按游戏时间计，离线或重新加载数据后清除。"));
@@ -128,8 +128,9 @@ public final class MarketDesk {
         var bill=ListForTrip.starter();
         if(med!=null){
             if(goal.longer() && !BrewDesk.trips())throw new IllegalArgumentException("Disabled route");
-            var stock=BrewDesk.inventory(p,DepartureBag.supplies(p),med);
-            int target=med.ration!=null && BrewDesk.trips()?loaded.departure().target(med.ration.mode,goal.longer()).meals():loaded.brewBatch();
+            var pack=med.ration==FieldRation.DIVE && BrewDesk.trips()?DepartureBag.personal(p,FieldKits.Mode.DIVE):DepartureBag.supplies(p);
+            var stock=BrewDesk.inventory(p,pack,med);
+            int target=med.ration!=null && BrewDesk.trips()?pack.goal(med.ration.mode,goal.longer()).meals():loaded.brewBatch();
             if(!BrewRoutes.matches(BrewRoutes.drink(med.id),med,med.id)
                 || goal.plus() && !BrewRoutes.matches(BrewRoutes.drink(med.upgraded()),med,med.upgraded()))
                 throw new IllegalArgumentException("Changed brew");
@@ -144,8 +145,8 @@ public final class MarketDesk {
             bill=new BrewPlan.Bill(0,0,0,0,0,List.of(),Map.of());
         }
         if(goal.coast()){
-            var pack=DepartureBag.supplies(p);
-            int count=loaded.departure().target(FieldKits.Mode.DIVE,goal.longer()).meals();
+            var pack=DepartureBag.personal(p,FieldKits.Mode.DIVE);
+            int count=pack.goal(FieldKits.Mode.DIVE,goal.longer()).meals();
             coast=new CoastPlan.Request(count,pack.food(FieldRation.DIVE)+pack.bottles(FieldRation.DIVE),CoastRoutes.live(p));
             bill=new BrewPlan.Bill(0,0,0,0,0,List.of(),Map.of());
         }
@@ -190,7 +191,7 @@ public final class MarketDesk {
         }
         p.sendSystemMessage(msg.append(action("改备行粮","market coast")));
     }
-    private static void details(ServerPlayer p,Supply s,Basket b){
+    private static void details(ServerPlayer p,Supply s,Basket b,boolean longer){
         var coast=s.list.coast();
         if(coast!=null){
             var plan=coast.plan(s.bag);
@@ -200,7 +201,8 @@ public final class MarketDesk {
                 msg.append("\n每包用熟鱼一条、干海带两片、甜浆果、散装河豚和麻纤维各一份。");
                 if(coast.routes().cod() && coast.routes().salmon())msg.append("熟鳕鱼与熟鲑鱼可互换。");
             }
-            String ext=coast.target()==loaded.departure().target(FieldKits.Mode.DIVE,true).meals()?" long":"";
+            String ext=longer?" long":"";
+            if(coast.target()<loaded.departure().target(FieldKits.Mode.DIVE,longer).meals())msg.append("已按穿戴少备一份水肺。");
             p.sendSystemMessage(msg.append("\n与备药单二选一。").append(action("改备药","market dive"+ext))
                 .append(action("查供气","trip dive"+ext)).append(action("查放养","market pond")));
         }

@@ -178,6 +178,6 @@ final class CrewDesk {
             p.sendSystemMessage(text);
         }
         p.sendSystemMessage(gray("只分摊净缺的成品。队伍分料里的原料是同一笔。交接或加工后重查，旧数不能再相加。"));
-        if(g.mode()==Mode.DIVE)p.sendSystemMessage(gray("火把不计水下灯。供气各自核对，不向队友借算。"));
+        p.sendSystemMessage(gray("小队按通用量备份，不折算个人装备。"+(g.mode()==Mode.DIVE?"火把不计水下灯，供气各自核对。":"")));
     }
 }

@@ -104,8 +104,9 @@ final class StationSurvey {
             plan.row(Job.TRIP).notes.add("没有指定行程，暂不分配远征材料。");
             return;
         }
-        var carried=JourneyLog.stock(DepartureBag.supplies(p),mode);
-        selection.apply(plan,JourneyLog.target(mode,selection.extended()),carried,SupplyDesk.routes(p,mode),loaded.rations());
+        var bag=DepartureBag.personal(p,mode);
+        var carried=JourneyLog.stock(bag,mode);
+        selection.apply(plan,bag.target(mode,selection.extended()),carried,SupplyDesk.routes(p,mode),loaded.rations());
     }
     static boolean tasksEnabled(){return enabled() && loaded.taskMinutes()>0;}
     static boolean available(DepotTask task){
@@ -133,8 +134,9 @@ final class StationSurvey {
             ?PastureDesk.nearby(p,loaded.stations().radius()):null;
         var journey=tasks.stream().map(DepotTask::trip).filter(t->t.mode()!=null).findFirst().orElse(null);
         var mode=journey==null?null:journey.mode();
-        var goal=mode==null?null:JourneyLog.target(mode,journey.extended());
-        var carried=mode==null?null:JourneyLog.stock(DepartureBag.supplies(p),mode);
+        var bag=mode==null?null:DepartureBag.personal(p,mode);
+        var goal=mode==null?null:bag.target(mode,journey.extended());
+        var carried=mode==null?null:JourneyLog.stock(bag,mode);
         var routes=mode==null?null:SupplyDesk.routes(p,mode);
         return (task,plan)->{
             var job=task.purpose().job;

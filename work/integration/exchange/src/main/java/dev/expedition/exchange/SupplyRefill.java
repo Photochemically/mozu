@@ -65,7 +65,7 @@ public final class SupplyRefill {
         int seconds=loaded.refillSeconds();
         requests.arm(p.getUUID(),mode,extended,now(),seconds);
         p.sendSystemMessage(Component.literal(DepartureDesk.title(mode)+(extended?"长途":"短途")
-            +" · "+seconds+" 秒内亲手打开本人的末影箱或命名「"+BARREL+"」的木桶，按开箱时的缺口补一次。")
+            +" · "+seconds+" 秒内亲手打开本人的末影箱或命名「"+BARREL+"」的木桶，开箱时按穿戴和随身缺口补一次。")
             .append(action("取消补货","trip unarm")));
         return 1;
     }
@@ -82,7 +82,7 @@ public final class SupplyRefill {
         try{
             var id=p.getUUID();
             var trip=ResupplyIntent.active(ledger(p),id,mode,extended,focus);
-            var need=demand(p,mode,extended,focus,full,DepartureBag.supplies(p));
+            var need=demand(p,mode,extended,focus,full,DepartureBag.personal(p,mode));
             if(need.empty()){
                 p.sendSystemMessage(Component.literal(full?"成品已齐，无需补货。":"现货和随身可制量已够，无需从箱内补货。")
                     .append(action("查生产",TripCrew.key(mode,extended)+" line "+focus.key())));
@@ -171,11 +171,11 @@ public final class SupplyRefill {
         try{
             if(!valid(p,menu,pos)){fail(p,"容器或菜单已变化，未补货");return;}
             var mode=request.mode();
-            var bag=request.intent()==null?new DepartureBag(p,false):DepartureBag.supplies(p);
+            var bag=new DepartureBag(p,mode==Mode.DIVE);
             if(bag.skipped!=0){fail(p,"背包存在未能核实的物品，已停用本次补货");return;}
             var intent=request.intent();
             Stock current;
-            if(intent==null)current=JourneyLog.target(mode,request.extended()).missing(JourneyLog.stock(bag,mode));
+            if(intent==null)current=bag.target(mode,request.extended()).missing(JourneyLog.stock(bag,mode));
             else{
                 intent.check(ledger(p),p.getUUID());
                 current=demand(p,mode,request.extended(),intent.focus(),intent.full(),bag);

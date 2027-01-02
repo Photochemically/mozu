@@ -188,14 +188,14 @@ final class SourceDesk {
         }
     }
     private static void packing(ServerPlayer p,SourceMap.Stop stop){
-        var bag=DepartureBag.supplies(p);
+        var bag=DepartureBag.personal(p,stop.kit());
         if(bag.skipped>0){
             p.sendSystemMessage(Component.literal("行装有物品待核，先查出发清单。"));
             return;
         }
         var kit=stop.kit();
-        var gap=JourneyLog.target(kit,true).missing(JourneyLog.stock(bag,kit));
-        var text=Component.literal("长途通用补给 · "+(gap.empty()?"已备齐":"还缺 "+ResupplyPlan.list(gap)));
+        var gap=bag.target(kit,true).missing(JourneyLog.stock(bag,kit));
+        var text=Component.literal("长途随身补给 · "+(gap.empty()?"已备齐":"还缺 "+ResupplyPlan.list(gap)));
         if(!gap.empty() && JourneyLog.eligible(p) && !p.getAbilities().instabuild)
             text.append(confirm("另补行装",TripCrew.key(kit,true)+" refill"));
         text.append(PackingDesk.link(kit,true,TravelRecord.Focus.ALL));

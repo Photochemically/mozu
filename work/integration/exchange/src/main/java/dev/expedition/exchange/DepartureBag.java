@@ -20,8 +20,21 @@ final class DepartureBag {
     final Set<Mode> kits;
     final Departure.Lighting light;
     final Departure.Breathing air;
+    final TripGear gear;
 
     DepartureBag(ServerPlayer p,boolean dive){this(p,dive,true);}
+    static DepartureBag personal(ServerPlayer p,Mode mode){return new DepartureBag(p,mode==Mode.DIVE);}
+    TripGear.Advice advice(Mode mode,boolean longer){
+        var base=Exchange.loaded.departure().target(mode,longer);
+        if(!Exchange.loaded.finds())base=new Departure.Target(base.lights(),base.meals(),0);
+        return gear.plan(mode,base);
+    }
+    Departure.Target goal(Mode mode,boolean longer){
+        return advice(mode,longer).target();
+    }
+    JourneyBook.Stock target(Mode mode,boolean longer){
+        return gear.adjust(mode,JourneyLog.target(mode,longer));
+    }
     static DepartureBag supplies(ServerPlayer p){return new DepartureBag(p,false,false);}
     private DepartureBag(ServerPlayer p,boolean dive,boolean personal){
         for(var group:List.of(p.getInventory().items,p.getInventory().offhand))for(var s:group){
@@ -44,13 +57,17 @@ final class DepartureBag {
             if(!s.hasTag())raw.merge(id,s.getCount(),Integer::sum);
         }
         light=DepartureLights.count(bag,raw);
-        if(!personal){kits=Set.of();air=null;return;}
+        if(!personal){kits=Set.of();air=null;gear=TripGear.NONE;return;}
         var worn=worn(p);
         kits=Exchange.loaded.field().equipped(worn);
         air=dive?FieldSupplies.breathing(p,spareHelmet,worn.item(Mode.DIVE)):null;
+        gear=skipped==0?TripWear.read(p,worn,kits,air,lens):TripGear.NONE;
     }
     private static FieldKits.Worn worn(ServerPlayer p){
-        try{return FieldWear.read(p);}
+        try{
+            var head=p.getItemBySlot(EquipmentSlot.HEAD);
+            return FieldWear.read(p,RepairWatch.safe(head)?head.copy():ItemStack.EMPTY);
+        }
         catch(RuntimeException|LinkageError unavailable){return new FieldKits.Worn();}
     }
     private void potion(ItemStack s){

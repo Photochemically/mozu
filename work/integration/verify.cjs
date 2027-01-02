@@ -774,7 +774,10 @@ test('高阶研习仍为任选一条，手册能找到合并备料与渠道比�
   assert.equal(page.includes('急修先留料'),!!(m.field_start&&m.set_service));
   const use=built.book.pages.map(require('./guide.cjs').plain).filter(p=>p.includes('/mozu path master use'));
   assert.equal(use.length,m.field_start&&m.arcane_tempering?1:0);
-  if(use.length)assert.match(use[0],/gear enhance[\s\S]*gear compare/);
+  if(use.length){
+    assert.match(use[0],/gear enhance[\s\S]*gear compare/);
+    assert.equal(use[0].includes('/mozu trip dive gear'),!!m.field_departure);
+  }
   assert.equal(page.includes('/mozu forge fill routes'),!!m.relic_forging);
 });
 test('材料目标入口与远征、工坊备料桶的启用状态相符',()=>{
