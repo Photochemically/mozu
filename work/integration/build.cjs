@@ -237,7 +237,7 @@ function assemble(config = defaults) {
     if (!/^\d+\.\d+\.\d+$/.test(guideVersion)) throw Error('Invalid guide version');
     const flag = 'expeditionGuideV'+guideVersion.replaceAll('.','');
     const notes=require('./adventure.cjs');
-    write('kubejs/server_scripts/expedition_guide.js', notes.active(config)?header+notes.script(book,config.modules.field_rations):header+
+    write('kubejs/server_scripts/expedition_guide.js', notes.active(config)?header+notes.script(book,config.modules.field_rations,config.version):header+
       `const expeditionGuideData = ${JSON.stringify(book,null,2)};\n`+
       "ServerEvents.recipes(event => {\n  event.shapeless(Item.of('minecraft:written_book', expeditionGuideData), ['minecraft:book', 'minecraft:copper_ingot']).id('expedition:field_guide');\n});\n"+
       `PlayerEvents.loggedIn(event => {\n  if (!event.player.persistentData.${flag}) {\n    event.player.give(Item.of('minecraft:written_book', expeditionGuideData));\n    event.player.persistentData.${flag} = true;\n  }\n});\n`,

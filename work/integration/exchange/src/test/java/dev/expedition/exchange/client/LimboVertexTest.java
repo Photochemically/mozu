@@ -14,7 +14,9 @@ class LimboVertexTest {
         final Vector3f[] vertices={new Vector3f(),new Vector3f(),new Vector3f(),new Vector3f()};
         final Vector3f normal=new Vector3f();
         int count,rgb;
+        double lo=Double.POSITIVE_INFINITY,hi=Double.NEGATIVE_INFINITY,radius;
         @Override public VertexConsumer vertex(double x,double y,double z){
+            lo=Math.min(lo,y);hi=Math.max(hi,y);radius=Math.max(radius,Math.hypot(x,z));
             vertices[count%4].set((float)x,(float)y,(float)z);return this;
         }
         @Override public VertexConsumer normal(float x,float y,float z){normal.set(x,y,z);return this;}
@@ -35,6 +37,22 @@ class LimboVertexTest {
                 var b=new Vector3f(vertices[(i+2)%4]).sub(vertices[i]);
                 assertEquals(1,a.cross(b).normalize().dot(normal),1e-4);
             }
+        }
+    }
+    @Test void theLastLightActuallyDrawsAtWorldScale(){
+        for(int signal=0;signal<10;signal++)for(int t=0;t<32;t++){
+            var pose=new PoseStack();
+            pose.mulPose(new org.joml.Quaternionf().rotationY(.47f));
+            if(signal%5==2)pose.mulPose(new org.joml.Quaternionf().rotationX((float)Math.toRadians(12)));
+            var out=new Capture();
+            for(var part:LightShape.body(signal,t)){
+                out.rgb=part.color();
+                LightRenderer.draw(pose.last(),out,0xf000f0,part);
+            }
+            assertEquals(24*LightShape.body(signal,t).length,out.count);
+            assertTrue(out.lo>-.04 && out.lo<.25,"feet "+signal+" "+out.lo);
+            assertTrue(out.hi>2.33 && out.hi<2.91,"crown "+signal+" "+out.hi);
+            assertTrue(out.radius>.5 && out.radius<1.6,"arms "+signal+" "+out.radius);
         }
     }
     @Test void burstFacesAlsoKeepTheirNormalsThroughTheirFullLifetime(){

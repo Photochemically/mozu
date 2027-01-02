@@ -25,8 +25,8 @@ function inspect(config=cfg) {
     assert.equal(bytes.readUInt16BE(6),61,name);
     const pool=bytes.toString('latin1');
     assert(!pool.includes('dev/expedition/bridge/'),name);
-    const render=name===prefix+'client/LimboRenderer.class'||name===prefix+'mixin/client/LimboDisplayMixin.class';
-    const mesh=/^client\/Limbo(?:Shapes|Motion|Scenery)(?:\$\w+)?\.class$/.test(name.slice(prefix.length));
+    const render=name===prefix+'client/LightRenderer.class'||name===prefix+'client/LimboRenderer.class'||name===prefix+'mixin/client/LimboDisplayMixin.class';
+    const mesh=name===prefix+'client/LightShape.class'||/^client\/Limbo(?:Shapes|Motion|Scenery)(?:\$\w+)?\.class$/.test(name.slice(prefix.length));
     if(name.includes('/client/'))assert(render||mesh,name);
     if(!render)assert(!/net\/minecraft\/client\/|com\/mojang\/blaze3d\//.test(pool),name);
     if(!render&&!mesh)assert(!/dev\/expedition\/exchange\/(?:mixin\/)?client\//.test(pool),name);
@@ -758,6 +758,18 @@ function inspect(config=cfg) {
   contains('Exchange',['WorkFollow','Growth','RewardInbox','reminders','PlayerTickEvent','PlayerLoggedOutEvent',
     'rewardLink','SUGGEST_COMMAND','AdvancementProgressEvent','clearHands']);
   contains('Exchange',['WorldEvents','AdventureDesk','boss','tools']);
+  contains('Exchange',['LightCourt','LastLight','LightSite']);
+  contains('LightCourt',['ServerTickEvent','LivingDropsEvent','EntityLeaveLevelEvent','RightClickItem','LightHistory','LightPath']);
+  contains('LastLight',['last_light','watch_wick','LightCourt$Battle','EntityAttributeCreationEvent','victory']);
+  contains('client/LightRenderer',['LightShape','LimboRenderer','RegisterRenderers']);
+  assert(!metadata.includes('IGNORE_SERVER_VERSION'));
+  for(const locale of ['zh_cn','en_us']){
+    const lang=JSON.parse(text('assets/expedition_exchange/lang/'+locale+'.json'));
+    for(const key of ['entity.expedition_exchange.last_light','item.expedition_exchange.watch_wick',
+      'item.expedition_exchange.watch_wick.hint'])assert(lang[key]?.trim(),locale+' '+key);
+  }
+  assert.equal(JSON.parse(text('assets/expedition_exchange/models/item/watch_wick.json')).elements.length,11);
+  assert.deepEqual(JSON.parse(text('data/expedition_exchange/loot_tables/entities/last_light.json')).pools,[]);
   contains('AdventureDesk',['expedition_assist','WorldChapter','tools on','gear show']);
   contains('WorldChapter',['victories','version','expedition_world_chapters']);
   contains('WorldEvents',['ServerStartedEvent','ServerTickEvent','EntityLeaveLevelEvent','FinalizeSpawn','LivingDamageEvent','LivingDropsEvent','RightClickItem','WorldRules','WorldChapter']);

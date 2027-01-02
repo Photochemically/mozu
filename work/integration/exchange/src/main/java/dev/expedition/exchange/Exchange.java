@@ -43,9 +43,13 @@ public final class Exchange {
     private static final String PATH = "/mozu rewards ";
     private static final String PERSISTED = Player.PERSISTED_NBT_TAG;
 
-    public Exchange() {
+    public Exchange(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
         MinecraftForge.EVENT_BUS.register(Exchange.class);
+        var modBus=context.getModEventBus();
+        LastLight.register(modBus);
+        modBus.addListener(LightSite::connect);
         MinecraftForge.EVENT_BUS.register(WorldEvents.class);
+        MinecraftForge.EVENT_BUS.register(new LightCourt());
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
         MinecraftForge.EVENT_BUS.register(WorkshopPrices.class);
         MinecraftForge.EVENT_BUS.register(TradeReceipt.class);

@@ -61,6 +61,10 @@ public final class LimboRenderer {
         return true;
     }
     static void drawPart(PoseStack.Pose pose,VertexConsumer out,int light,Part p){
+        drawVolume(pose,out,light,p,160f);
+    }
+    // Display dioramas use 160 scene units per block. Physical entities already use world units.
+    static void drawVolume(PoseStack.Pose pose,VertexConsumer out,int light,Part p,float unitsPerBlock){
         int c=p.color();
         for(int face=0;face<6;face++){
             double nx=face<2?p.ax():face<4?p.bx():p.cx();
@@ -69,9 +73,9 @@ public final class LimboRenderer {
             double norm=(face%2==0?1:-1)/Math.sqrt(nx*nx+ny*ny+nz*nz);
             for(int j=0;j<4;j++){
                 int i=QUADS[face][j],a=(i&1)*2-1,b=(i&2)-1,d=((i&4)>>1)-1;
-                float x=(float)(p.x()+a*p.ax()+b*p.bx()+d*p.cx())/160;
-                float y=(float)(p.y()+a*p.ay()+b*p.by()+d*p.cy())/160;
-                float z=(float)(p.z()+a*p.az()+b*p.bz()+d*p.cz())/160;
+                float x=(float)(p.x()+a*p.ax()+b*p.bx()+d*p.cx())/unitsPerBlock;
+                float y=(float)(p.y()+a*p.ay()+b*p.by()+d*p.cy())/unitsPerBlock;
+                float z=(float)(p.z()+a*p.az()+b*p.bz()+d*p.cz())/unitsPerBlock;
                 out.vertex(pose.pose(),x,y,z).color(c>>16,(c>>8)&255,c&255,255)
                     .uv(j==0 || j==3?0:1,j<2?1:0).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
                     .normal(pose.normal(),(float)(nx*norm),(float)(ny*norm),(float)(nz*norm)).endVertex();

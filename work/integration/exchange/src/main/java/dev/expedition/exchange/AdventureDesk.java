@@ -36,7 +36,10 @@ final class AdventureDesk {
     }
     static int home(ServerPlayer p){
         var state=WorldEvents.get(p.server);
-        p.sendSystemMessage(Component.literal(state.next()).withStyle(ChatFormatting.GOLD).append(action("首领","boss")));
+        var lights=LightCourt.history(p.serverLevel());
+        String next=state.valid() && lights.valid() && lights.count()==0 && !state.has(Mark.SEA) && !state.has(Mark.ASH)
+                && !state.has(Mark.END) && !state.has(Mark.NAME)?"入夜后，去城里的空街或旧遗迹找最后一扇亮窗。":state.next();
+        p.sendSystemMessage(Component.literal(next).withStyle(ChatFormatting.GOLD).append(action("首领","boss")));
         var line=Component.empty();
         if(MidDesk.available(p))line.append(action("工坊","path mid"));
         if(MasterDesk.available(p))line.append(action("研习","path master"));
@@ -67,6 +70,12 @@ final class AdventureDesk {
         var state=WorldEvents.get(p.server);
         if(!state.valid())return home(p);
         p.sendSystemMessage(Component.literal("世界见闻 · 同一世界共享，挑战顺序自由").withStyle(ChatFormatting.GOLD));
+        var lights=LightCourt.history(p.serverLevel());
+        String lead=!lights.valid()?"街区记录无法读取，已保留原件。":
+            lights.count()==0?"夜里在空街或遗迹旁，站进窗下影圈。主手持火把，蹲下对空右键。":
+            lights.count()+" 处街区已亮灯。夜里进灯圈，循金迹疾行。举火把可再战。";
+        p.sendSystemMessage(Component.literal((lights.count()>0?"◆ ":"◇ ")+"城里最后一盏灯 · "+lead)
+            .withStyle(lights.count()>0?ChatFormatting.AQUA:ChatFormatting.GRAY));
         for(var mark:Mark.values()){
             if(mark==Mark.NAME && !LimboField.shore() && !state.has(mark))continue;
             String hint=switch(mark){

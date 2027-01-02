@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.100.0 联动包与独立 Forge 组件 expedition_exchange。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.101.0 联动包与独立 Forge 组件 expedition_exchange。新增注册实体与物品，联机双端配同版组件。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[城里最后一盏灯](work/integration/EXCHANGE.md#last-light-01010)由 LightSite 选已加载的夜街和遗迹，LightCourt 管邀战和退出，LightFight 管两阶段判定，LastLight 注册独立实体与守夜灯芯。LightScene 提供预警，LightRenderer 绘制实体，LightPath 短暂标记落脚点。LightHistory 单独记录主世界街区胜利，战斗和投影不进存档。
 
 [世界首领进程与生存精简](work/integration/EXCHANGE.md#adventure-01000)从首领胜利、地区变化与实际物品能力组织玩法。WorldChapter 在主世界保存共享胜利，WorldEvents 接原生结算与点名人首胜，WorldRules 判定能力和掉落，AdventureDesk 提供短入口。旧个人目标、工坊、交易、部件与物流保持独立。详见[当前路线](ROADMAP.md#boss-road-01000)。
 

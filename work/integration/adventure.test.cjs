@@ -21,6 +21,10 @@ test('quiet starts run no login script, both manuals require deliberate crafting
   assert.deepEqual(archive.inputs,[...small.inputs,'minecraft:paper']);
   assert.equal(small.out.item,'minecraft:written_book');
   assert.equal(small.out.tag.pages.length,6);
+  const page=JSON.parse(small.out.tag.pages[0]).text;
+  assert.match(page,/夜里站进窗下影圈，主手持火把，蹲下对空右键/);
+  const former=recipes(assemble({...config,version:'0.100.0'}));
+  assert.match(JSON.parse(former.get('expedition:field_notes').out.tag.pages[0]).text,/如今灯下只剩门/);
   for(const raw of small.out.tag.pages){
     const text=JSON.parse(raw).text;
     assert(text.split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil([...line].length/10)),0)<=14,text);

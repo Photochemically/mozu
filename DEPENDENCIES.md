@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="last-light-01010"></a>
+[0.101.0 城里最后一盏灯](work/integration/EXCHANGE.md#last-light-01010)配套同版联动包和 `expedition-exchange-0.101.0.jar`，本次构建 3,017,278 字节，SHA-256 `567b555b362d3836fe8e77ca241f89491e4a124b55ac6b47c75b3d25a998c1f4`。无新增第三方依赖。街区查询兼容已有 Lost Cities 1.20-7.5.7，原版遗迹分支独立。新增 `expedition_exchange:last_light` 实体与 `expedition_exchange:watch_wick` 物品，取消忽略服务端版本的声明，联机时客户端和服务器均配同版组件。升级前备份存档，回退时还原配套存档，避免旧版缺少物品注册和街区记录支持。未安装，未验证真实联机握手。
+
 <a id="adventure-01000"></a>
 [0.100.0 世界首领与生存精简](work/integration/EXCHANGE.md#adventure-01000)使用同版联动包与 `expedition-exchange-0.100.0.jar`。本次构建 2,954,754 字节，SHA-256 `7bccc0d42b5402c6d5e650b0b57f482f5fd35267881e9e55b6ae37fcfeda75c6`。未新增外部依赖。六页笔记与旧手册由 KubeJS 合成，世界记录、首领事件、物品能力与可选辅助由 Forge 组件承担，需配套。升级前备份世界，降级版本不会解释新增记录。未更新隔离实例。
 

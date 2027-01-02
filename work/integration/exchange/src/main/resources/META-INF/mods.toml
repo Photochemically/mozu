@@ -4,10 +4,9 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="expedition_exchange"
-version="0.100.0"
+version="0.101.0"
 displayName="Expedition Exchange"
-displayTest="IGNORE_SERVER_VERSION"
-description='''Career orders, personal rewards, industrial maintenance, gear continuity and gem-safe salvage.'''
+description='''World encounters, career orders, personal rewards, industrial maintenance, gear continuity and gem-safe salvage.'''
 
 [[dependencies.expedition_exchange]]
 modId="forge"

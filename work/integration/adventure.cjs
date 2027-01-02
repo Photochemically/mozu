@@ -2,9 +2,11 @@
 // The offline archive tests also rebuild older manifests with the current generator.
 exports.active=({version,modules})=>!!modules.quiet_progress && !/^0\.\d{1,2}\./.test(version);
 
-exports.script=(reference,rations)=>{
+exports.script=(reference,rations,version)=>{
   const pages=[
-    '无名者的笔记\n\n我来时，城中还有人点灯。如今灯下只剩门。\n\n带些食物和火把。要走就走，无须登记。',
+    '无名者的笔记\n\n'+(version==='0.100.0'?
+      '我来时，城中还有人点灯。如今灯下只剩门。\n\n带些食物和火把。要走就走，无须登记。':
+      '城里一扇扇窗都黑了。最后一盏，在空街，或在旧遗迹旁。\n\n夜里站进窗下影圈，主手持火把，蹲下对空右键。\n\n不想答应就走。'),
     '深海\n\n有人听见神殿的石墙里有心跳。击败一位远古守卫者，水下主手持海洋之心，蹲下对空使用，借潮疾泳。'+(rations?'\n\n此后吃潜潮莓果，也能看清海底。':''),
     '灰烬\n\n凋灵死后，灰落进每一座炉子。着火时主手持下界之星，蹲下对空使用，便能灭火。'+(rations?'\n\n此后余烬蜜果能短暂护住血肉。':'')+'\n\n海与灰，先往哪边都行。',
     '天尽头\n\n龙死以后，去末地外岛。留意那些头顶有名字的长影。它们会在受伤后消失片刻。\n\n拾到的遗物，握在主手，对空使用。',
