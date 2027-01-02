@@ -13,6 +13,11 @@ exports.script=(reference,rations,version)=>{
     '另一边\n\n边狱有人点名。若它叫到你，别让同伴独自应答。\n\n用 /mozu boss 看这个世界发生过的变化。',
     '留在桌上的纸条\n\n/mozu 看首领和工坊。\n\n需要旧工具时，输入 /mozu tools。\n\n书、铜锭再加一张纸，可抄录完整手册。'
   ];
+  if(!/^0\.10[01]\./.test(version)){
+    pages[1]='深海\n\n神殿里的心跳停了。海水深处，金光一节节向上浮。穿过三道水门，尽头的白光会替后来者留一口气。\n\n水下持海洋之心，蹲下对空使用可疾泳。'+(rations?'\n潜潮莓果也能看清海底。':'');
+    pages[2]='灰烬\n\n凋灵死后，灰中有路。去下界的要塞或灵魂沙峡谷，循金柱过灰渡。尽头的白光能灭火。\n\n着火时持下界之星，蹲下对空使用。'+(rations?'\n余烬蜜果能短暂护身。':'');
+    pages[3]='天尽头\n\n龙死后，外岛还有残照。脚下起了紫框，就让开，或迎面举盾。它隐去后，留心第二重红影。\n\n握住余响对空使用。下坠时蹲下使用，可收住横移。';
+  }
   const notes={title:'无名者的笔记',author:'佚名',generation:0,pages:pages.map(text=>JSON.stringify({text}))};
   return 'const expeditionNotes = '+JSON.stringify(notes,null,2)+';\n'+
     'const expeditionGuideData = '+JSON.stringify(reference,null,2)+';\n'+

@@ -1,5 +1,9 @@
 {
   "entity.expedition_exchange.last_light": "The Last Light in Town",
   "item.expedition_exchange.watch_wick": "Watchlight Wick",
-  "item.expedition_exchange.watch_wick.hint": "Use in your main hand while grounded. Gold marks footing. Stop at red."
+  "item.expedition_exchange.watch_wick.hint": "Use in your main hand while grounded. Gold marks footing. Stop at red.",
+  "item.expedition_exchange.weightless_echo": "Weightless Echo",
+  "item.expedition_exchange.weightless_echo.use": "Use in your main hand for 10s of slow falling and 8s of speed.",
+  "item.expedition_exchange.weightless_echo.brake": "Sneak while falling to brake your drift.",
+  "item.expedition_exchange.weightless_echo.delay": "45s cooldown, 25s once sea and ash resonate."
 }

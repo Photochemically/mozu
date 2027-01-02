@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="afterglow-01020"></a>
+[0.102.0 残照与区域变化](work/integration/EXCHANGE.md#afterglow-01020)配套同版联动包与 `expedition-exchange-0.102.0.jar`。本次构建 3,060,071 字节，SHA-256 `86accd9f0c3cf57378ca81b5293f4eeef037677da5e6f88d115a2456c405b2f0`。无新增第三方模组。新增物品 `expedition_exchange:weightless_echo` 与区域记录 `expedition_regional_passages`。双端需配同版，升级前备份，回退应还原配套存档。旧余响仍可使用，旧版组件不认识新注册物品。未更新隔离实例。
+
 <a id="last-light-01010"></a>
 [0.101.0 城里最后一盏灯](work/integration/EXCHANGE.md#last-light-01010)配套同版联动包和 `expedition-exchange-0.101.0.jar`，本次构建 3,017,278 字节，SHA-256 `567b555b362d3836fe8e77ca241f89491e4a124b55ac6b47c75b3d25a998c1f4`。无新增第三方依赖。街区查询兼容已有 Lost Cities 1.20-7.5.7，原版遗迹分支独立。新增 `expedition_exchange:last_light` 实体与 `expedition_exchange:watch_wick` 物品，取消忽略服务端版本的声明，联机时客户端和服务器均配同版组件。升级前备份存档，回退时还原配套存档，避免旧版缺少物品注册和街区记录支持。未安装，未验证真实联机握手。
 

@@ -9,15 +9,15 @@ import net.minecraft.world.level.saveddata.SavedData;
 final class WorldChapter extends SavedData {
     static final String FILE="expedition_world_chapters";
     enum Mark {
-        SEA(1,"远古守卫者","神殿深处传来一声闷响。","潜潮莓果附加夜视 60 秒"),
-        ASH(2,"凋灵","炉火里落了一层灰。","余烬蜜果附加抗性提升 20 秒"),
+        SEA(1,"远古守卫者","神殿深处传来一声闷响。海里有一列灯正向上浮。","潜潮莓果附加夜视 60 秒"),
+        ASH(2,"凋灵","炉火里落了一层灰。下界的灰地上亮起两排金柱。","余烬蜜果附加抗性提升 20 秒"),
         END(4,"末影龙","末地外岛出现了不肯散去的长影。","轻羽巧克力附加速度 30 秒"),
         NAME(8,"点名人","人已散场，脚步声还在往下走。","夜行甜卷附加急迫 45 秒");
         String gift(boolean meals){
             String gift=switch(this){
-                case SEA -> "水下主手持海洋之心，蹲下对空使用，疾泳 8 秒";
-                case ASH -> "着火时主手持下界之星，蹲下对空使用，灭火并抗火 5 秒";
-                case END -> "末地外岛出现「残照」";
+                case SEA -> "水下主手持海洋之心，蹲下对空使用，疾泳 8 秒。深海与神殿附近有上升的回流";
+                case ASH -> "着火时主手持下界之星，蹲下对空使用，灭火并抗火 5 秒。留意下界要塞和灵魂沙峡谷的灰渡";
+                case END -> "外岛「残照」锁住脚下时，移开或迎面举盾。它会留下失重的余响";
                 case NAME -> "有人完成初读。逆读仍需个人资格";
             };
             return meals?gift+"。"+benefit:gift;
@@ -56,8 +56,7 @@ final class WorldChapter extends SavedData {
     }
     boolean resonance(){return has(Mark.SEA) && has(Mark.ASH);}
     boolean outer(double x,double z,int roll){
-        return has(Mark.END) && Double.isFinite(x) && Double.isFinite(z)
-            && x*x+z*z>=1024.0*1024.0 && roll==0;
+        return has(Mark.END) && WorldRules.outside(x,z) && roll==0;
     }
     String next(){
         if(!valid())return "世界记录格式异常，已保留原件。";

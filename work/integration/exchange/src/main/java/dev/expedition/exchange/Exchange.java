@@ -47,8 +47,11 @@ public final class Exchange {
         MinecraftForge.EVENT_BUS.register(Exchange.class);
         var modBus=context.getModEventBus();
         LastLight.register(modBus);
+        EchoRelic.register(modBus);
         modBus.addListener(LightSite::connect);
         MinecraftForge.EVENT_BUS.register(WorldEvents.class);
+        MinecraftForge.EVENT_BUS.register(new AfterglowHunt());
+        MinecraftForge.EVENT_BUS.register(new RegionVisits());
         MinecraftForge.EVENT_BUS.register(new LightCourt());
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
         MinecraftForge.EVENT_BUS.register(WorkshopPrices.class);

@@ -2,8 +2,6 @@ package dev.expedition.exchange;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -86,7 +84,7 @@ public final class WorldEvents {
         };
         grant(p,effect,bonus.seconds());
     }
-    private static boolean grant(ServerPlayer p,MobEffect type,int seconds){
+    static boolean grant(ServerPlayer p,MobEffect type,int seconds){
         var old=p.getEffect(type);
         if(old!=null && !WorldRules.improves(old.getAmplifier(),old.getDuration(),seconds))return false;
         return p.addEffect(new MobEffectInstance(type,seconds*20,0,false,false,true));
@@ -105,7 +103,7 @@ public final class WorldEvents {
         mob.setCustomName(Component.literal("残照").withStyle(ChatFormatting.LIGHT_PURPLE));
         mob.setCustomNameVisible(true);
     }
-    private static boolean echo(Entity entity){
+    static boolean echo(Entity entity){
         return entity.getType()==EntityType.ENDERMAN && entity.level() instanceof ServerLevel level
             && level.dimension()==Level.END && WorldRules.shade(entity.getPersistentData()) && get(level.getServer()).has(Mark.END);
     }
@@ -117,23 +115,13 @@ public final class WorldEvents {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL,mob.getX(),mob.getY()+1,mob.getZ(),35,.35,.7,.35,.03);
         if(!mob.hasEffect(MobEffects.INVISIBILITY))mob.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY,60,0,false,false));
     }
-    private static ItemStack relic(){
-        var item=new ItemStack(Items.ECHO_SHARD);
-        item.getOrCreateTag().putBoolean(WorldRules.RELIC,true);
-        item.setHoverName(Component.literal("失重的余响").withStyle(ChatFormatting.LIGHT_PURPLE));
-        var lore=new ListTag();
-        for(String text:new String[]{"对空使用 · 缓降 10 秒、速度 8 秒","冷却 45 秒，海与灰共鸣后 25 秒","用作普通回响碎片合成会消耗遗物"})
-            lore.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(text).withStyle(ChatFormatting.GRAY))));
-        item.getOrCreateTagElement("display").put("Lore",lore);
-        return item;
-    }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public static void drops(LivingDropsEvent event){
         var mob=event.getEntity();
         if(!echo(mob) || !real(event.getSource().getEntity()) || !event.isRecentlyHit()
                 || !mob.level().getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
                 || !WorldRules.take(mob.getPersistentData()))return;
-        var item=new ItemEntity(mob.level(),mob.getX(),mob.getY(),mob.getZ(),relic());
+        var item=new ItemEntity(mob.level(),mob.getX(),mob.getY(),mob.getZ(),new ItemStack(EchoRelic.ITEM.get()));
         item.setDefaultPickUpDelay();
         event.getDrops().add(item);
     }
@@ -145,9 +133,20 @@ public final class WorldEvents {
         WorldRules.Power power;
         if(item.is(Items.HEART_OF_THE_SEA))power=WorldRules.Power.TIDE;
         else if(item.is(Items.NETHER_STAR))power=WorldRules.Power.CINDER;
-        else if(item.is(Items.ECHO_SHARD) && WorldRules.relic(item.getTag()))power=WorldRules.Power.DRIFT;
+        else if(item.is(EchoRelic.ITEM.get()))power=WorldRules.Power.DRIFT;
+        else if(item.is(Items.ECHO_SHARD) && WorldRules.relic(item.getTag())){
+            if(p.isShiftKeyDown() && p.onGround()){
+                EchoRelic.convert(p,item);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+                event.setCanceled(true);
+                return;
+            }
+            LightCourt.hint(p,"旧余响仍可合成。取一枚站稳，蹲下对空右键转换。");
+            power=WorldRules.Power.DRIFT;
+        }
         else return;
-        if(p.getCooldowns().isOnCooldown(item.getItem()))return;
+        var key=power==WorldRules.Power.DRIFT?EchoRelic.ITEM.get():item.getItem();
+        if(p.getCooldowns().isOnCooldown(key))return;
         var state=get(p.server);
         if(!power.available(state,p.isShiftKeyDown(),p.isUnderWater(),p.isOnFire()))return;
         boolean changed=switch(power){
@@ -161,7 +160,8 @@ public final class WorldEvents {
             case DRIFT -> grant(p,MobEffects.SLOW_FALLING,10) | grant(p,MobEffects.MOVEMENT_SPEED,8);
         };
         if(!changed)return;
-        p.getCooldowns().addCooldown(item.getItem(),power.delay(state)*20);
+        if(power==WorldRules.Power.DRIFT && p.hasEffect(MobEffects.SLOW_FALLING))EchoRelic.catchFall(p);
+        p.getCooldowns().addCooldown(key,power.delay(state)*20);
         var particle=switch(power){
             case TIDE -> ParticleTypes.BUBBLE;
             case CINDER -> ParticleTypes.SMOKE;

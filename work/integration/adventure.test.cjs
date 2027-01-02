@@ -25,6 +25,13 @@ test('quiet starts run no login script, both manuals require deliberate crafting
   assert.match(page,/夜里站进窗下影圈，主手持火把，蹲下对空右键/);
   const former=recipes(assemble({...config,version:'0.100.0'}));
   assert.match(JSON.parse(former.get('expedition:field_notes').out.tag.pages[0]).text,/如今灯下只剩门/);
+  const last=recipes(assemble({...config,version:'0.101.0'}));
+  const old=last.get('expedition:field_notes').out.tag.pages;
+  assert.match(JSON.parse(old[3]).text,/消失片刻/);
+  const added=small.out.tag.pages.map(p=>JSON.parse(p).text);
+  assert.match(added[1],/水门.*后来者/);
+  assert.match(added[2],/灰渡.*灭火/);
+  assert.match(added[3],/紫框.*迎面举盾.*红影/);
   for(const raw of small.out.tag.pages){
     const text=JSON.parse(raw).text;
     assert(text.split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil([...line].length/10)),0)<=14,text);

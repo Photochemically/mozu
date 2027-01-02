@@ -759,16 +759,27 @@ function inspect(config=cfg) {
     'rewardLink','SUGGEST_COMMAND','AdvancementProgressEvent','clearHands']);
   contains('Exchange',['WorldEvents','AdventureDesk','boss','tools']);
   contains('Exchange',['LightCourt','LastLight','LightSite']);
+  contains('Exchange',['AfterglowHunt','EchoRelic','RegionVisits']);
+  contains('AfterglowHunt',['LivingTickEvent','LivingAttackEvent','EnderEntity','LivingKnockBackEvent','EntityLeaveLevelEvent']);
+  contains('AfterglowHunt$Cast',['AfterglowRhythm','mob','pulse','target','LightScene']);
+  contains('WorldEvents',['EchoRelic','catchFall','convert']);
+  contains('EchoRelic',['weightless_echo','item.expedition_exchange.weightless_echo.']);
+  contains('RegionVisits',['RegionPaths','WorldChapter','RegionSite','ServerTickEvent','PlayerChangedDimensionEvent']);
+  contains('RegionVisits$Visit',['RouteWalk','RegionScene','settle','shelter','reward']);
+  contains('RegionPaths',['expedition_regional_passages','direction','schema']);
+  contains('RegionSite',['monument','ocean_ruin_warm','fortress','bastion_remnant']);
   contains('LightCourt',['ServerTickEvent','LivingDropsEvent','EntityLeaveLevelEvent','RightClickItem','LightHistory','LightPath']);
   contains('LastLight',['last_light','watch_wick','LightCourt$Battle','EntityAttributeCreationEvent','victory']);
   contains('client/LightRenderer',['LightShape','LimboRenderer','RegisterRenderers']);
   assert(!metadata.includes('IGNORE_SERVER_VERSION'));
   for(const locale of ['zh_cn','en_us']){
     const lang=JSON.parse(text('assets/expedition_exchange/lang/'+locale+'.json'));
+    for(const suffix of ['','.use','.brake','.delay'])assert(lang['item.expedition_exchange.weightless_echo'+suffix]?.trim());
     for(const key of ['entity.expedition_exchange.last_light','item.expedition_exchange.watch_wick',
       'item.expedition_exchange.watch_wick.hint'])assert(lang[key]?.trim(),locale+' '+key);
   }
   assert.equal(JSON.parse(text('assets/expedition_exchange/models/item/watch_wick.json')).elements.length,11);
+  assert.equal(JSON.parse(text('assets/expedition_exchange/models/item/weightless_echo.json')).elements.length,16);
   assert.deepEqual(JSON.parse(text('data/expedition_exchange/loot_tables/entities/last_light.json')).pools,[]);
   contains('AdventureDesk',['expedition_assist','WorldChapter','tools on','gear show']);
   contains('WorldChapter',['victories','version','expedition_world_chapters']);

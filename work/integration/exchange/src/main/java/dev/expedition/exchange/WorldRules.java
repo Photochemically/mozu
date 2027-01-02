@@ -32,6 +32,10 @@ final class WorldRules {
     static boolean shade(CompoundTag tag){
         return tag.contains(SHADE,Tag.TAG_BYTE) && (tag.getByte(SHADE)==1 || tag.getByte(SHADE)==2);
     }
+    static boolean outside(double x,double z){
+        return Double.isFinite(x) && Double.isFinite(z) && x*x+z*z>=1024.0*1024.0;
+    }
+    static boolean faded(CompoundTag tag){return shade(tag) && tag.getByte(SHADE)==2;}
     static boolean fade(CompoundTag tag,float hp,float max,float hit){
         if(!shade(tag) || tag.getByte(SHADE)!=1 || !(hit>0 && hit<hp && hp<=max && hp-hit<=max*.5f))return false;
         tag.putByte(SHADE,(byte)2);

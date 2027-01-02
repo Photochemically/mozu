@@ -1,5 +1,9 @@
 {
   "entity.expedition_exchange.last_light": "城里最后一盏灯",
   "item.expedition_exchange.watch_wick": "守夜灯芯",
-  "item.expedition_exchange.watch_wick.hint": "站稳，主手对空使用。金点可落脚，红光止步。"
+  "item.expedition_exchange.watch_wick.hint": "站稳，主手对空使用。金点可落脚，红光止步。",
+  "item.expedition_exchange.weightless_echo": "失重的余响",
+  "item.expedition_exchange.weightless_echo.use": "主手对空使用 · 缓降 10 秒，速度 8 秒",
+  "item.expedition_exchange.weightless_echo.brake": "坠落时蹲下使用，收住横向惯性",
+  "item.expedition_exchange.weightless_echo.delay": "冷却 45 秒 · 海与灰共鸣后 25 秒"
 }
