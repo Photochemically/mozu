@@ -119,7 +119,7 @@ final class FieldPath {
     static int show(ServerPlayer player,boolean all) {
         var paths=read(player);
         if(paths.isEmpty()){
-            player.sendSystemMessage(Component.literal("当前未启用生活手记。").append(Exchange.action("全部工具","menu")));
+            player.sendSystemMessage(Component.literal("当前未启用生活手记。").append(Exchange.action("全部工具","tools all")));
             return 0;
         }
         long complete=paths.stream().filter(Trail.Route::finished).count();
@@ -149,7 +149,7 @@ final class FieldPath {
         var footer=Component.literal(all?"物品可分次取得，吃饭和交易需亲自完成。":"");
         if(MidDesk.available(player))footer.append(Exchange.action("中期路线","path mid"));
         if(MasterDesk.available(player))footer.append(Exchange.action("高阶研习","path master"));
-        player.sendSystemMessage(footer.append(Exchange.action("全部工具","menu")));
+        player.sendSystemMessage(footer.append(Exchange.action("全部工具","tools all")));
         return 1;
     }
 }

@@ -44,6 +44,6 @@ test('only live recipe candidates are priced, no automatic machine or merchant t
 test('all recipes, criteria, cost and reward data are byte-identical to 0.88',()=>{
   const built=assemble(),previous=require('../../outputs/联动试用版-v0.88.0/文件清单.json').files;
   assert.equal(built.files.size,previous.length);
-  const diff=previous.filter(f=>crypto.createHash('sha256').update(built.files.get(f.path).content).digest('hex')!==f.sha256);
+  const diff=previous.filter(f=>crypto.createHash('sha256').update(require('./asset-history.cjs').withLegacyToast(built,f.path)).digest('hex')!==f.sha256);
   assert.deepEqual(diff.map(f=>path.basename(f.path)).sort(),['expedition_guide.js','expedition_items.js','expedition_jei.js','expedition_tooltips.js']);
 });

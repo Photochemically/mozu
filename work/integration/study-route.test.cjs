@@ -26,6 +26,6 @@ test('same materials snapshot drives the bill, the next bench and the industrial
 test('stable recipes, industrial prices, achievements, tips data and rewards since 0.90',()=>{
   const previous=require('../../outputs/联动试用版-v0.90.0/文件清单.json').files;
   assert.equal(built.files.size,previous.length);
-  const diff=previous.filter(f=>crypto.createHash('sha256').update(built.files.get(f.path).content).digest('hex')!==f.sha256);
+  const diff=previous.filter(f=>crypto.createHash('sha256').update(require('./asset-history.cjs').withLegacyToast(built,f.path)).digest('hex')!==f.sha256);
   assert.deepEqual(diff.map(f=>path.basename(f.path)).sort(),['expedition_guide.js','expedition_items.js','expedition_jei.js','expedition_tooltips.js']);
 });

@@ -28,6 +28,14 @@ exports.checkItems=(live,prior)=>{
   assert.deepEqual(remaining,prior.items);
 };
 
+// Only reverse the 13 notification flags from 0.100. Hash every other byte as before.
+exports.withLegacyToast=(bundle,path)=>{
+  const entry=bundle.files.get(path);
+  if(!/^kubejs\/data\/expedition\/advancements\/progression\/(early_crafting|early_expedition|mid_processing|late_tech|assembly|arcana|resonance|mysticism|harvest|fair|handwork|provision|survey)\.json$/.test(path))return entry.content;
+  require('node:assert/strict').equal(JSON.parse(entry.content).display.show_toast,false);
+  return entry.content.replace('"show_toast": false','"show_toast": true');
+};
+
 // Compare against pre-0.85 manifests without masking any other byte, including reward data.
 // Old switch sets still build their original bytes and go through unmodified.
 exports.withPublicChat=(bundle,path)=>{
@@ -36,7 +44,7 @@ exports.withPublicChat=(bundle,path)=>{
   const assert=require('node:assert/strict');
   assert.match(path,/^kubejs\/data\/expedition\/advancements\/progression\/(early_crafting|early_expedition|mid_processing|late_tech|assembly|arcana|resonance|mysticism)\.json$/);
   assert.equal(JSON.parse(entry.content).display.announce_to_chat,false);
-  return entry.content.replace('"announce_to_chat": false','"announce_to_chat": true');
+  return entry.content.replace('"show_toast": false','"show_toast": true').replace('"announce_to_chat": false','"announce_to_chat": true');
 };
 
 // Only the four known pre-0.23 icons may transition to the reviewed replacements.

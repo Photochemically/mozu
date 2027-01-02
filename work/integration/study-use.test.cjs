@@ -36,6 +36,6 @@ test('the view only quotes current plans, never writes an item, claim, order or 
 test('all data, including criteria, recipes and named rewards remain identical to 0.91',()=>{
   const prev=require('../../outputs/联动试用版-v0.91.0/文件清单.json').files;
   assert.equal(live.files.size,prev.length);
-  const diff=prev.filter(f=>crypto.createHash('sha256').update(live.files.get(f.path).content).digest('hex')!==f.sha256);
+  const diff=prev.filter(f=>crypto.createHash('sha256').update(require('./asset-history.cjs').withLegacyToast(live,f.path)).digest('hex')!==f.sha256);
   assert.deepEqual(diff.map(f=>path.basename(f.path)).sort(),['expedition_guide.js','expedition_items.js','expedition_jei.js','expedition_tooltips.js']);
 });

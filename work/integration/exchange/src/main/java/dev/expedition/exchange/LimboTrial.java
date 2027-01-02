@@ -131,6 +131,11 @@ public final class LimboTrial {
     }
     private static long clock(ServerPlayer p){ return p.server.overworld().getGameTime(); }
     private static State status(ServerPlayer p){ return state(Exchange.ledger(p),clock(p)); }
+    static boolean pastVictory(ServerPlayer p){
+        if(!enabled)return false;
+        var previous=status(p);
+        return previous==State.WON || previous==State.CLAIMED;
+    }
     static boolean prizePending(ServerPlayer p){return enabled && status(p)==State.WON;}
     static boolean member(ServerPlayer p){ return active!=null && active.fight.has(p.getUUID()); }
     /** Used by the optional DD goal, server-side only. Keep its existing selection predicate. */
@@ -403,6 +408,7 @@ public final class LimboTrial {
                 case WON -> {
                     if(fight.reverse){LimboField.seal(p);say(p,"逆读完成。合上书，才听见里面有人翻到第七页。");break;}
                     if(win(Exchange.ledger(p),receipts.getOrDefault(id,0L))){
+                        WorldEvents.victory(p.server,WorldChapter.Mark.NAME);
                         say(p,"点名完毕。散了好一会儿，还有人替你答到。");
                         offerPrize(p,true);
                     }

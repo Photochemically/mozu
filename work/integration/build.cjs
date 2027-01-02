@@ -109,6 +109,8 @@ function assemble(config = defaults) {
     for (const [rel, data] of Object.entries(mod.resources || {})) {
       const quiet=privateGoals?.[mod.id];
       const privateGoal=quiet?.some(key=>rel==='kubejs/data/expedition/advancements/progression/'+key+'.json');
+      if (require('./adventure.cjs').active(config) && (privateGoal || mod.id==='field_path' && rel.startsWith('kubejs/data/expedition/advancements/progression/')))
+        data.display.show_toast=false;
       write(rel,data,privateGoal?[mod.id,'quiet_progress']:[mod.id]);
     }
     for (const [rel, source] of Object.entries(mod.binaryResources || {})) {
@@ -224,12 +226,18 @@ function assemble(config = defaults) {
     }
     if(config.modules.field_start && config.modules.field_path && config.modules.progression)
       require('./field-path.cjs').opening(guideModule);
+    if(require('./adventure.cjs').active(config)){
+      guideModule.guidePages=guideModule.guidePages.map(page=>page.startsWith('初次进入\n')
+        ?page.replace('/mozu 看下一步。','/mozu boss 世界变化').replace('/mozu menu 全部工具','/mozu tools 工具'):page);
+      guideModule.guide.closing='补领指南\n\n书和铜锭能抄出六页笔记。再加一张纸，可抄录本册。\n\n/mozu tools 可查所有旧工具。旧书仍保留原文。';
+    }
     const pages = require('./guide.cjs').pages(guideModule.guide,modules,config.version);
     book = {title:guideModule.guide.title,author:guideModule.guide.author,generation:0,pages};
     const guideVersion = config.guideVersion || config.version;
     if (!/^\d+\.\d+\.\d+$/.test(guideVersion)) throw Error('Invalid guide version');
     const flag = 'expeditionGuideV'+guideVersion.replaceAll('.','');
-    write('kubejs/server_scripts/expedition_guide.js', header+
+    const notes=require('./adventure.cjs');
+    write('kubejs/server_scripts/expedition_guide.js', notes.active(config)?header+notes.script(book,config.modules.field_rations):header+
       `const expeditionGuideData = ${JSON.stringify(book,null,2)};\n`+
       "ServerEvents.recipes(event => {\n  event.shapeless(Item.of('minecraft:written_book', expeditionGuideData), ['minecraft:book', 'minecraft:copper_ingot']).id('expedition:field_guide');\n});\n"+
       `PlayerEvents.loggedIn(event => {\n  if (!event.player.persistentData.${flag}) {\n    event.player.give(Item.of('minecraft:written_book', expeditionGuideData));\n    event.player.persistentData.${flag} = true;\n  }\n});\n`,

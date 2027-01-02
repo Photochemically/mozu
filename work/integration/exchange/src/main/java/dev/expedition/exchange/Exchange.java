@@ -45,6 +45,7 @@ public final class Exchange {
 
     public Exchange() {
         MinecraftForge.EVENT_BUS.register(Exchange.class);
+        MinecraftForge.EVENT_BUS.register(WorldEvents.class);
         MinecraftForge.EVENT_BUS.register(CareerOrders.class);
         MinecraftForge.EVENT_BUS.register(WorkshopPrices.class);
         MinecraftForge.EVENT_BUS.register(TradeReceipt.class);
@@ -133,7 +134,8 @@ public final class Exchange {
             node.then(literal(variant).then(literal("confirm").executes(c->
                 claim(c.getSource(),StringArgumentType.getString(c,"node"),variant))));
         }
-        var gear=literal("gear").executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),"show"));
+        var gear=literal("gear").executes(c->AdventureDesk.gear(c.getSource().getPlayerOrException()));
+        gear.then(literal("show").executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),"show")));
         gear.then(LoadoutDesk.commands());
         gear.then(PartFit.commands());
         gear.then(GearPlanMenu.commands());
@@ -149,8 +151,14 @@ public final class Exchange {
         for (String action : new String[]{"mark","compare","clear"})
             gear.then(literal(action).executes(c->GearCheck.inspect(c.getSource().getPlayerOrException(),action)));
         event.getDispatcher().register(literal(ROOT)
-            .executes(c->home(c.getSource().getPlayerOrException()))
-            .then(literal("menu").executes(c->menu(c.getSource().getPlayerOrException())))
+            .executes(c->AdventureDesk.home(c.getSource().getPlayerOrException()))
+            .then(literal("menu").executes(c->AdventureDesk.home(c.getSource().getPlayerOrException())))
+            .then(literal("boss").executes(c->AdventureDesk.boss(c.getSource().getPlayerOrException())))
+            .then(literal("tools").executes(c->AdventureDesk.tools(c.getSource().getPlayerOrException()))
+                .then(literal("on").executes(c->AdventureDesk.switchMode(c.getSource().getPlayerOrException(),true)))
+                .then(literal("off").executes(c->AdventureDesk.switchMode(c.getSource().getPlayerOrException(),false)))
+                .then(literal("all").executes(c->menu(c.getSource().getPlayerOrException())))
+                .then(literal("guide").executes(c->home(c.getSource().getPlayerOrException()))))
             .then(literal("path").executes(c->FieldPath.show(c.getSource().getPlayerOrException()))
                 .then(literal("all").executes(c->FieldPath.show(c.getSource().getPlayerOrException(),true)))
                 .then(MidDesk.commands()).then(MasterDesk.commands()))
@@ -228,6 +236,7 @@ public final class Exchange {
     }
     @SubscribeEvent public static void earned(AdvancementEvent.AdvancementEarnEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
+        if(!AdventureDesk.assists(player))return;
         String key=event.getAdvancement().getId().toString();
         if (key.startsWith(Discovery.PREFIX)) { DiscoveryDesk.found(player,key); return; }
         if (!key.startsWith(FieldPath.BASE))return;
@@ -238,7 +247,7 @@ public final class Exchange {
         if(event.getProgressType()!=AdvancementEvent.AdvancementProgressEvent.ProgressType.REVOKE ||
                 !(event.getEntity() instanceof ServerPlayer p) || p instanceof FakePlayer)return;
         String key=event.getAdvancement().getId().toString();
-        if(!key.startsWith(FieldPath.BASE))return;
+        if(!AdventureDesk.assists(p) || !key.startsWith(FieldPath.BASE))return;
         for(var n:catalog().nodes())if(uses(n,key) && status(p,n)==Claims.Status.LOCKED)
             notices.locked(p.getUUID(),n.id());
     }
@@ -249,7 +258,7 @@ public final class Exchange {
         }
     }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
-        if(event.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer))
+        if(event.getEntity() instanceof ServerPlayer p && !(p instanceof FakePlayer) && AdventureDesk.assists(p))
             for(var n:catalog().nodes())notices.queue(p.getUUID(),p.server.getTickCount(),n.id());
     }
     // Let a workshop receipt on this tick show its own reward action first.
@@ -420,7 +429,7 @@ public final class Exchange {
             header.append(action(ready>0?ready+" 份待选":"奖励与进度","rewards"));
             if(invalid>0)header.append(Component.literal(" · 有异常记录").withStyle(ChatFormatting.RED));
         }
-        header.append(action("全部工具","menu"));
+        header.append(action("全部工具","tools all"));
         player.sendSystemMessage(header);
         var paths=choice==null && work==null && stage==Catalog.Stage.START?FieldPath.read(player):java.util.List.<Trail.Route>of();
         var task=Growth.task(stage,paths,next);
@@ -457,9 +466,11 @@ public final class Exchange {
         if(!links.getSiblings().isEmpty())player.sendSystemMessage(Component.literal(name).withStyle(ChatFormatting.GOLD).append(links));
     }
 
-    private static int menu(ServerPlayer player) {
+    static void clearNotices(ServerPlayer p){notices.leave(p.getUUID());}
+    static int menu(ServerPlayer player) {
         var active=catalog();
-        var title=Component.literal("全部工具").append(action("回首页",""));
+        var title=Component.literal("全部工具").append(action("回首页","")).append(action("旧引导","tools guide"));
+        if(AdventureDesk.assists(player))title.append(action("关闭辅助","tools off"));
         if(!active.nodes().isEmpty())title.append(action("奖励与进度","rewards"));
         player.sendSystemMessage(title);
         var links=Component.empty();
@@ -490,7 +501,7 @@ public final class Exchange {
         if(LimboField.shore())links.append(action("边狱","limbo"));
         group(player,"远征",links);
         links=Component.empty();
-        links.append(action("装备","gear"));
+        links.append(action("装备","gear show"));
         if(FieldWear.available())links.append(action("远征观测","gear field"));
         if(SilentParts.active())links.append(action("部件专长","gear parts"));
         if(!loaded.sets().parts().isEmpty())links.append(action("防具混搭","gear set"));

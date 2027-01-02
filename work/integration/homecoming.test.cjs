@@ -13,7 +13,7 @@ test('the return shelf changes no historical game data, registration, image, pay
   for(const f of old.files){
     const value=built.files.get(f.path);
     assert(value,f.path);
-    if(crypto.createHash('sha256').update(value.content).digest('hex')!==f.sha256)diff.push(f.path);
+    if(crypto.createHash('sha256').update(require('./asset-history.cjs').withLegacyToast(built,f.path)).digest('hex')!==f.sha256)diff.push(f.path);
   }
   assert.deepEqual(diff.sort(),['kubejs/client_scripts/expedition_jei.js','kubejs/client_scripts/expedition_tooltips.js',
     'kubejs/server_scripts/expedition_guide.js','kubejs/startup_scripts/expedition_items.js']);

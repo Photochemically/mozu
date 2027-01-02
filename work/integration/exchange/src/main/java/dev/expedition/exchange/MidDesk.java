@@ -21,6 +21,7 @@ final class MidDesk {
     private static final String ROOT="path mid";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var mid=literal("mid").executes(c->show(c.getSource().getPlayerOrException(),null,null));
+        mid.then(literal("list").executes(c->show(c.getSource().getPlayerOrException(),null,null,false,null,true)));
         mid.then(literal("cancel").executes(c->MidCounter.cancel(c.getSource().getPlayerOrException())));
         for(var way:Way.values()){
             var page=route(way.key(),way,null);
@@ -87,6 +88,17 @@ final class MidDesk {
                 ||!JourneyDesk.clearHands(p))return Exchange.fail(p,"请收好物品，关闭菜单后再核对工坊。");
         var todo=new EnumMap<Way,Set<String>>(Way.class);
         var active=enabled(Exchange.catalog(),Exchange.loaded.rations());
+        if(focus==null && !more && !AdventureDesk.assists(p) && FieldPath.available(p) && !active.isEmpty()){
+            var row=Component.literal("想做什么？");
+            for(var way:Way.values())if(active.contains(way))row.append(action(switch(way){
+                case BASE -> "织物与暗金属";
+                case INDUSTRY -> "电子管与零件";
+                case ARCANA -> "珍珠与宝石工台";
+                case TRIP -> "行粮";
+            },ROOT+" "+way.key()));
+            p.sendSystemMessage(row.append(action("比较","path mid list")));
+            return 1;
+        }
         if(FieldPath.available(p))for(var way:active){
             var missing=pending(p,way);
             if(missing!=null)todo.put(way,missing);

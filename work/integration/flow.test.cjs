@@ -24,7 +24,6 @@ test('0.7 data and images unchanged, shortcuts require no new item or workstatio
   }
 });
 test('clickable one-based contents and heading return, including every module cut and its dependants',()=>{
-  const guide=built.modules.find(m=>m.guide).guide;
   for(const id of [null,...built.modules.map(m=>m.id)]){
     const off=new Set([id].filter(Boolean));
     for(let n=-1;n!==off.size;){
@@ -33,6 +32,8 @@ test('clickable one-based contents and heading return, including every module cu
     }
     const {modules,book}=variant([...off]);
     if(off.has('field_guide')){assert.equal(book,null);continue;}
+    const guide=modules.find(m=>m.guide).guide;
+    assert.equal(guide.closing.includes('再加一张纸'),!off.has('quiet_progress'));
     const [first,...body]=book.pages;
     const front=JSON.parse(first),links=front.extra||[];
     assert(plain(first).split('\n').length<=13);

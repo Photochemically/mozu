@@ -18,7 +18,8 @@ final class MasterDesk {
     private MasterDesk(){}
     private static final String ROOT="path master";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
-        var root=literal("master").executes(c->show(c.getSource().getPlayerOrException(),""));
+        var root=literal("master").executes(c->entry(c.getSource().getPlayerOrException()));
+        root.then(literal("list").executes(c->show(c.getSource().getPlayerOrException(),"")));
         root.then(literal("use").executes(c->StudyUseDesk.show(c.getSource().getPlayerOrException(),false))
                 .then(literal("all").executes(c->StudyUseDesk.show(c.getSource().getPlayerOrException(),true))));
         for(String which:List.of("industry","arcana","both"))
@@ -117,6 +118,13 @@ final class MasterDesk {
     }
     private static Component tip(MutableComponent label,Component hint){
         return label.withStyle(s->s.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,hint)));
+    }
+    private static int entry(ServerPlayer p){
+        if(AdventureDesk.assists(p) || !available(p))return show(p,"");
+        var row=Component.literal("研习");
+        for(var t:enabled(Exchange.catalog()))row.append(action(t.title,ROOT+" "+t.command()));
+        p.sendSystemMessage(row.append(StudyUseDesk.link()).append(action("比较","path master list")));
+        return 1;
     }
     private static int show(ServerPlayer p,String which){
         if(!JourneyDesk.clearHands(p)||p.isSpectator()||!p.isAlive())return Exchange.fail(p,"收好物品并关闭菜单后再核对研习。");

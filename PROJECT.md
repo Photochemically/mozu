@@ -2,9 +2,11 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.99.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.100.0 联动包与独立 Forge 组件 expedition_exchange。默认冒险模式取消登录发书，个人辅助需要主动开启。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
 
-[0.99.0 工坊首件与远征分料](work/integration/EXCHANGE.md#share-0990)把中期工序接到现有木桶盘点。WorkshopFlow 只生成可编辑草稿，WorkshopBatch 依据运行中的配方分首件用料。StationSupply 复用行装与留样判断，BatchPlan 分别结算主背包、桶内散货和各站封包。普通行程扣成品后重算个人可制量，同程快补沿用原账。没有新增存档字段或后台轮询。
+[世界首领进程与生存精简](work/integration/EXCHANGE.md#adventure-01000)从首领胜利、地区变化与实际物品能力组织玩法。WorldChapter 在主世界保存共享胜利，WorldEvents 接原生结算与点名人首胜，WorldRules 判定能力和掉落，AdventureDesk 提供短入口。旧个人目标、工坊、交易、部件与物流保持独立。详见[当前路线](ROADMAP.md#boss-road-01000)。
+
+以下为可选工具的既有架构。[0.99.0 工坊首件与远征分料](work/integration/EXCHANGE.md#share-0990)把中期工序接到现有木桶盘点。WorkshopFlow 只生成可编辑草稿，WorkshopBatch 依据运行中的配方分首件用料。StationSupply 复用行装与留样判断，BatchPlan 分别结算主背包、桶内散货和各站封包。普通行程扣成品后重算个人可制量，同程快补沿用原账。没有新增存档字段或后台轮询。
 
 [0.98.0 工坊缺料与生活生产](work/integration/EXCHANGE.md#workshop-0980)沿用 MidProbe 的一次随身与工位检查。WorkshopNext 在登记、直接制作、可换工艺、备料和补缺之间选择当前一步。WorkshopRecipes 按缺口核对运行中的配方，WorkshopPrep 只从已持有且未预留的原料估算当前批次。WorkshopDesk 提供重查与展开入口。没有新菜单、存档字段或后台轮询。
 

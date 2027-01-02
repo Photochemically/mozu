@@ -38,6 +38,7 @@ final class WorkshopFlow {
         return new BatchPlan(tasks);
     }
     static void link(ServerPlayer p,MutableComponent head,Quote q,FieldRation target){
+        if(!AdventureDesk.assists(p))return;
         if(!BatchDesk.enabled() || TransitDesk.pending(p) || q.jobs().isEmpty())return;
         var trip=TripCrew.enabled()?selected(target,active(p)):null;
         var list=draft(q,trip,loaded.batchLimit());
@@ -46,7 +47,7 @@ final class WorkshopFlow {
     static int shortAfter(int ready,int goal){return Math.max(0,goal-Math.max(0,ready-1));}
     static MutableComponent eat(ServerPlayer p,FieldRation meal){
         var line=Component.literal("已有 ").append(MidDesk.name(meal.item));
-        if(!loaded.departure().enabled())return line.append("，吃一份后重查。");
+        if(!AdventureDesk.assists(p) || !loaded.departure().enabled())return line.append("，吃一份后重查。");
         var trip=selected(meal,active(p));
         var mode=meal.mode;
         var bag=DepartureBag.personal(p,mode);

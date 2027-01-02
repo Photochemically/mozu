@@ -757,6 +757,14 @@ function inspect(config=cfg) {
   contains('WorkOrder',['track','pending']);
   contains('Exchange',['WorkFollow','Growth','RewardInbox','reminders','PlayerTickEvent','PlayerLoggedOutEvent',
     'rewardLink','SUGGEST_COMMAND','AdvancementProgressEvent','clearHands']);
+  contains('Exchange',['WorldEvents','AdventureDesk','boss','tools']);
+  contains('AdventureDesk',['expedition_assist','WorldChapter','tools on','gear show']);
+  contains('WorldChapter',['victories','version','expedition_world_chapters']);
+  contains('WorldEvents',['ServerStartedEvent','ServerTickEvent','EntityLeaveLevelEvent','FinalizeSpawn','LivingDamageEvent','LivingDropsEvent','RightClickItem','WorldRules','WorldChapter']);
+  contains('WorldRules$Power',['TIDE','CINDER','DRIFT','available','delay']);
+  contains('WorldRules',['expedition_afterglow','expedition_weightless_echo','FieldRation']);
+  contains('LimboTrial',['WorldEvents','victory']);
+  contains('CampMeal',['WorldEvents','meal']);
   contains('RewardInbox',['drain','queue','seen','locked','leave','reset','java/util/UUID']);
   contains('Growth',['consider','continuation','path mid','path master','rewards works','rewards master']);
   for(const cls of ['MidDesk','MasterDesk','WorkDesk'])contains(cls,['rewardLink']);

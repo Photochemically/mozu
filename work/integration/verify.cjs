@@ -646,7 +646,8 @@ test('精加工只收普通原料，每份额外收费，成品分级不超过 A
 test('指南页格式、长度与更新标记有效；发布包不含运行探针',()=>{
   assert(built.book.pages.length<100);
   built.book.pages.forEach(p=>assert(require('./guide.cjs').plain(p).length<180));
-  assert(built.files.get('kubejs/server_scripts/expedition_guide.js').content.includes('expeditionGuideV'+(config.guideVersion||config.version).replaceAll('.','')));
+  if(require('./adventure.cjs').active(config))assert.match(built.files.get('kubejs/server_scripts/expedition_guide.js').content,/expedition:field_notes/);
+  else assert(built.files.get('kubejs/server_scripts/expedition_guide.js').content.includes('expeditionGuideV'+(config.guideVersion||config.version).replaceAll('.','')));
   // This is an IE block name. No script or other probe-like file may pass the shipping gate.
   const sensor='kubejs/data/expedition/recipes/strip_machine_connector_probe.json';
   for(const f of manifest.files.filter(f=>f.path.includes('probe'))){
@@ -771,7 +772,7 @@ test('成长成就保留个人弹窗，阶段与备选路线不向公共聊天�
     const muted=file.modules.includes('quiet_progress');
     assert.equal(muted,!!config.modules.quiet_progress && !id.endsWith('/root.json') && !file.modules.includes('field_path'),id);
     assert.equal(display.announce_to_chat,!muted && !id.endsWith('/root.json') && !file.modules.includes('field_path'),id);
-    assert.equal(display.show_toast,!['root.json','hearth.json'].includes(id.slice(progression.length)),id);
+    assert.equal(display.show_toast,!require('./adventure.cjs').active(config) && !['root.json','hearth.json'].includes(id.slice(progression.length)),id);
   }
 });
 test('中期路线手册标出同格数量，远行分支跟随行粮开关',()=>{
@@ -828,7 +829,7 @@ test('回家整理与原有起步开关一致，没有重复发书',()=>{
   if(!config.modules.field_guide)return;
   const page=built.book.pages.map(require('./guide.cjs').plain).find(p=>p.startsWith('补给来源'));
   assert.equal(page.includes('/mozu start sort'),!!(config.modules.field_start&&config.modules.field_path&&config.modules.progression));
-  assert.equal(built.files.get('kubejs/server_scripts/expedition_guide.js').content.match(/event\.player\.give\(/g).length,1);
+  assert.equal((built.files.get('kubejs/server_scripts/expedition_guide.js').content.match(/event\.player\.give\(/g)||[]).length,require('./adventure.cjs').active(config)?0:1);
 });
 test('花料后手动核对接在同一页，关掉起步或成长时不留入口',()=>{
   const m=config.modules;

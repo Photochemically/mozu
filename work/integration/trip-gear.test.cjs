@@ -7,7 +7,7 @@ const current=assemble();
 test('departure advice leaves loot, existing advancement requirements, recipe yields and target rows intact',()=>{
   const before=require('../../outputs/联动试用版-v0.92.0/文件清单.json').files;
   assert.equal(current.files.size,before.length);
-  const changed=before.filter(f=>crypto.createHash('sha256').update(current.files.get(f.path).content).digest('hex')!==f.sha256);
+  const changed=before.filter(f=>crypto.createHash('sha256').update(require('./asset-history.cjs').withLegacyToast(current,f.path)).digest('hex')!==f.sha256);
   assert.deepEqual(changed.map(f=>path.basename(f.path)).sort(),['expedition_guide.js','expedition_items.js','expedition_jei.js','expedition_tooltips.js']);
 });
 test('the compact anvil page links to a real optional gear command only with the required modules',()=>{

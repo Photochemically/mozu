@@ -31,7 +31,7 @@ test('household goals attach to the existing graph and never require parent comp
       cursor=entry(current,cursor).parent.slice(base.length);
     }
     assert.equal(a.display.announce_to_chat,false);
-    assert.equal(a.display.show_toast,id!=='hearth');
+    assert.equal(a.display.show_toast,false);
     assert.deepEqual(a.requirements,Object.keys(a.criteria).map(key=>[key]));
     for(const lang of ['zh_cn','en_us']){
       const l=read(current,'kubejs/assets/expedition/lang/'+lang+'.json');
@@ -155,12 +155,12 @@ test('locked archaeology tables, item resources and recipe inputs match the guid
   assert.equal(lang['item.immersiveengineering.hemp_fabric'],'坚韧布料');
 });
 
-test('the existing guide grant stays single and all revised pages fit the book',()=>{
+test('the reference book stays craftable and all revised pages fit the book',()=>{
   const script=current.files.get('kubejs/server_scripts/expedition_guide.js').content;
-  assert(script.includes('expeditionGuideV0290'));
+  assert(script.includes('expedition:field_guide'));
   assert.equal(current.book.pages.length,before.book.pages.length);
   for(const b of [current,off('field_rations'),off('milestone_choices'),off('field_departure')]){
-    assert.match(intro(b),/\/mozu path.*\n\/mozu menu/);
+    assert.match(intro(b),/\/mozu boss.*\n\/mozu path.*\n\/mozu tools/);
     for(const page of b.book.pages.map(plain).filter(p=>/^(初次进入|挑选补给|成熟工坊)\n/.test(p))){
       const lines=page.split('\n').reduce((n,row)=>n+Math.max(1,Math.ceil([...row].reduce((sum,k)=>sum+(k.charCodeAt(0)<128?6:10),0)/110)),0);
       assert(lines<=14,page+' lines '+lines);
@@ -352,11 +352,12 @@ test('only the eight older public announcements change across the last survival 
   const expected=new Set(['early_crafting','early_expedition','mid_processing','late_tech','assembly','arcana','resonance','mysticism'].map(file));
   for(const {path:f,sha256} of previous.files){
     if(!f.startsWith('kubejs/data/'))continue;
-    let content=current.files.get(f).content;
+    let content=require('./asset-history.cjs').withLegacyToast(current,f);
     if(expected.delete(f)){
       assert(current.files.get(f).modules.includes("quiet_progress"));
       const a=JSON.parse(content);
       assert.equal(a.display.announce_to_chat,false);
+      assert.equal(a.display.show_toast,true);
       a.display.announce_to_chat=true;
       content=JSON.stringify(a,null,2)+'\n';
     }
@@ -364,7 +365,7 @@ test('only the eight older public announcements change across the last survival 
   }
   assert.equal(expected.size,0);
   for(const b of [current,off('field_path'),off('milestone_choices'),off('field_rations')]){
-    assert.equal(entry(b,'early_crafting').display.show_toast,true);
+    assert.equal(entry(b,'early_crafting').display.show_toast,false);
     assert.equal(entry(b,'early_crafting').display.announce_to_chat,false);
     const page=b.book.pages.map(plain).find(p=>p.startsWith('挑选补给'));
     if(b.files.has(data+'expedition_exchange/choices.json'))assert.match(page,/全部路线[\s\S]*回车确认/);
@@ -401,12 +402,12 @@ test('notifications coalesce behind the workshop tick with no saved flags or aut
 });
 test('all prior tools are still reachable and the read-only dashboard never claims on a click',()=>{
   const src=java('Exchange');
-  const menu=src.slice(src.indexOf('private static int menu('),src.indexOf('static MutableComponent profession('));
+  const menu=src.slice(src.indexOf('static int menu('),src.indexOf('static MutableComponent profession('));
   const home=src.slice(src.indexOf('private static int home('),src.indexOf('private static void group('));
-  for(const key of ['orders bag','orders hand','service','yield','gear','gear parts','gear swap','gear plan','service set',
+  for(const key of ['orders bag','orders hand','service','yield','gear show','gear parts','gear swap','gear plan','service set',
     'care','market','brew','atlas','depot','trip','notes','traces','gear field','finds','food','gear set','shelves',
     'precision','machines','plants','forge','limbo'])assert(menu.includes(',"'+key+'")'),key);
-  for(const key of ['path','menu','trip','depot'])assert(home.includes(',"'+key+'")'),key);
+  for(const key of ['path','tools all','trip','depot'])assert(home.includes(',"'+key+'")'),key);
   assert(home.indexOf('if(choice!=null)')<home.indexOf('if(task!=null)'));
   assert(src.includes('ClickEvent.Action.SUGGEST_COMMAND'));
   assert.doesNotMatch(java('FieldPath'),/getPersistentData|\.award\(|\.give\(|SubscribeEvent|\.deliver\(|\bclaim\b/);

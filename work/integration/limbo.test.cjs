@@ -97,7 +97,7 @@ test('automatic departures and victories leave the scene visible and retain all 
   assert.match(field,/if\(!complete\(mask\)\)return;[\s\S]*?Claims\.Status\.READY\)line\.append\(action\("领取图鉴","limbo book"\)\)/);
   assert.match(field,/bookOffer\(p,mask,line\)/);
   assert.match(trial,/if\(!rules\)LimboField.info\(p\)/);
-  assert.match(trial,/if\(win\(.*\)\)\{\s*say\(p,"[^"]+"\);\s*offerPrize\(p,true\);\s*\}\s*else fail/);
+  assert.match(trial,/if\(win\(.*\)\)\{\s*WorldEvents\.victory\(p\.server,WorldChapter\.Mark\.NAME\);\s*say\(p,"[^"]+"\);\s*offerPrize\(p,true\);\s*\}\s*else fail/);
   const reader=field.slice(field.indexOf('static int readPage('),field.indexOf('private static java.util.List<Component> chapters('));
   assert.ok(reader.includes('!complete(marks(p))') && reader.includes('number>pages.size()'));
   assert.doesNotMatch(reader,/deliver\(|claim\(|ledger\(|\.put\(|\.setItem\(/);

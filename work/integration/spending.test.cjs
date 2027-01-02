@@ -97,6 +97,6 @@ test('advice is optional, does not grant or remove anything, and does not regist
 test('no new content, recipe, reward or class of resources in the pack',()=>{
   const was=require('../../outputs/联动试用版-v0.87.0/文件清单.json').files;
   assert.equal(pack.files.size,was.length);
-  const changed=was.filter(f=>crypto.createHash('sha256').update(pack.files.get(f.path).content).digest('hex')!==f.sha256);
+  const changed=was.filter(f=>crypto.createHash('sha256').update(require('./asset-history.cjs').withLegacyToast(pack,f.path)).digest('hex')!==f.sha256);
   assert.deepEqual(changed.map(f=>path.basename(f.path)).sort(),['expedition_guide.js','expedition_items.js','expedition_jei.js','expedition_tooltips.js']);
 });

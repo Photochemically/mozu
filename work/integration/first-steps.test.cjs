@@ -21,13 +21,20 @@ test('disabling the start module reproduces the last release byte for byte, incl
   assert.equal(pack.files.size,old.files.size+1);
   for(const {path:f,sha256} of prev){
     assert.equal(crypto.createHash('sha256').update(old.files.get(f).content).digest('hex'),sha256,f);
-    if(f.startsWith('kubejs/data/')||f.startsWith('kubejs/assets/'))assert.deepEqual(pack.files.get(f).content,old.files.get(f).content,f);
+    if(f.startsWith('kubejs/data/')||f.startsWith('kubejs/assets/')){
+      const now=pack.files.get(f).content;
+      if(f.includes('/advancements/progression/')){
+        const prior=JSON.parse(old.files.get(f).content);
+        prior.display.show_toast=false;
+        assert.deepEqual(JSON.parse(now),prior,f);
+      }else assert.deepEqual(now,old.files.get(f).content,f);
+    }
   }
   assert.equal(pack.book.pages.length,old.book.pages.length);
   const guide=pack.files.get('kubejs/server_scripts/expedition_guide.js');
   assert(guide.modules.includes('field_start'));
-  assert.equal((guide.content.match(/event\.player\.give\(/g)||[]).length,1);
-  assert.match(guide.content,/expeditionGuideV0290/);
+  assert.equal((guide.content.match(/event\.player\.give\(/g)||[]).length,0);
+  assert.match(guide.content,/expedition:field_notes/);
 });
 test('no dangling buttons on module cuts, same shortcuts and readable page lengths',()=>{
   for(const off of [[],['field_start'],['field_path'],['progression','milestone_choices'],['field_guide'],

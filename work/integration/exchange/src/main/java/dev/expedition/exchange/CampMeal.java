@@ -68,6 +68,7 @@ public final class CampMeal {
         var type=BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.parse(r.effect));
         var old=type==null?null:p.getEffect(type);
         if(old==null)return;
+        WorldEvents.meal(p,r);
         boolean kit=equipped(p).contains(r.mode);
         int duration=r.extension(old.getDuration(),old.getAmplifier(),kit,!kit && warm(p));
         if(duration==0)return;
