@@ -14,7 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 /** Read-only comparison. Per-session, no item restoration, no raw item data in messages or logs. */
 public final class GearCheck {
     static final int MAX_BYTES=65536;
-    private record Mark(Sample sample,GearFeedback.View view,SilentParts.View parts,WorkLog work) {}
+    private record Mark(Sample sample,GearFeedback.View view,SilentParts.View parts,WorkLog work,TemperReceipt.Note temper) {}
     // Identity only. Moving, re-crafting or swapping the stack can terminate a sampling window.
     static final class WorkLog {
         private final java.lang.ref.WeakReference<Object> target;
@@ -89,9 +89,10 @@ public final class GearCheck {
         if (action.equals("mark")) {
             var parts=SilentParts.inspect(hand,true);
             var work=parts!=null && parts.layout().tool()?new WorkLog(hand):null;
-            baseline.put(id,new Mark(now,GearFeedback.read(hand),parts,work));
+            var temper=TemperReceipt.capture(player,hand);
+            baseline.put(id,new Mark(now,GearFeedback.read(hand),parts,work,temper));
             player.sendSystemMessage(Component.literal("已记录 ").append(hand.getItem().getDescription())
-                .append("，退出服务器后清除。改动后拿同一件装备").append(Exchange.action("比较","gear compare")));
+                .append(temper==null?"，退出服务器后清除。改动后拿同一件装备":"，十分钟内可比一次强化的净消耗。改动后拿同一件装备").append(Exchange.action("比较","gear compare")));
             return 1;
         }
         if (action.equals("compare")) {
@@ -101,6 +102,7 @@ public final class GearCheck {
             if (!old.item().equals(key)) return reply(player,"装备种类与记录不符，已保留原对照。",0);
             reply(player,old.diff(now)+"请确认是同一件装备。",1);
             GearFeedback.report(player,old,mark.view(),now,GearFeedback.read(hand));
+            TemperReceipt.report(player,mark.temper(),hand);
             PartGuide.compare(player,mark.parts(),SilentParts.inspect(hand,true));
             if(mark.work()!=null && !mark.work().message().isEmpty())reply(player,mark.work().message(),1);
             return 1;
@@ -129,6 +131,12 @@ public final class GearCheck {
         player.sendSystemMessage(Component.literal(text));
         return status;
     }
+    private static void forgetFee(PlayerEvent event){
+        if(event.getEntity() instanceof ServerPlayer p)
+            baseline.computeIfPresent(p.getUUID(),(id,mark)->new Mark(mark.sample(),mark.view(),mark.parts(),mark.work(),null));
+    }
+    @SubscribeEvent public static void dimension(PlayerEvent.PlayerChangedDimensionEvent event){forgetFee(event);}
+    @SubscribeEvent public static void respawn(PlayerEvent.PlayerRespawnEvent event){forgetFee(event);}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             baseline.remove(player.getUUID());

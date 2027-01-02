@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.91.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.92.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.92.0 高阶成品与首次强化](work/integration/EXCHANGE.md#application-0920)复用个人研习进度、已记目标、急修分料和铁砧报价。StudyUseProbe 只在主动查询时读取主背包，逐件用防具副本试算。StudyUseDesk 与 ArmorBench 共用可用量。WorkReceipt 对照本步原计划与实际净增。GearCheck 的临时记录可附一份单次强化预览，TemperReceipt 比对完整结果、普通材料与经验，沿用原比较入口。未新增常驻扫描、存档字段或扣费逻辑。
 
 [0.91.0 工坊与研习共用备料](work/integration/EXCHANGE.md#study-0910)沿用个人进度、工位扫描和既有材料目标。StudyCare 从普通维修方案取实际分配量。ForgeDesk 先给装备与附加目标分料，MasterProbe 再按物品和配方标签核对可用余量。StudyRoute 按缺料、工况和日常维修冲突比较路线，StudyView 展示现货去向及顺路工序，WorkOrder 只用当前实物安排下一步。新增单路组合仍用原有五字段，不保存材料快照或授权。
 

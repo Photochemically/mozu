@@ -734,7 +734,12 @@ function inspect(config=cfg) {
   contains('WorkOrder',['MasterPlan','ForgeSupply','ForgePlan','WorkFloor']);
   contains('SourceDesk',['WorkDesk','WorkScan','WorkOrder']);
   contains('ForgeDesk',['WorkOrder','WorkDesk']);
-  contains('MasterDesk',['WorkOrder','WorkDesk','StudyRoute$Budget','StudyView','StudyCare']);
+  contains('MasterDesk',['WorkOrder','WorkDesk','StudyRoute$Budget','StudyView','StudyCare','StudyUseDesk']);
+  contains('StudyUseDesk',['StudyUseProbe','StudyUse','path master use','gear enhance','ArmorBench']);
+  contains('StudyUseProbe',['StudyCare','SourceProbe','SupplyJob','ArmorBench','RepairWatch']);
+  contains('GearCheck',['TemperReceipt','capture','report','PlayerChangedDimensionEvent','PlayerRespawnEvent']);
+  contains('TemperReceipt',['GearReceipt','StudyUseProbe','ArmorBench','compare']);
+  contains('WorkFollow',['WorkReceipt$Delivery','StudyUseDesk']);
   contains('StudyRoute$Budget',['WorkFloor','MasterPlan','rank','rate','WEAVE_BASE','COMPACT_BASE']);
   contains('StudyCare',['RepairShelf','RepairRoster','allocated','critical','residual','urgent']);
   contains('StudyView',['intermediates','visits','StudyRoute','service set details','path master','rewards master','link']);

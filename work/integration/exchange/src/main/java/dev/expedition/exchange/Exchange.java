@@ -427,7 +427,8 @@ public final class Exchange {
         var opening=choice==null && work==null?FirstDesk.home(player,stage,next,task):null;
         if(choice!=null) {
             player.sendSystemMessage(Component.literal(choice.title()+" · 二选一，回车确认 ").append(choices(choice))
-                .append(FirstDesk.useful(player,choice)?action("怎么用","start kit"):Component.empty()));
+                .append(FirstDesk.useful(player,choice)?action("怎么用","start kit"):
+                        choice.id().equals("master")&&MasterDesk.available(player)?StudyUseDesk.link():Component.empty()));
         } else if(work!=null) {
             player.sendSystemMessage(work);
         } else if(opening!=null) {
@@ -526,6 +527,10 @@ public final class Exchange {
             if(!use.isEmpty())text.withStyle(s->s.withHoverEvent(new net.minecraft.network.chat.HoverEvent(
                 net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,Component.literal(use))));
         }
+        if(StudyUse.standard(node)){
+            String hint=StudyUseDesk.hint(node.reward(option).item());
+            MidDesk.hover(text,Component.literal(hint));
+        }
         if (!ready) return text.withStyle(ChatFormatting.GRAY);
         return text.withStyle(s->s.withColor(ChatFormatting.AQUA).withClickEvent(
             new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,PATH+node.id()+" "+option+" confirm")));
@@ -546,6 +551,7 @@ public final class Exchange {
         }).withStyle(ChatFormatting.GOLD);
         if(state==Claims.Status.READY)seen(player,id);
         if(FirstDesk.useful(player,node))header.append(action("怎么用","start kit"));
+        if(node.id().equals("master")&&MasterDesk.available(player))header.append(StudyUseDesk.link());
         if(!all)header.append(action("全部路线","rewards "+id+" all"));
         player.sendSystemMessage(header.append(action("全部奖励","rewards")));
         if(state==Claims.Status.READY)player.sendSystemMessage(choices(node));
@@ -684,6 +690,7 @@ public final class Exchange {
         if(milestone){
             seen(player,node.id());
             if(FirstDesk.useful(player,node))receipt.append(action("怎么用","start kit"));
+            if(node.id().equals("master")&&MasterDesk.available(player))receipt.append(StudyUseDesk.link());
             var remaining=catalog().nodes().stream().filter(n->status(player,n)==Claims.Status.READY).toList();
             if(!remaining.isEmpty()){
                 remaining.forEach(n->seen(player,n.id()));

@@ -23,12 +23,15 @@ public final class WorkFollow {
         final SupplyJob job;
         final Window window;
         final Baseline baseline;
+        final int planned,funded;
         int revision;
         boolean take,progress,dirty;
         Watch(ServerPlayer p,SupplyJob job,Window window,WorkOrder order){
             this.job=job;
             this.window=window;
-            Target target=Target.from(order.best());
+            var first=order.best();
+            Target target=Target.from(first);
+            planned=first.planned();funded=first.batches();
             baseline=new Baseline(target,read(p,target),order.pending());
             revision=p.getInventory().getTimesChanged();
         }
@@ -55,7 +58,8 @@ public final class WorkFollow {
         var w=ACTIVE.get(p.getUUID());
         if(w==null || !job.equals(w.job))return;
         if(order.best()==null){clear(p);return;}
-        if(w.baseline.target().equals(Target.from(order.best())) && w.baseline.pending().equals(order.pending()))return;
+        if(w.baseline.target().equals(Target.from(order.best())) && w.baseline.pending().equals(order.pending())
+                && w.planned==order.best().planned()&&w.funded==order.best().batches())return;
         clear(p);
         if(w.window.valid(now(p)))ACTIVE.put(p.getUUID(),new Watch(p,job,w.window,order));
     }
@@ -167,9 +171,18 @@ public final class WorkFollow {
         var target=w.baseline.target();
         if(check.gained()>0){
             row.append("随身净增 ").append(MidDesk.name(target.item())).append(" ×"+check.gained());
-            if(check.batches()>0)row.append((target.signal()==Signal.CRAFT?" · 合成":" · 熔炼")+"取件与 "+check.batches()+" 批用料相符");
-            else if(take)row.append(" · 未核齐整批用料");
-            else if(check.gained()<target.units())row.append(" · 少于一批 "+target.units()+" 件");
+            if(w.planned>0){
+                var delivery=Delivery.of(target,w.planned,w.funded,check,current);
+                if(delivery.matched()>0)row.append((target.signal()==Signal.CRAFT?" · 合成":" · 熔炼")+"取件与 "+delivery.matched()+" 批用料相符");
+                else if(take)row.append(" · 未核齐原计划用料");
+                if(delivery.outstanding()>0)row.append(" · 原计划还差 "+delivery.outstanding()+" 件");
+                if(delivery.excess()>0)row.append(" · 超出原计划 "+delivery.excess()+" 件");
+                if(!delivery.remaining().isEmpty()){
+                    var tip=Component.literal("本步原计划 "+delivery.wanted()+" 件。随身普通原料现有 ")
+                            .append(MidDesk.bill(delivery.remaining())).append("。含预留，净增也可能来自转存或交易。");
+                    row.append(MidDesk.hover(Component.literal("（余料）"),tip));
+                }
+            }
         }else if(check.supplied())row.append("所缺用料有补入");
         if(!check.registered().isEmpty()){
             if(!row.getSiblings().isEmpty())row.append(" · ");
@@ -191,6 +204,8 @@ public final class WorkFollow {
         else if(order.best()!=null)row.append(action("继续","trip next"));
         boolean complete=WorkDesk.finished(w.job,order);
         if(complete || !check.registered().isEmpty())row.append(Exchange.researchReceipt(p,complete));
+        if(w.job.research()&&(complete||!check.registered().isEmpty()
+                ||check.gained()>0&&StudyUse.FINISHED.contains(target.item())))row.append(StudyUseDesk.link());
         if(SpendFollow.active(p))row.append(SpendView.link(p));
         p.sendSystemMessage(row);
         if(!fixed && !complete)p.sendSystemMessage(WorkDesk.brief(p,w.job,order,quote));

@@ -58,6 +58,9 @@ function expand(modules){
       criteria,requirements:Object.keys(criteria).map(k=>[k]),...(xp?{rewards}:{})};
   }
   if(!choices)return;
+  const anvil=get('arcane_tempering');
+  if(anvil&&get('field_start'))anvil.guidePages=anvil.guidePages.map(page=>page.startsWith('秘艺强化\n')?
+    ['秘艺强化','/mozu path master use','查现货与预留。主手拿钢甲或潜水防具。','/mozu gear enhance','查铁砧报价。先记录，再把防具放左边，普通材料放右边，不改名。','取件后拿回主手。','/mozu gear compare','十分钟内比材料与经验。'].join('\n'):page);
   // Keep historical choices byte-for-byte stable for older components and existing installations.
   data['kubejs/data/expedition/expedition_exchange/field_path.json']={
     schema:1,craft:base+'handwork',...(food?{works:base+'provision'}:{})};

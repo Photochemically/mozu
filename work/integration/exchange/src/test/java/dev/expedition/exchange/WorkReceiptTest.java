@@ -18,6 +18,25 @@ class WorkReceiptTest {
         return new WorkOrder.Action(item,1,1,1,Map.of(),Map.of(),new Site(tool.label,Level.VERIFY,null,""),"",0);
     }
 
+    @Test void deliveryIncludesOriginalNeedAndPhysicalRemainingOnly(){
+        var end=stock(11,24,4);
+        var receipt=Delivery.of(slate,3,2,result(end,true),end);
+        assertEquals(new Delivery(24,8,16,0,1,Map.of(BASE,24,DUST,4)),receipt);
+        assertEquals(0,Delivery.of(slate,3,2,result(end,false),end).matched());
+        assertEquals(0,Delivery.of(slate,3,0,result(end,true),end).matched());
+        assertThrows(IllegalArgumentException.class,()->Delivery.of(slate,2,3,result(end,true),end));
+    }
+    @Test void partialAndExtraStockAreNotAdditionalConfirmedBatches(){
+        var partial=stock(8,24,4);
+        assertEquals(11,Delivery.of(slate,2,2,result(partial,true),partial).outstanding());
+        var end=stock(27,8,2);
+        var extra=Delivery.of(slate,2,2,result(end,true),end);
+        assertEquals(8,extra.excess());
+        assertEquals(0,extra.matched());
+        assertEquals(0,extra.outstanding());
+        var empty=stock(35,0,1);
+        assertEquals(0,Delivery.of(slate,4,4,result(empty,true),empty).remaining().get(BASE));
+    }
     @Test void callbackOrPaymentAloneNeverConfirmsDelivery(){
         assertFalse(result(before.start(),true).changed());
         assertFalse(result(stock(3,24,4),true).changed());

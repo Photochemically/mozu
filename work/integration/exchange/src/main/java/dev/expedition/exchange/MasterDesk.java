@@ -19,6 +19,8 @@ final class MasterDesk {
     private static final String ROOT="path master";
     static LiteralArgumentBuilder<CommandSourceStack> commands(){
         var root=literal("master").executes(c->show(c.getSource().getPlayerOrException(),""));
+        root.then(literal("use").executes(c->StudyUseDesk.show(c.getSource().getPlayerOrException(),false))
+                .then(literal("all").executes(c->StudyUseDesk.show(c.getSource().getPlayerOrException(),true))));
         for(String which:List.of("industry","arcana","both"))
             root.then(literal(which).executes(c->show(c.getSource().getPlayerOrException(),which))
                     .then(SourceDesk.commands(SupplyJob.master(which))));
@@ -31,7 +33,7 @@ final class MasterDesk {
         return Arrays.stream(Track.values()).filter(t->group.contains(t.id)).toList();
     }
     static boolean available(ServerPlayer p){return FieldPath.available(p) && !enabled(Exchange.catalog()).isEmpty();}
-    private static Set<String> pending(ServerPlayer p,Track t){
+    static Set<String> pending(ServerPlayer p,Track t){
         var adv=p.server.getAdvancements().getAdvancement(ResourceLocation.parse(t.id));
         if(adv==null || !t.matches(Arrays.stream(adv.getRequirements()).map(a->List.copyOf(Arrays.asList(a))).toList()))return null;
         for(String key:t.keys){
@@ -135,7 +137,7 @@ final class MasterDesk {
         var care=StudyCare.read(p,Set.of());
         var budget=MasterProbe.read(p,Map.of(),floor,care,SourceProbe.ore(p,care.urgent()));
         var title=Component.literal(ready?"高阶研习 · 其余可选":"高阶研习 · 任选一条").withStyle(ChatFormatting.GOLD)
-                .append(Exchange.rewardLink(p,master.id())).append(action("中期","path mid"));
+                .append(Exchange.rewardLink(p,master.id())).append(StudyUseDesk.link()).append(action("中期","path mid"));
         p.sendSystemMessage(title);
         if(which.isEmpty()){
             Track best=null;

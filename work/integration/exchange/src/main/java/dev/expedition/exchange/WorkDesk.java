@@ -30,7 +30,7 @@ final class WorkDesk {
         var a=order.best();
         if(a==null){
             if(finished(job,order))
-                return Component.literal("本次研习已完成").append(Exchange.rewardLink(p,"master"));
+                return Component.literal("本次研习已完成").append(Exchange.rewardLink(p,"master")).append(StudyUseDesk.link());
             String why=!quote.missing().isEmpty()?"仍缺 "+quote.missing().size()+" 种材料":
                     quote.manual()>0?"还需手动选料":"暂无待加工批次";
             return Component.literal(why).append(SourceDesk.link(job));

@@ -51,6 +51,19 @@ final class WorkReceipt {
         Check {registered=Set.copyOf(registered);}
         boolean changed(){return gained>0 || supplied || !registered.isEmpty();}
     }
+    // Describe the original order only. A new plan is always read before suggesting another batch.
+    record Delivery(int wanted,int gain,int outstanding,int excess,int matched,Map<String,Integer> remaining){
+        static Delivery of(Target target,int planned,int funded,Check check,Stock end){
+            if(planned<0||funded<0||funded>planned)throw new IllegalArgumentException("Bad batch count");
+            int wanted=Math.multiplyExact(target.units(),planned);
+            int delivered=check.gained();
+            int matched=check.batches()<=funded?check.batches():0;
+            var left=new TreeMap<String,Integer>();
+            for(String id:target.inputs().keySet())left.put(id,end.count(id));
+            return new Delivery(wanted,delivered,Math.max(0,wanted-delivered),Math.max(0,delivered-wanted),
+                    matched,Collections.unmodifiableMap(left));
+        }
+    }
     record Baseline(Target target,Stock start,Set<String> pending){
         Baseline {pending=Set.copyOf(pending);}
         boolean relevant(String track,String key){

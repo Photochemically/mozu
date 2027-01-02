@@ -145,11 +145,22 @@ public final class ArmorBench {
     }
 
     static int preview(ServerPlayer player) {
-        var left=player.getMainHandItem().copy();
+        var hand=player.getMainHandItem();
+        if(hand.isEmpty()||!RepairWatch.safe(hand))return Exchange.fail(player,"请主手拿一件数据正常的防具。");
+        var left=hand.copy();
         var rules=Exchange.loaded.tempering().targets().get(CareerOrders.id(left));
         if(rules==null || left.getCount()!=1)return Exchange.fail(player,"主手请拿一件可强化的工业防具、维度门织甲或以太防具。");
-        player.sendSystemMessage(Component.literal("铁砧 · 左放防具，右放材料，不同时改名。每次提升一级。")
-                .append(Exchange.action("记录","gear mark")));
+        var header=Component.literal("铁砧 · 左放防具，右放材料，不同时改名。每次提升一级。")
+                .append(Exchange.action("记录","gear mark"));
+        StudyUse.Stock inventory=null;
+        if(MasterDesk.available(player)){
+            header.append(StudyUseDesk.link());
+            if(JourneyDesk.clearHands(player)&&!player.isSpectator()){
+                try{inventory=StudyUseProbe.materials(player).stock();}
+                catch(RuntimeException|LinkageError unavailable){header.append(" · 留料未核");}
+            }
+        }
+        player.sendSystemMessage(header);
         for(var rule:rules) {
             var attempt=plan(left,rule,0);
             var q=attempt.quote();
@@ -159,10 +170,18 @@ public final class ArmorBench {
                     Component.translatable(effect.getDescriptionId())).append(" · "+attempt.unavailable()));
                 continue;
             }
-            int count=TradeDesk.count(player,Exchange.stack(new Bundle(rule.material(),1)));
             var text=Component.empty().append(label(q.mark())).append(" · ")
                 .append(Exchange.offerLabel(new Bundle(rule.material(),q.units())));
-            if(count<q.units())text.append("（缺 "+(q.units()-count)+"）");
+            if(inventory==null){
+                int count=StudyUseProbe.count(player,rule.material(),false);
+                text.append("（主背包 "+count+"，未扣留料）");
+            }else{
+                var split=inventory.split(rule.material(),q.units());
+                if(split.repair()+split.work()>0)text.append(" · 急修留 "+split.repair()+" · 目标留 "+split.work());
+                if(split.uncertain())text.append(" · 留料待核");
+                else if(split.register())text.append(" · 先登记");
+                else text.append(" · 可用 "+split.free()+(split.shortage()>0?"，缺 "+split.shortage():"，用后余 "+split.left()));
+            }
             player.sendSystemMessage(text.append(" · "+ServiceAnvil.fee(player,q.cost())+" · 下次基础费 "+q.newPrior()));
         }
         return 1;
