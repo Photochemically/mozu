@@ -19,7 +19,7 @@ final class StationSurvey {
     // Some valid production inputs (sticks, planks, kelp, etc.) deliberately have no outbound filter.
     // Having a recipe use an item must never add that item to the dispatch allowlist.
     static RefillPlan.Cell material(ServerPlayer p,ItemStack s,DepotTransfer.Goods index){
-        if(s.isEmpty() || s.getTag()!=null)return null;
+        if(s.isEmpty() || s.getTag()!=null || MidGoods.PRINT.equals(SilentParts.key(s)))return null;
         // Explicit sealed drinks may be held as finished goods, never as an advance on their empties.
         if(s.hasCraftingRemainingItem() && !(loaded.care().enabled() &&
                 (s.is(net.minecraft.world.item.Items.HONEY_BOTTLE) || s.is(net.minecraft.world.item.Items.MILK_BUCKET))))return null;
@@ -39,6 +39,10 @@ final class StationSurvey {
             var slot=menu.getSlot(i);
             if(!slot.mayPickup(p))continue;
             if(slot.getItem().isEmpty()){empty++;continue;}
+            if(WorkshopBatch.drawing(slot.getItem())){
+                counts.merge(MidGoods.PRINT,slot.getItem().getCount(),Integer::sum);
+                continue;
+            }
             var cell=material(p,slot.getItem(),index);
             if(cell==null)continue;
             counts.merge(cell.id(),cell.count(),Integer::sum);
@@ -106,8 +110,9 @@ final class StationSurvey {
         }
         var bag=DepartureBag.personal(p,mode);
         var carried=JourneyLog.stock(bag,mode);
+        var match=TransitDesk.match(p,selection,bag);
         selection.apply(plan,bag.target(mode,selection.extended()),carried,SupplyDesk.routes(p,mode),loaded.rations(),
-            TransitDesk.match(p,selection,bag));
+            match,StationSupply.read(p,selection,bag,match));
     }
     static boolean tasksEnabled(){return enabled() && loaded.taskMinutes()>0;}
     static boolean available(DepotTask task){
@@ -116,6 +121,10 @@ final class StationSurvey {
         if(task.purpose()==DepotTask.Purpose.COAST)return loaded.coast();
         if(task.purpose()==DepotTask.Purpose.CARE)return loaded.care().enabled();
         if(task.purpose()==DepotTask.Purpose.BREW)return BrewDesk.enabled();
+        if(task.purpose().workshop()){
+            boolean field=task.purpose()==DepotTask.Purpose.CLOTH || task.purpose()==DepotTask.Purpose.CASING;
+            return MidDesk.enabled(loaded.catalog(),loaded.rations()).contains(field?MidPlan.Way.TRIP:MidPlan.Way.INDUSTRY);
+        }
         if(task.purpose().atlas())return AtlasDesk.enabled();
         if(task.purpose().order())return FarmOrders.enabled(loaded.catalog());
         return task.purpose()!=DepotTask.Purpose.TRIP || TripCrew.enabled();
@@ -126,6 +135,7 @@ final class StationSurvey {
     private static Evaluation evaluator(ServerPlayer p,List<DepotTask> tasks){
         var recipes=new EnumMap<KitchenPrep.Route,Boolean>(KitchenPrep.Route.class);
         var bench=new Workshop(p);
+        var first=WorkshopBatch.read(p,tasks);
         boolean mulch=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.NURSERY) && OrchardRoutes.mulch(p);
         var sea=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.COAST)?CoastRoutes.live(p):null;
         var brewing=tasks.stream().anyMatch(t->t.purpose()==DepotTask.Purpose.BREW || t.purpose()==DepotTask.Purpose.CARE)
@@ -141,6 +151,10 @@ final class StationSurvey {
         var carried=mode==null?null:JourneyLog.stock(bag,mode);
         var routes=mode==null?null:SupplyDesk.routes(p,mode);
         var match=TransitDesk.match(p,journey,bag);
+        var snapshot=StationSupply.read(p,journey,bag,match);
+        boolean workshop=tasks.stream().anyMatch(t->t.purpose().workshop());
+        if(workshop && journey==null)snapshot=StationSupply.home(p);
+        var personal=!workshop || snapshot==null?snapshot:snapshot.reserveRepair(StudyCare.read(p,Set.of()).urgent());
         return new Evaluation(match,(task,plan)->{
             var job=task.purpose().job;
             if(task.purpose().order())task.order(plan,r->recipes.computeIfAbsent(r,k->k.active(p.level())));
@@ -150,13 +164,17 @@ final class StationSurvey {
                 CoastPlan.kitchen(plan,sea,loaded.departure().target(FieldKits.Mode.DIVE,false).meals());
             else if(task.purpose()==DepotTask.Purpose.CARE)CarePlan.kit(plan,loaded.care(),brewing);
             else if(task.purpose()==DepotTask.Purpose.BREW)BrewPlan.starter(plan,brewing);
+            else if(task.purpose().workshop()){
+                first.apply(plan,task.purpose(),personal);
+                plan.rows.get(0).destination=mode;
+            }
             else if(task.purpose().atlas())AtlasCraft.plan(plan,task.purpose(),manual,bench);
             else if(job==Job.SHOP){
                 plan.build(task.pieces(task.palette(plan)),bench);
                 var row=plan.rows.get(0);
                 row.title=task.title();
                 if(task.purpose().coloured())row.notes.add("本次选色 · "+task.colour()+"，复查沿用此色。");
-            }else task.trip().apply(plan,goal,carried,routes,loaded.rations(),match);
+            }else task.trip().apply(plan,goal,carried,routes,loaded.rations(),match,personal);
         });
     }
 

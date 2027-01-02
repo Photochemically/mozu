@@ -10,7 +10,8 @@ import static dev.expedition.exchange.StationPlan.*;
 
 final class StationDesk {
     private StationDesk(){}
-    private static Component label(String id){
+    static Component label(String id){
+        if(id.startsWith("#")||id.equals(MidGoods.PRINT))return MidDesk.name(id);
         var item=ForgeGuide.sample(id);
         return item.isEmpty()?Component.literal(id):item.getHoverName();
     }
@@ -55,6 +56,8 @@ final class StationDesk {
         var text=switch(choice.step()){
             case SPACE -> Component.literal("先腾 "+choice.amount()+" 格或分批拆包，再复查");
             case UNPACK -> Component.literal("先按收件站拆包，复查后再补料");
+            case TAKE -> Component.literal("先取 ").append(label(row.firstPiece)).append(" 放入主背包，不必重做");
+            case PACK -> Component.literal("随身先做 · "+ResupplyPlan.list(row.packing.make())+"，取件后复查");
             case PROCESS -> {
                 var work=row.work.get(0);
                 yield Component.literal(row.title+"有料 · "+work.method()+" → ").append(label(work.product()))
@@ -71,7 +74,18 @@ final class StationDesk {
         if(!row.waiting.empty())line.append(" · 有待收");
 
         quantities(line,"目标",row.targets,ChatFormatting.GOLD);
-        quantities(line,forecast?"预计用料":"暂缓外送",row.held,ChatFormatting.AQUA);
+        quantities(line,"随身已齐",row.personal,ChatFormatting.GREEN);
+        if(row.firstPiece!=null && !forecast){
+            String path=row.firstPiece.equals(MidGoods.CLOTH_ID)||row.firstPiece.equals(MidGoods.CASING)?"trip":"industry";
+            if(path.equals("trip") && row.destination!=null)path+=" "+row.destination.key();
+            line.append(action(row.personal.isEmpty()?"查工序":"查登记","path mid "+path));
+        }
+        quantities(line,"背包留料",row.inBag,ChatFormatting.AQUA);
+        if(!row.packing.make().empty()){
+            line.append(" · "+(forecast?"预计随身做 ":"随身可做 ")+ResupplyPlan.list(row.packing.make()));
+            quantities(line,"留在背包",row.packing.ingredients(),ChatFormatting.AQUA);
+        }
+        quantities(line,forecast?"预计用料":row.firstPiece!=null?"桶内取用":"暂缓外送",row.held,ChatFormatting.AQUA);
         var works=new ArrayList<Component>();
         for(var job:row.work)works.add(Component.literal(job.method()+" → ").append(label(job.product()))
             .append(" ×"+job.amount()+(job.extra()>0?"，余 "+job.extra():"")));

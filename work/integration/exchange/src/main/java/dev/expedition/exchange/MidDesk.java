@@ -247,7 +247,10 @@ final class MidDesk {
                 if(create && q.jobs().stream().anyMatch(j->j.product().equals(CASING)))
                     links.append(action("做黄铜机壳","precision parts brass"));
                 if(BrewDesk.enabled() && q.meal()!=null)links.append(BrewDesk.link(q.meal().mode,false));
-                if(q.meal()==null && Exchange.loaded.departure().enabled())links.append(action("出发清单","trip"));
+                if(q.meal()==null && Exchange.loaded.departure().enabled()){
+                    var live=WorkshopFlow.active(p);
+                    links.append(action("出发清单",live==null?"trip":TripCrew.key(live.mode(),live.extended())));
+                }
             }
         }
         if(!links.getSiblings().isEmpty())p.sendSystemMessage(links);
@@ -304,9 +307,10 @@ final class MidDesk {
         MidView.steps(p,stock,q,pending,complete);
         MidCounter.hint(p,stock,q,pending,complete);
         if(q.meal()!=null){
-            var eat=Component.literal(stock.has(q.meal().item)?"吃一份 ":"备好后吃一份 ").append(name(q.meal().item)).append(" · "+q.meal().label)
-                .append(action("做法","food "+q.meal().mode.key()));
-            if(Exchange.loaded.departure().enabled())eat.append(action("出发","trip "+q.meal().mode.key()));
+            boolean ready=stock.has(q.meal().item);
+            var eat=ready?WorkshopFlow.eat(p,q.meal()):Component.literal("备好后吃一份 ").append(name(q.meal().item))
+                .append(" · "+q.meal().label).append(action("做法","food "+q.meal().mode.key()));
+            if(!ready && Exchange.loaded.departure().enabled())eat.append(action("出发","trip "+q.meal().mode.key()));
             p.sendSystemMessage(eat);
         }
         if(way==TRIP && q.meal()!=null){

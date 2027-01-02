@@ -59,6 +59,7 @@ final class TaskDesk {
         if(!StationSurvey.tasksEnabled())return fail(p,"请先启用基地配送、四站盘点和任务清单。");
         p.sendSystemMessage(Component.literal("对准站点桶或「基地分拣」，选一项后打开原桶。").withStyle(ChatFormatting.GOLD));
         var builds=Component.literal("牧场与建造");
+        var workshop=Component.literal("工坊首件");
         for(var kind:Purpose.values()){
             if(kind==Purpose.TRIP)continue;
             var task=new DepotTask(kind);
@@ -66,9 +67,10 @@ final class TaskDesk {
             if(kind.order()){
                 p.sendSystemMessage(Component.literal(kind.job.address+" · "+kind.title)
                     .append(action("一单",task.command())).append(action("两单",task.command()+" 2")));
-            }else builds.append(action(kind.title,task.command()));
+            }else (kind.workshop()?workshop:builds).append(action(kind.title,task.command()));
         }
         p.sendSystemMessage(builds);
+        if(!workshop.getSiblings().isEmpty())p.sendSystemMessage(workshop);
         if(TripCrew.enabled())for(boolean longer:List.of(false,true)){
             var line=Component.literal(longer?"远征长途":"远征短途");
             for(var mode:FieldKits.Mode.values())line.append(action(mode.title,DepotTask.travel(new StationTrip(mode,longer)).command()));

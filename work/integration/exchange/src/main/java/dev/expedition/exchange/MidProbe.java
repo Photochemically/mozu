@@ -31,7 +31,7 @@ final class MidProbe {
         for(var bag:List.of(p.getInventory().items,p.getInventory().offhand))for(var s:bag){
             if(s.isEmpty() || !RepairWatch.safe(s) || s.getCount()>Math.min(64,s.getMaxStackSize()))continue;
             var key=SilentParts.key(s);
-            if(PRINT.equals(key) && s.hasTag() && "components".equals(s.getTag().getString("blueprint")))seen.add(PRINT);
+            if(PRINT.equals(key) && WorkshopBatch.drawing(s))seen.add(PRINT);
             // Only count unmodified supplies. A fresh damageable item may carry a zero damage tag.
             if(s.hasTag() && !ItemStack.isSameItemSameTags(s,ForgeGuide.sample(key)))continue;
             if(EQUIPMENT.contains(key))seen.add(key);

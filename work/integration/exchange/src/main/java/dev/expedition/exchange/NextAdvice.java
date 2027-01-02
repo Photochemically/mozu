@@ -43,12 +43,17 @@ record NextAdvice(Step step,String text) {
         return new NextAdvice(Step.VERIFY,"核对随身物品与目标");
     }
 
-    enum StationStep { SPACE, UNPACK, PROCESS, TOP_UP, COLLECT, WAIT, REVIEW }
+    enum StationStep { SPACE, UNPACK, TAKE, PACK, PROCESS, TOP_UP, COLLECT, WAIT, REVIEW }
     record Station(StationStep step,StationPlan.Row row,int amount){}
     // Keep allocation and processing in task order. Never traverse a forecast for usable stock.
     static Station station(List<StationPlan.Row> rows,boolean parcels,int slots,int hand){
         if(parcels)return slots>0?new Station(StationStep.SPACE,null,slots):new Station(StationStep.UNPACK,null,0);
-        for(var row:rows)if(!row.work.isEmpty())return new Station(StationStep.PROCESS,row,0);
+        for(var row:rows){
+            if(row.firstPiece!=null && row.held.containsKey(row.firstPiece))
+                return new Station(StationStep.TAKE,row,1);
+            if(!row.packing.make().empty())return new Station(StationStep.PACK,row,0);
+            if(!row.work.isEmpty())return new Station(StationStep.PROCESS,row,0);
+        }
         if(hand>0)return new Station(StationStep.TOP_UP,null,hand);
         for(var row:rows)if(!row.missing.isEmpty())return new Station(StationStep.COLLECT,row,0);
         for(var row:rows)if(!row.waiting.empty())return new Station(StationStep.WAIT,row,0);

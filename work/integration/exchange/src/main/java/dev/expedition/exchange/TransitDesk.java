@@ -111,7 +111,13 @@ final class TransitDesk {
         return order.extra(quick);
     }
 
-    record Match(JourneyBook book,Focus focus,Stock quick,ReturnOrder order){
+    record Match(JourneyBook book,Focus focus,Stock quick,ReturnOrder order,StationSupply.Prepared prepared,Map<String,Integer> surplus){
+        Match(JourneyBook book,Focus focus,Stock quick,ReturnOrder order){
+            this(book,focus,quick,order,StationSupply.Prepared.NONE,Map.of());
+        }
+        Match(JourneyBook book,Focus focus,Stock quick,ReturnOrder order,StationSupply.Prepared prepared){
+            this(book,focus,quick,order,prepared,Map.of());
+        }
         Stock waiting(){return order==null?NONE:order.left();}
         void show(ServerPlayer p,Map<String,Integer> sealed,Stock loose){
             offers.forget(p.getUUID());
@@ -143,7 +149,11 @@ final class TransitDesk {
         var notes=TravelRecord.find(data,j,true);
         if(notes==null || !TravelDesk.accepts(j.mode(),notes.focus()))return null;
         var plan=PackingPlan.inspect(p,j.mode(),j.extended(),notes.focus());
-        var bill=JourneyBalance.plan(j,bag,HaulBag.supplies(p,plan,bag));
-        return new Match(j,notes.focus(),bill.quick(),ReturnOrder.current(data,j,notes.focus()));
+        var base=HaulBag.collect(p,null,plan,bag);
+        var supply=HaulBag.supplies(p,plan,bag,base);
+        var bill=JourneyBalance.plan(j,bag,supply);
+        return new Match(j,notes.focus(),bill.quick(),ReturnOrder.current(data,j,notes.focus()),new StationSupply.Prepared(
+            ResupplyIntent.min(supply.make(),supply.target().missing(supply.ready())),
+            StationSupply.protectedStock(base.planner()),supply.order().assigned.get(0)),Map.copyOf(base.planner().ordinary()));
     }
 }

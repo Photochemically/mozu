@@ -25,6 +25,13 @@ final class StationPlan {
     static final class Row {
         final Job job;
         final Map<String,Integer> targets=new LinkedHashMap<>();
+        final Map<String,Integer> personal=new LinkedHashMap<>();
+        final Map<String,Integer> inBag=new LinkedHashMap<>();
+        Map<String,Integer> safety=Map.of();
+        String firstPiece;
+        FieldKits.Mode destination;
+        boolean fromFreeBag;
+        StationSupply.Prepared packing=StationSupply.Prepared.NONE;
         final Map<String,Integer> held=new LinkedHashMap<>(),missing=new LinkedHashMap<>();
         final Map<String,Integer> alternative=new LinkedHashMap<>(),replaces=new LinkedHashMap<>();
         final List<Work> work=new ArrayList<>();
@@ -41,6 +48,7 @@ final class StationPlan {
     final List<Row> rows=new ArrayList<>();
     private final Map<String,Integer> free=new LinkedHashMap<>();
     private final Map<String,Integer> previous;
+    Map<String,Integer> usedEarlier=Map.of();
     static StationPlan batch(Map<String,Integer> stock,Map<String,Integer> previous){
         return new StationPlan(stock,TaskStock.MAX_TYPES,Map.copyOf(previous));
     }
@@ -241,6 +249,23 @@ final class StationPlan {
         return topUp(goods,snapshot,limit,false);
     }
     DepotPlan.Receipt topUp(List<DepotRules.Good> goods,List<RefillPlan.Cell> snapshot,int limit,boolean raw){
+        return topUp(goods,snapshot,limit,raw,protection(rows));
+    }
+    static Map<String,Integer> protection(List<Row> rows){
+        var keep=new LinkedHashMap<String,Integer>();
+        // A common protected floor appears on several rows. Count once, then add distinct workshop draws.
+        for(var row:rows){
+            row.safety.forEach((id,n)->keep.merge(id,n,Math::max));
+            row.packing.keep().forEach((id,n)->keep.merge(id,n,Math::max));
+        }
+        for(var row:rows){
+            row.personal.forEach((id,n)->keep.merge(id,n,Integer::sum));
+            row.inBag.forEach((id,n)->keep.merge(id,n,Integer::sum));
+        }
+        return keep;
+    }
+    DepotPlan.Receipt topUp(List<DepotRules.Good> goods,List<RefillPlan.Cell> snapshot,int limit,boolean raw,
+                            Map<String,Integer> keep){
         var need=new LinkedHashMap<String,Integer>();
         for(var row:rows)if(row.job!=Job.TRIP){
             var requested=raw?TaskStock.difference(row.missing,row.replaces):row.missing;
@@ -254,7 +279,7 @@ final class StationPlan {
             if(n==0)continue;
             int held=bag.stream().filter(c->c.kind()==RefillPlan.Kind.GOODS && c.id().equals(g.id()))
                 .mapToInt(RefillPlan.Cell::count).sum();
-            targets.add(new DepotRules.Good(g.id(),Math.max(g.keep(),held-n)));
+            targets.add(new DepotRules.Good(g.id(),Math.max(Math.max(g.keep(),keep.getOrDefault(g.id(),0)),held-n)));
         }
         return DepotPlan.deliver(DepotPlan.quote(targets,bag,limit),snapshot);
     }

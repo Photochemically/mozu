@@ -31,7 +31,8 @@ final class BatchDesk {
                 .executes(c->request(c.getSource().getPlayerOrException(),StringArgumentType.getString(c,"items"),false)));
     }
     private static int request(ServerPlayer p,String words,boolean edit){
-        DepotTransfer.cancel(p);
+        if(edit && TransitDesk.pending(p))return fail(p,"请先处理已挂起的申请，再调整备料顺序。");
+        if(!edit)DepotTransfer.cancel(p);
         if(!enabled())return fail(p,"请先启用基地配送、四站盘点、任务清单和合并备料。");
         BatchPlan list;
         try{list=words.isEmpty()?new BatchPlan(List.of()):BatchPlan.parse(words,loaded.batchLimit());}
@@ -42,7 +43,7 @@ final class BatchDesk {
             menu(p,list);
             return 1;
         }catch(RuntimeException|LinkageError failure){
-            DepotTransfer.cancel(p);
+            if(!edit)DepotTransfer.cancel(p);
             return fail(p,"无法核实任务或木桶，请重新选择。");
         }
     }
@@ -63,9 +64,11 @@ final class BatchDesk {
             p.sendSystemMessage(line.append(action("移除",edit(list.remove(i++)))));
         }
         var builds=Component.literal("牧场与建造");
+        var workshop=Component.literal("工坊首件");
         for(var kind:Purpose.values()){
             if(kind==Purpose.TRIP)continue;
-            if(!kind.order())offer(builds,list,new DepotTask(kind),kind.title);
+            if(kind.workshop())offer(workshop,list,new DepotTask(kind),kind.title);
+            else if(!kind.order())offer(builds,list,new DepotTask(kind),kind.title);
             else{
                 var line=Component.literal(kind.title);
                 offer(line,list,new DepotTask(kind),"一单");
@@ -74,6 +77,7 @@ final class BatchDesk {
             }
         }
         if(!builds.getSiblings().isEmpty())p.sendSystemMessage(builds);
+        if(!workshop.getSiblings().isEmpty())p.sendSystemMessage(workshop);
         for(boolean longer:List.of(false,true)){
             var line=Component.literal(longer?"长途":"短途");
             for(var mode:FieldKits.Mode.values())offer(line,list,DepotTask.travel(new StationTrip(mode,longer)),mode.title);
@@ -138,6 +142,16 @@ final class BatchDesk {
                 quantities(split,"预计用散货",line.loose(),ChatFormatting.AQUA);
                 split.append(" → 拆后预计");
             }
+            if(!forecast){
+                var earlier=actual.earlier(i);
+                if(!earlier.isEmpty()){
+                    var details=new ArrayList<Component>();
+                    for(var h:earlier)details.add(Component.literal((h.index()+1)+" · "+h.title()+" 留了 ")
+                        .append(StationDesk.label(h.id())).append(" ×"+h.amount()));
+                    StationDesk.tip(split,"前项占料",details,ChatFormatting.YELLOW);
+                    split.append(action("改为优先",edit(selected.first(i))));
+                }
+            }
             StationDesk.detail(p,line.row(),split,forecast);
             i++;
         }
@@ -146,7 +160,7 @@ final class BatchDesk {
             report.match().show(p,report.tripParcels(),line.row().picked);
         TaskDesk.changes(p,delta,"原料路线");
         if(!hand.isEmpty() || !inputs.isEmpty()){
-            var handLine=Component.literal("可手补 · 共用空位，远征另备");
+            var handLine=Component.literal("可手补 · 已扣随身留料，共用空位");
             quantities(handLine,"直接补",hand,ChatFormatting.AQUA);
             if(!inputs.equals(hand))quantities(handLine,"或走原料",inputs,ChatFormatting.AQUA);
             p.sendSystemMessage(handLine);

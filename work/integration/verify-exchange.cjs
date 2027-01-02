@@ -302,7 +302,7 @@ function inspect(config=cfg) {
   contains('StationPlan',['BookBinding','prepare']);
   contains('BatchDesk',['TaskStock$History','DepotTransfer','StationDesk','inspect','topUp','batchLimit']);
   contains('BatchPlan',['StationPlan','DepotTask','parseOne','palette']);
-  contains('BatchPlan$Bill',['topUp','edits','needs','delivered']);
+  contains('BatchPlan$Bill',['topUp','edits','needs','delivered','earlier','BatchPlan$Overlap']);
   contains('StationSurvey',['BatchPlan','TaskParcels','scan','BatchReport']);
   contains('DepotTickets$Inspection',['BatchPlan','accepts']);
   contains('DepotDesk',['BatchDesk']);
@@ -319,7 +319,13 @@ function inspect(config=cfg) {
   contains('DepotTransfer',['StationDesk','StationTrip']);
   contains('Catalog',['StationRules','stations']);
   if(config.modules.station_demand)assert.deepEqual(payload('expedition_exchange/stations'),{schema:1,stations:[{radius:8,baskets:1}]});
-  for(const cls of ['BookBinding','BookBinding$Route','BookBinding$Press','BatchPlan','BatchPlan$Bill','BatchDesk','StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip','TaskStock','TaskStock$History','TaskParcels','TaskDesk','DepotTask']){
+  contains('WorkshopBatch',['BenchPlan','combined','MidProbe','drawing','inBag']);
+  contains('WorkshopFlow',['StationTrip','BatchPlan','shortAfter','depot batch edit']);
+  contains('StationSupply',['HaulBag','PackingPlan','ProvisionOrder','forGap','reserveRepair']);
+  contains('StationTrip',['StationSupply','forGap','prepared']);
+  contains('StationPlan',['protection','inBag','packing']);
+  contains('WorkshopDesk',['WorkshopFlow','link','eat']);
+  for(const cls of ['WorkshopBatch','WorkshopFlow','StationSupply','StationSupply$Prepared','BookBinding','BookBinding$Route','BookBinding$Press','BatchPlan','BatchPlan$Bill','BatchDesk','StationPlan','StationDesk','StationSurvey','StationSurvey$Workshop','StationTrip','TaskStock','TaskStock$History','TaskParcels','TaskDesk','DepotTask']){
     const bytes=jar.read(prefix+cls+'.class').toString('latin1');
     assert(!/TickEvent|insertItem|extractItem|getCapability|setBlockAndUpdate|removeBlock|addFreshEntity/.test(bytes));
   }

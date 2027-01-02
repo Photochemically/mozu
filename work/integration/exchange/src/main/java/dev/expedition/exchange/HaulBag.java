@@ -72,7 +72,7 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
         }
         return new Base(planner,samples,bad,other);
     }
-    private static JourneyBook.Stock protect(Base base,DepartureBag bag,FieldKits.Mode mode,
+    static JourneyBook.Stock protect(Base base,DepartureBag bag,FieldKits.Mode mode,
                                              JourneyBook.Stock target,PackingPlan next){
         var planner=base.planner();
         var carried=JourneyLog.stock(bag,mode);
@@ -83,7 +83,9 @@ record HaulBag(HaulPlan plan,Map<String,List<Site>> samples,Map<String,FieldFind
     // A refill needs no previous receipt, resale bid or tool recipe. Always protect the same
     // specimens and hand light before estimating how many finished items can be made.
     static ResupplyPlan supplies(ServerPlayer p,PackingPlan next,DepartureBag bag){
-        var base=collect(p,null,next,bag);
+        return supplies(p,next,bag,collect(p,null,next,bag));
+    }
+    static ResupplyPlan supplies(ServerPlayer p,PackingPlan next,DepartureBag bag,Base base){
         require(!base.bad() && !next.uncertain() && bag.skipped==0,"Unverified supply inventory");
         var mode=next.mode();
         var target=next.target(bag.target(mode,next.extended()));

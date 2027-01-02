@@ -6,7 +6,7 @@ import static dev.expedition.exchange.FieldKits.Mode;
 import static dev.expedition.exchange.JourneyBook.Stock;
 import static dev.expedition.exchange.StationPlan.Job;
 
-/** The player's finished supplies reduce the target once. Only stock inside the opened barrel can be used here. */
+/** Credit finished goods first. Personal production and barrel production use disjoint inventories. */
 record StationTrip(Mode mode,boolean extended) {
     static final StationTrip AUTO=new StationTrip(null,false);
     StationTrip {
@@ -22,7 +22,12 @@ record StationTrip(Mode mode,boolean extended) {
         apply(plan,goal,carried,routes,rations,null);
     }
     void apply(StationPlan plan,Stock goal,Stock carried,ProvisionOrder.Routes routes,boolean rations,TransitDesk.Match match){
+        apply(plan,goal,carried,routes,rations,match,null);
+    }
+    void apply(StationPlan plan,Stock goal,Stock carried,ProvisionOrder.Routes routes,boolean rations,
+               TransitDesk.Match match,StationSupply supply){
         var row=plan.row(Job.TRIP);
+        if(match==null && supply!=null)goal=supply.target();
         row.title=title();
         var need=match==null?goal.missing(carried):match.quick();
         row.notes.add((match==null?"随身成品抵扣后还需 ":"同程快补 · 随身可制及装备暂缓后还需 ")+ResupplyPlan.list(need));
@@ -39,6 +44,7 @@ record StationTrip(Mode mode,boolean extended) {
         int powders=plan.draw(row,find.item,need.powders());
         row.picked=need.missing(new Stock(lights,meals,powders));
         if(match!=null){
+            row.packing=match.prepared(); // Already deducted in quick(). Do not subtract again.
             var hold=ReturnOrder.postpone(need,row.picked,match.waiting());
             row.waiting=hold;
             if(!hold.empty()){
@@ -47,6 +53,14 @@ record StationTrip(Mode mode,boolean extended) {
                 meals-=hold.meals();
                 powders-=hold.powders();
             }
+        }else if(supply!=null){
+            var gap=new Stock(lights,meals,powders);
+            row.packing=supply.after(plan.usedEarlier).forGap(mode,gap,routes);
+            row.fromFreeBag=true;
+            var rest=gap.missing(row.packing.make());
+            lights=rest.lights();
+            meals=rest.meals();
+            powders=rest.powders();
         }
         var order=new ProvisionOrder(mode,new Departure.Target(lights,meals,powders),
             List.of(new ProvisionOrder.Pack(0,0,0,plan.remaining())),routes);

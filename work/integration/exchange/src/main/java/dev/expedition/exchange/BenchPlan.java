@@ -26,6 +26,10 @@ final class BenchPlan {
     static <T,S> Bill<T> preview(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts){
         return project(inputs,bag,count,accepts,TaskStock.MAX_TYPES);
     }
+    // At most 36 distinct main-inventory slots in addition to the parcel projection.
+    static <T,S> Bill<T> combined(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts){
+        return project(inputs,bag,count,accepts,TaskStock.MAX_TYPES+36);
+    }
     private static <T,S> Bill<T> project(List<T> inputs,List<S> bag,ToIntFunction<S> count,BiPredicate<T,S> accepts,int limit){
         if(inputs.size()>24 || bag.size()>limit)throw new IllegalArgumentException("Outside project or main inventory");
         int[][] owners=new int[bag.size()][];

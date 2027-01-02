@@ -87,7 +87,34 @@ record BatchPlan(List<DepotTask> tasks){
     record Line(DepotTask task,StationPlan plan,Map<String,Integer> loose,Map<String,Integer> boxed){
         Row row(){return plan.rows.get(0);}
     }
+    record Overlap(int index,String title,String id,int amount){}
     record Bill(List<Line> lines,Map<String,Integer> remaining){
+        // Explain an existing shortage, never promise that a reordering can complete the recipe.
+        // Dedicated parcels, prior return holds and speculative outputs cannot be redirected.
+        List<Overlap> earlier(int index){
+            var row=lines.get(index).row();
+            if(index==0 || row.missing.isEmpty())return List.of();
+            var open=new LinkedHashMap<>(row.missing);
+            row.alternative.forEach((id,n)->open.merge(id,n,Math::max));
+            var overlaps=new ArrayList<Overlap>();
+            for(int i=0;i<index;i++){
+                var line=lines.get(i);
+                var other=line.row();
+                var prior=new LinkedHashMap<>(line.loose());
+                if(row.firstPiece!=null || row.job==Job.TRIP){
+                    add(prior,other.inBag);
+                    if(other.fromFreeBag)add(prior,other.packing.ingredients());
+                }
+                for(var entry:prior.entrySet()){
+                    var id=entry.getKey();
+                    int n=Math.min(open.getOrDefault(id,0),entry.getValue());
+                    if(n==0)continue;
+                    overlaps.add(new Overlap(i,other.title,id,n));
+                    subtract(open,id,n);
+                }
+            }
+            return List.copyOf(overlaps);
+        }
         BatchPlan resolved(){return new BatchPlan(lines.stream().map(Line::task).toList());}
         Map<String,Integer> needs(boolean raw){
             var totals=new LinkedHashMap<String,Integer>();
@@ -107,10 +134,11 @@ record BatchPlan(List<DepotTask> tasks){
         Map<String,Integer> topUp(List<DepotRules.Good> goods,List<RefillPlan.Cell> cells,int cap,boolean raw){
             if(cap<1 || cap>64 || cells.size()!=54)throw new IllegalArgumentException();
             var stage=new ArrayList<>(cells);
+            var keep=StationPlan.protection(lines.stream().map(Line::row).toList());
             var moved=new LinkedHashMap<String,Integer>();
             for(var line:lines){
                 if(cap==0)break;
-                var receipt=line.plan().topUp(goods,stage,cap,raw);
+                var receipt=line.plan().topUp(goods,stage,cap,raw,keep);
                 add(moved,receipt.moved());
                 for(var edit:receipt.edits())stage.set(edit.slot(),edit.after());
                 cap-=receipt.delivered();
@@ -135,6 +163,7 @@ record BatchPlan(List<DepotTask> tasks){
         var boxes=new EnumMap<Job,Map<String,Integer>>(Job.class);
         dedicated.forEach((job,items)->boxes.put(job,new TreeMap<>(items)));
         var floor=new HashMap<String,Integer>();
+        var personal=new HashMap<String,Integer>();
         var lines=new ArrayList<Line>();
         for(var task:tasks){
             var job=task.purpose().job;
@@ -144,9 +173,12 @@ record BatchPlan(List<DepotTask> tasks){
             var plan=StationPlan.batch(local,floor);
             if(task.purpose().coloured() && task.colour().isEmpty())
                 task=new DepotTask(task.purpose(),1,task.palette(plan),StationTrip.AUTO);
+            plan.usedEarlier=Map.copyOf(personal);
             compute.accept(task,plan);
             if(plan.rows.size()!=1 || plan.rows.get(0).job!=job)throw new IllegalStateException("Wrong task");
             var row=plan.rows.get(0);
+            add(personal,row.inBag);
+            if(row.job==Job.TRIP && row.fromFreeBag)add(personal,row.packing.ingredients());
             var shared=new LinkedHashMap<String,Integer>();
             var assigned=new LinkedHashMap<String,Integer>();
             for(var e:row.held.entrySet()){

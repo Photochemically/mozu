@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="share-0990"></a>
+[0.99.0 工坊首件与远征分料](work/integration/EXCHANGE.md#share-0990)配套同版联动包与 `expedition-exchange-0.99.0.jar`，组件 2,930,757 字节，SHA-256 `7c4e45e434a8fb8a6bf107b46129c3971bd75ed5345a190f2b87bd494d91c021`。沿用现有依赖、配方、任务配置与存档格式。未安装。
+
 <a id="workshop-0980"></a>
 [0.98.0 工坊缺料与生活生产](work/integration/EXCHANGE.md#workshop-0980)配套同版联动包和 `expedition-exchange-0.98.0.jar`，组件 2,904,547 字节，SHA-256 `c7fc66748a74e6f015cf712671c3df6ad3b0fe1594bacae48d2d886c50c87d14`。沿用现有依赖、配方、模块开关和存档格式。仅离线验证，未安装。
 

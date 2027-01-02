@@ -25,6 +25,7 @@ final class WorkshopDesk {
         var head=Component.literal(q.way().title+" · "+q.earned()+"/"+q.size()+
                 (extra&&q.way()!=Way.BASE?" · 选做":"")).withStyle(ChatFormatting.GOLD);
         if(q.meal()!=null)head.append(" · "+q.meal().mode.title);
+        WorkshopFlow.link(p,head,shown,target);
         p.sendSystemMessage(hover(head,summary(shown).append(MidView.locations(stock,shown)))
             .append(action("重查",page)).append(action("全清单",page+" more")).append(action("换路线","path mid")));
         switch(next.kind()){
@@ -32,7 +33,7 @@ final class WorkshopDesk {
             case RECORD -> p.sendSystemMessage(pending.contains("materials")?
                 Component.literal("材料已齐。把 4 个稳定织物放在一格，与暗金属锭同时放在主背包。"):
                 Component.literal("已有 ").append(name(next.item())).append("，拿到主背包核对进度，不必重做。"));
-            case EAT -> p.sendSystemMessage(Component.literal("已有 ").append(name(next.item())).append("，吃一份后重查。"));
+            case EAT -> p.sendSystemMessage(WorkshopFlow.eat(p,FieldRation.of(next.item())));
             case TABLE -> p.sendSystemMessage(Component.literal("附近已有 ").append(name(next.item()))
                 .append("。先核对能否取用，摆好的工台不算持有登记。"));
             case BASE -> p.sendSystemMessage(Component.literal("先登记成熟产线，再用其中的稳定织物做珍珠。").append(action("查产线","path mid base")));

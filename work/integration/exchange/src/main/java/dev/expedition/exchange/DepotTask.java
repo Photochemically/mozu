@@ -28,10 +28,15 @@ record DepotTask(Purpose purpose,int rounds,String colour,StationTrip trip) {
         BREW(Job.SHOP,"build brew","酿造底料"),
         CHART(Job.SHOP,"build chart","空地图"),
         SCRIBE(Job.SHOP,"build scribe","书与笔"),
+        CLOTH(Job.SHOP,"build cloth","麻布"),
+        CASING(Job.SHOP,"build casing","黄铜机壳"),
+        TUBE(Job.SHOP,"build tube","电子管"),
+        DRAWING(Job.SHOP,"build drawing","制作组件蓝图"),
         TRIP(Job.TRIP,"trip","远征");
         final Job job;
         final String command,title;
         Purpose(Job job,String command,String title){this.job=job;this.command=command;this.title=title;}
+        boolean workshop(){return !WorkshopBatch.methods(this).isEmpty();}
         boolean atlas(){return this==CHART || this==SCRIBE;}
         boolean coloured(){return this==ROOM || this==BED || this==CARPET;}
         boolean order(){return command.startsWith("order ");}
