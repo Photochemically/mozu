@@ -14,7 +14,7 @@ final class StationDesk {
         var item=ForgeGuide.sample(id);
         return item.isEmpty()?Component.literal(id):item.getHoverName();
     }
-    private static void tip(MutableComponent line,String caption,List<Component> details,ChatFormatting colour){
+    static void tip(MutableComponent line,String caption,List<Component> details,ChatFormatting colour){
         // Limit each hover page, including large mixed barrels with many different raw materials.
         for(int i=0;i<details.size();i+=6){
             var content=Component.literal(caption);
@@ -49,8 +49,27 @@ final class StationDesk {
             }
         }
     }
-    static void detail(ServerPlayer p,Row row,String title,boolean forecast){
-        var line=Component.literal(title);
+    static MutableComponent next(List<Row> rows,boolean parcels,int slots,int hand){
+        var choice=NextAdvice.station(rows,parcels,slots,hand);
+        var row=choice.row();
+        var text=switch(choice.step()){
+            case SPACE -> Component.literal("先腾 "+choice.amount()+" 格或分批拆包，再复查");
+            case UNPACK -> Component.literal("先按收件站拆包，复查后再补料");
+            case PROCESS -> {
+                var work=row.work.get(0);
+                yield Component.literal(row.title+"有料 · "+work.method()+" → ").append(label(work.product()))
+                    .append(" ×"+work.amount()+"，设备另核");
+            }
+            case TOP_UP -> Component.literal("主背包可手补 "+choice.amount()+" 件");
+            case COLLECT -> Component.literal(row.title+"先备 · ").append(label(row.missing.keySet().iterator().next()));
+            case WAIT -> Component.literal("有待收物资，先查余单");
+            case REVIEW -> Component.literal("核对预留和另备条件");
+        };
+        return text.withStyle(ChatFormatting.GOLD);
+    }
+    static void detail(ServerPlayer p,Row row,MutableComponent line,boolean forecast){
+        if(!row.waiting.empty())line.append(" · 有待收");
+
         quantities(line,"目标",row.targets,ChatFormatting.GOLD);
         quantities(line,forecast?"预计用料":"暂缓外送",row.held,ChatFormatting.AQUA);
         var works=new ArrayList<Component>();
@@ -73,19 +92,14 @@ final class StationDesk {
             var plan=StationSurvey.inspect(p,menu,name,selected);
             var goods=DepotInventory.all(loaded);
             var top=plan.topUp(goods,snapshot,loaded.depot().capacity());
-            p.sendSystemMessage(Component.literal("本站备料 · 只算桶内现货，含清单外普通原料。悬停看明细。")
-                .withStyle(ChatFormatting.GOLD));
+            var header=next(plan.rows,false,0,top.delivered());
+            quantities(header,"可手补",top.moved(),ChatFormatting.AQUA);
+            if(Job.TRIP.covers(name) && TripCrew.enabled())header.append(action("换行程","depot routes"));
+            p.sendSystemMessage(header);
             warn(p,plan,audit,snapshot);
-            for(var row:plan.rows)detail(p,row,row.title,false);
-            if(top.delivered()>0){
-                var line=Component.literal("若手动补入，主背包余量与空位够放 "+top.delivered()+" 件");
-                quantities(line,"手动补这些",top.moved(),ChatFormatting.AQUA);
-                p.sendSystemMessage(line);
-            }
-            if(Job.TRIP.covers(name) && TripCrew.enabled()){
-                p.sendSystemMessage(choices(false).append("  ").append(choices(true)));
-            }
-            p.sendSystemMessage(Component.literal("预留仅供参考。机器照常抽取，燃料和设备另备。"));
+            for(var row:plan.rows)detail(p,row,Component.literal(row.title),false);
+            p.sendSystemMessage(Component.literal("只算桶内散货，悬停看明细。预留不锁货，机器照常抽取。")
+                .append(action("复查",selected.mode()==null?"depot check":"depot check "+selected.key())));
         }catch(RuntimeException|LinkageError failed){
             com.mojang.logging.LogUtils.getLogger().debug("Station requirements unavailable",failed);
             fail(p,"本次无法核对生产需求。盘点未移动物品，请查配方或行程。");

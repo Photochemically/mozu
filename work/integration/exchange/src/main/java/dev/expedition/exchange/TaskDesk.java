@@ -95,49 +95,37 @@ final class TaskDesk {
         var boxes=report.shipments();
         var later=report.forecast();
         var delta=history.compare(p.getUUID(),target,report.selection(),now,loaded.taskMinutes(),row);
-        p.sendSystemMessage(Component.literal("「"+target.name()+"」"+task.title()+" · 单项试算，其他任务另查")
-            .withStyle(ChatFormatting.GOLD));
+        var heading=Component.literal("「"+target.name()+"」"+task.title()+" · ");
+        int cap=loaded.depot().capacity();
+        boolean hand=later==null && !row.missing.isEmpty() && row.job!=StationPlan.Job.TRIP;
+        var goods=hand?DepotInventory.all(loaded):null;
+        var direct=hand?actual.topUp(goods,snapshot,cap).moved():Map.<String,Integer>of();
+        var raw=hand?actual.topUp(goods,snapshot,cap,true).moved():Map.<String,Integer>of();
+        var first=direct.isEmpty()?raw:direct;
+        heading.append(StationDesk.next(actual.rows,later!=null,report.extraSlots(),
+            first.values().stream().mapToInt(Integer::intValue).sum()));
+        quantities(heading,"直接补",direct,ChatFormatting.AQUA);
+        if(!raw.equals(direct))quantities(heading,"或走原料",raw,ChatFormatting.AQUA);
+        if(later!=null)heading.append(" · 桶内 "+boxes.barrel()+" 包，随身 "+boxes.carried()+" 包");
+        p.sendSystemMessage(heading);
         StationDesk.warn(p,actual,audit,snapshot);
         if(boxes.ignored()+boxes.conflicts()>0)p.sendSystemMessage(Component.literal("已排除其他地址或无法核实的包裹 "+
             boxes.ignored()+" 个，分包编号冲突 "+boxes.conflicts()+" 个。").withStyle(ChatFormatting.YELLOW));
-        var quote=actual;
-        if(later==null)StationDesk.detail(p,row,"现有散货",false);
+        if(later==null)StationDesk.detail(p,row,Component.literal("现有散货"),false);
         else{
             var next=later.rows.get(0);
-            var line=Component.literal("桶内封包 "+boxes.barrel()+"，主背包封包 "+boxes.carried()+"。先拆包再备料。");
+            var line=Component.literal("拆包前");
             quantities(line,"散货暂留",row.held,ChatFormatting.AQUA);
             quantities(line,"未拆时缺",row.missing,ChatFormatting.GRAY);
             quantities(line,"包内可用",TaskStock.difference(next.held,stockHeld(actual,row,next)),ChatFormatting.AQUA);
-            p.sendSystemMessage(line);
-            if(report.extraSlots()>0)p.sendSystemMessage(Component.literal("全部拆入仍差 "+report.extraSlots()+
-                " 个空格，已扣去能合堆的数量和桶内封包腾出的格位。请先腾位或分批拆包。").withStyle(ChatFormatting.YELLOW));
-            StationDesk.detail(p,next,"全部拆入后预计",true);
-            quote=later;
+            StationDesk.detail(p,next,line.append(" → 全拆预计"),true);
         }
         changes(p,delta,"替代料");
-        var finalRow=quote.rows.get(0);
-        if(finalRow.missing.isEmpty())p.sendSystemMessage(Component.literal(
-            (later==null?"现有散货":"预计拆包后")+" · 无列出的补货缺口。请核对加工和另备条件。"));
-        else if(later!=null)p.sendSystemMessage(Component.literal("先核对收货，拆包后再重算手动补料，避免占用同一空位。"));
-        else if(finalRow.job!=StationPlan.Job.TRIP){
-            var goods=DepotInventory.all(loaded);
-            var top=quote.topUp(goods,snapshot,loaded.depot().capacity());
-            var raw=quote.topUp(goods,snapshot,loaded.depot().capacity(),true);
-            if(top.delivered()+raw.delivered()>0){
-                var line=Component.literal("主背包余量 · 按当前空位试算");
-                quantities(line,"直接补",top.moved(),ChatFormatting.AQUA);
-                if(!raw.moved().equals(top.moved())){
-                    if(raw.delivered()>0)quantities(line,"或走原料",raw.moved(),ChatFormatting.AQUA);
-                    if(top.delivered()>0 && raw.delivered()>0)line.append(" 两种方案勿相加");
-                }
-                p.sendSystemMessage(line);
-            }
-        }
         if(report.match()!=null)report.match().show(p,boxes.sealed(),row.picked);
         var again=report.selection().command();
         if(task.purpose().coloured())p.sendSystemMessage(Component.literal("本次选色 · ").append(ForgeGuide.sample("minecraft:"+report.selection().colour()+"_wool").getHoverName())
             .append(action("重新选色",new DepotTask(task.purpose()).command())));
-        p.sendSystemMessage(Component.literal("仅查当前可见的同址封包。未锁货，未搬运，设备另备。")
+        p.sendSystemMessage(Component.literal("单项试算，只查可见同址封包。未锁货，未搬运。")
             .append(action("重算",again)).append(action("其他任务","depot plan")));
     }
     private static Map<String,Integer> stockHeld(StationPlan actual,StationPlan.Row row,StationPlan.Row next){

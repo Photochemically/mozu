@@ -530,7 +530,7 @@ function inspect(config=cfg) {
   contains('PackingPlan',['GoalSurvey','GoalBook','GoalLimbo','TravelRecord$Focus']);
   contains('PackingTool',['ShapedRecipe','ShapelessRecipe','RationRecipes','forge:ingots/copper','forge:gems/amethyst','forge:rods/wooden']);
   contains('PackingSplit',['HaulMarket','FieldRation','Departure','FieldFind']);
-  for(const entry of classes.filter(name=>name.startsWith(prefix+'Packing') || name.startsWith(prefix+'DepartureCheck') || name.startsWith(prefix+'SampleCover'))){
+  for(const entry of classes.filter(name=>name.startsWith(prefix+'Packing') || name.startsWith(prefix+'NextAdvice') || name.startsWith(prefix+'DepartureCheck') || name.startsWith(prefix+'SampleCover'))){
     const pool=jar.read(entry).toString('latin1');
     for(const method of ['SupplyTeams','SupplyRefill','PlayerTickEvent','ServerTickEvent','getPersistentData',
         'broadcastSystemMessage','setItem','giveExperienceLevels','deliver','setStackInSlot','teleportTo','getChunk',
@@ -613,6 +613,12 @@ function inspect(config=cfg) {
   contains('DepartureDesk',['JourneyDesk','SupplyRefill','currentCheck','check']);
   contains('DepartureCheck',['CrewPersonal$Kit','Departure$Breathing','JourneyLog','FieldWear','PackingPlan','HAND_LIGHTS']);
   contains('JourneyDesk',['DepartureBag','leaving','trip check']);
+  contains('NextAdvice',['pack','workshop','station','DepartureCheck','SourceBill','PackingTool','StationPlan$Row']);
+  contains('NextAdvice$Delivery',['claim','extra','received','deferred','JourneyBalance$Bill']);
+  contains('PackingDesk',['NextAdvice','TransitDesk','detail','brief','HoverEvent']);
+  contains('SourceDesk',['NextAdvice','focus','list','StationDesk']);
+  contains('StationDesk',['NextAdvice','StationPlan$Work']);
+  contains('TransitDesk',['preview','NextAdvice$Delivery','requireCurrent']);
   contains('PackingDesk',['DepartureCheck','checkLink','leaving','CHECK']);
   contains('SupplyRefill',[' check ']);
   contains('JourneyDesk',['JourneyBook','JourneyLog','SupplyRefill','FindShelf','trip return ','trip reuse','trip log ']);

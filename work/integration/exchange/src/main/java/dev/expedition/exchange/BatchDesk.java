@@ -93,7 +93,7 @@ final class BatchDesk {
                 if(!direct.isEmpty())line.append(" 两列任选一列，不相加。");
             }
         }
-        if(raw.isEmpty() && direct.isEmpty())line.append("未列出缺货，请另核对加工条件。");
+        if(raw.isEmpty() && direct.isEmpty())line.append("未列出新增缺口，待收及加工另核。");
         p.sendSystemMessage(line);
     }
     static void show(ServerPlayer p,ChestMenu menu,DepotTickets.Target target,BatchPlan list,
@@ -107,55 +107,51 @@ final class BatchDesk {
         var direct=actual.needs(false);
         var raw=actual.needs(true);
         var delta=history.compare(p.getUUID(),target,selected,now,loaded.taskMinutes(),direct,raw);
-        var title=Component.literal("「"+target.name()+"」按序分料 · 共用一桶，留种一次，预留替代原料，余产不抵后单。").withStyle(ChatFormatting.GOLD);
-        quantities(title,"散货暂留",actual.held(),ChatFormatting.AQUA);
-        p.sendSystemMessage(title);
         var combined=new StationPlan(Map.of());
         for(var line:actual.lines())combined.rows.add(line.row());
+        boolean manual=!forecast && !direct.isEmpty();
+        var goods=manual?DepotInventory.all(loaded):null;
+        int cap=loaded.depot().capacity();
+        var hand=manual?actual.topUp(goods,snapshot,cap,false):Map.<String,Integer>of();
+        var inputs=manual?actual.topUp(goods,snapshot,cap,true):Map.<String,Integer>of();
+        var first=hand.isEmpty()?inputs:hand;
+        var title=Component.literal("「"+target.name()+"」按序分料 · ").append(StationDesk.next(
+            combined.rows,forecast,report.extraSlots(),first.values().stream().mapToInt(Integer::intValue).sum()));
+        quantities(title,"散货暂留",actual.held(),ChatFormatting.AQUA);
+        if(forecast){
+            title.append(" · 桶内 "+boxes.barrel()+" 包，随身 "+boxes.carried()+" 包");
+            quantities(title,"未拆时合缺",direct,ChatFormatting.GRAY);
+            if(!direct.equals(raw))quantities(title,"或走原料",raw,ChatFormatting.GRAY);
+            quantities(title,"拆后仍用散货",bill.held(),ChatFormatting.AQUA);
+        }
+        p.sendSystemMessage(title);
         StationDesk.warn(p,combined,audit,snapshot);
         if(boxes.ignored()+boxes.conflicts()>0)p.sendSystemMessage(Component.literal("忽略其他地址或异常封包 "+boxes.ignored()+
             " 个，另排除分包编号冲突 "+boxes.conflicts()+" 个。").withStyle(ChatFormatting.YELLOW));
-        if(forecast){
-            totals(p,"未拆包合计",direct,raw);
-            var parcels=Component.literal("桶内 "+boxes.barrel()+" 包，主背包 "+boxes.carried()+" 包。按收件站专用，拆包后请再核对。");
-            if(report.extraSlots()>0)parcels.append(" 全部拆入还差 "+report.extraSlots()+" 个空格，请分批。");
-            quantities(parcels,"拆包后仍用散货",bill.held(),ChatFormatting.AQUA);
-            p.sendSystemMessage(parcels);
-        }
         int i=0;
         for(var line:bill.lines()){
             var task=line.task();
-            var name=(i+1)+" · "+task.title();
+            var split=Component.literal((i+1)+" · "+task.title());
             if(forecast){
-                var split=Component.literal(name);
                 quantities(split,"未拆时缺",actual.lines().get(i).row().missing,ChatFormatting.GRAY);
                 quantities(split,"预计用包内",line.boxed(),ChatFormatting.AQUA);
                 quantities(split,"预计用散货",line.loose(),ChatFormatting.AQUA);
-                p.sendSystemMessage(split);
+                split.append(" → 拆后预计");
             }
-            StationDesk.detail(p,line.row(),forecast?"拆包后预计":name,forecast);
+            StationDesk.detail(p,line.row(),split,forecast);
             i++;
         }
         totals(p,forecast?"拆包后合计":"全单缺口",bill.needs(false),bill.needs(true));
         if(report.match()!=null)for(var line:actual.lines())if(line.row().job==StationPlan.Job.TRIP)
             report.match().show(p,report.tripParcels(),line.row().picked);
         TaskDesk.changes(p,delta,"原料路线");
-        if(!forecast && !direct.isEmpty()){
-            var goods=DepotInventory.all(loaded);
-            int cap=loaded.depot().capacity();
-            var hand=bill.topUp(goods,snapshot,cap,false);
-            var inputs=bill.topUp(goods,snapshot,cap,true);
-            if(!hand.isEmpty() || !inputs.isEmpty()){
-                var handLine=Component.literal("本批可手补 · 共用空位和上限，远征另备");
-                quantities(handLine,"直接补",hand,ChatFormatting.AQUA);
-                if(!inputs.equals(hand)){
-                    quantities(handLine,"走原料",inputs,ChatFormatting.AQUA);
-                    if(!inputs.isEmpty() && !hand.isEmpty())handLine.append(" 两列勿相加");
-                }
-                p.sendSystemMessage(handLine);
-            }
+        if(!hand.isEmpty() || !inputs.isEmpty()){
+            var handLine=Component.literal("可手补 · 共用空位，远征另备");
+            quantities(handLine,"直接补",hand,ChatFormatting.AQUA);
+            if(!inputs.equals(hand))quantities(handLine,"或走原料",inputs,ChatFormatting.AQUA);
+            p.sendSystemMessage(handLine);
         }
-        p.sendSystemMessage(Component.literal("只读试算，不锁库存。补料后打开原桶复核。")
+        p.sendSystemMessage(Component.literal("共用一桶，留种一次，余产不抵后单。预留不锁货。")
             .append(action("同序复查","depot batch "+selected.text())).append(action("调整顺序",edit(selected))));
     }
 }

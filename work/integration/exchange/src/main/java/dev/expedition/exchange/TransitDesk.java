@@ -19,6 +19,23 @@ final class TransitDesk {
     static final ReturnOrder.Offers offers=new ReturnOrder.Offers();
     private static long now(){return System.nanoTime()/1_000_000L;}
     static boolean enabled(){return StationSurvey.tasksEnabled() && PackingDesk.enabled() && TripCrew.enabled() && JourneyLog.enabled();}
+    static boolean pending(ServerPlayer p){return SupplyRefill.pending(p) || DepotTransfer.pending(p);}
+    static MutableComponent cancelLink(ServerPlayer p){
+        return SupplyRefill.pending(p)?action("取消补货","trip unarm"):action("取消基地申请","depot cancel");
+    }
+    // Use the existing bag and recipe projection. No barrel lookup, offer or ticket.
+    static NextAdvice.Delivery preview(ServerPlayer p,PackingPlan plan,DepartureBag bag,ResupplyPlan supply,JourneyBook trip){
+        var plain=new NextAdvice.Delivery(new JourneyBalance.Bill(supply.gaps(true),supply.gaps(false),supply.gaps(false)),null);
+        if(!JourneyLog.enabled() || p.getAbilities().instabuild || trip==null || trip.mode()!=plan.mode()
+            || trip.extended()!=plan.extended())return plain;
+        var data=ledger(p);
+        boolean closed=trip.end()!=null;
+        var notes=TravelRecord.find(data,trip,closed);
+        if(notes==null || notes.focus()!=plan.focus())return plain;
+        var order=enabled() && closed?ReturnOrder.current(data,trip,notes.focus()):null;
+        if(order!=null)ReturnOrder.requireCurrent(data,p.getUUID(),order.revision());
+        return new NextAdvice.Delivery(JourneyBalance.plan(trip,bag,supply),order);
+    }
     static void register(LiteralArgumentBuilder<CommandSourceStack> root){
         for(var verb:List.of("track","release","receive","split"))
             root.then(literal(verb).then(argument("ticket",StringArgumentType.word())
@@ -77,14 +94,14 @@ final class TransitDesk {
         if(!enabled() || p.getAbilities().instabuild)return quick;
         var order=ReturnOrder.current(ledger(p),book,focus);
         if(order==null){
-            if(!quick.empty() && !SupplyRefill.pending(p))text.append(action("查在途","depot plan trip "+new StationTrip(book.mode(),book.extended()).key()));
+            if(!quick.empty() && !pending(p))text.append(action("查在途","depot plan trip "+new StationTrip(book.mode(),book.extended()).key()));
             return quick;
         }
         var claim=order.claim(quick);
-        if(!order.received().empty())text.append(" · 已分批收取 "+ResupplyPlan.list(order.received()));
-        text.append(" · 待收 "+ResupplyPlan.list(order.left()));
-        if(claim.empty())text.append("（当前不用领）");
-        else if(!SupplyRefill.pending(p)){
+        if(!order.received().empty())text.append(" · 已领 "+ResupplyPlan.list(order.received()));
+        if(!order.left().equals(claim) || pending(p))text.append(" · 待收 "+ResupplyPlan.list(order.left()));
+        if(claim.empty())text.append("（暂不用领，已手取可撤单）");
+        else if(!pending(p)){
             var slip=new JourneySlip(book.key(),true,claim);
             text.append(action("开桶收货 "+ResupplyPlan.list(claim),"trip receive "+order.revision()+"_"+slip.code()));
         }

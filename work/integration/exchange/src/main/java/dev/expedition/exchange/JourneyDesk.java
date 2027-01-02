@@ -48,12 +48,15 @@ final class JourneyDesk {
         var actions=Component.empty();
         var data=ledger(p);
         boolean active=data!=null && data.contains(LIVE);
+        boolean waiting=TransitDesk.pending(p);
+        if(waiting)actions.append(TransitDesk.cancelLink(p));
         if(active && PackingDesk.enabled())actions.append(action("查行装","trip check"));
         if(m!=null){
             var key=TripCrew.key(m,extended);
             if(!active && PackingDesk.enabled())actions.append(action("查行装",key+" check"));
             if(!active)actions.append(action("记下行程",key+" start")).append(TravelDesk.aimLink(m,extended));
-            if(!active || !PackingDesk.enabled() || !TripCrew.enabled())actions.append(action("按穿戴补齐",key+" refill"));
+            if(!active && PackingDesk.enabled() && TripCrew.enabled())actions.append(action("备料建议",key+" pack"));
+            else if(!waiting && (!PackingDesk.enabled() || !TripCrew.enabled()))actions.append(action("按穿戴补齐",key+" refill"));
         }
         if(active)actions.append(action("途中余量","trip status")).append(PackingDesk.current()).append(action("回程清点","trip return"));
         if(data!=null && data.contains(LAST))actions.append(action("上次收获","trip log"));
@@ -62,7 +65,6 @@ final class JourneyDesk {
         if(TravelDesk.enabled() && data!=null && (data.contains(LIVE) || data.contains(LAST)))
             actions.append(action("远征见闻","trip notes"));
         actions.append(action("材料目标","trip source"));
-        if(SupplyRefill.pending(p))actions.append(action("取消补货","trip unarm"));
         if(!actions.getSiblings().isEmpty())p.sendSystemMessage(actions);
     }
     static boolean clearHands(ServerPlayer p){
@@ -116,7 +118,8 @@ final class JourneyDesk {
             if(!PackingDesk.enabled() || !TripCrew.enabled()){
                 var need=bag.target(j.mode(),j.extended()).missing(JourneyLog.stock(bag,j.mode()));
                 var text=Component.literal(label+(need.empty()?" · 耗材已齐":" · 缺 "+ResupplyPlan.list(need)));
-                if(!need.empty() && !p.getAbilities().instabuild)text.append(action("按穿戴补齐",key+" refill"));
+                if(TransitDesk.pending(p))text.append(TransitDesk.cancelLink(p));
+                else if(!need.empty() && !p.getAbilities().instabuild)text.append(action("按穿戴补齐",key+" refill"));
                 p.sendSystemMessage(text);
                 return;
             }
@@ -129,20 +132,22 @@ final class JourneyDesk {
             var supply=HaulBag.supplies(p,plan,bag);
             var bill=JourneyBalance.plan(j,bag,supply);
             var status=Component.literal(label+" · "+notes.focus().title);
+            boolean pending=TransitDesk.pending(p);
             if(bill.missing().empty())status.append(" · 耗材已齐");
-            else if(bill.gap().empty())status.append(" · 用随身材料即可补齐");
-            else status.append((bill.prepare()?" · 现制后还缺 ":" · 还缺 ")+ResupplyPlan.list(bill.gap()));
+            else if(bill.gap().empty())status.append(" · 随身材料可补齐");
+            else if(pending || p.getAbilities().instabuild)status.append(" · 加工后缺 "+ResupplyPlan.list(bill.gap()));
+            else if(bill.prepare())status.append(" · 有料可做");
             if(!p.getAbilities().instabuild && !bill.pause().isEmpty())status.append(" · "+bill.pause());
             var quick=closed?TransitDesk.status(p,status,j,notes.focus(),bill.quick()):bill.quick();
-            if(!quick.empty() && !p.getAbilities().instabuild && !SupplyRefill.pending(p)){
+            if(!quick.empty() && !p.getAbilities().instabuild && !pending){
                 var slip=new JourneySlip(j.key(),closed,quick);
                 status.append(action("快补 "+ResupplyPlan.list(quick),"trip catchup "+slip.code()));
             }
-            if(!bill.missing().empty() && (bill.prepare() || !quick.empty() || !bill.pause().isEmpty()))
+            if(!pending && (bill.prepare() || !quick.empty() && p.getAbilities().instabuild))
                 status.append(action("生产与补货","trip pack line"));
-            if(BrewDesk.trips() && quick.meals()>0)
+            if(!pending && BrewDesk.trips() && quick.meals()>0)
                 status.append(action("备药","brew "+j.mode().key()+(j.extended()?" long":"")));
-            if(SupplyRefill.pending(p))status.append(action("取消补货","trip unarm"));
+            if(pending)status.append(TransitDesk.cancelLink(p));
             p.sendSystemMessage(status.append(action("查行装","trip check")));
             var start=j.start().ability();
             var current=JourneyBalance.Ability.of(j.mode(),bag);
@@ -218,15 +223,16 @@ final class JourneyDesk {
             else if(current)p.sendSystemMessage(Component.literal("同程补货待核。请收好物品并关窗后再试。").append(action("重查","trip log")));
         }
         if(page==1)TravelDesk.summary(p,j,closed);
+        var more=Component.empty();
         if(closed && current && HaulDesk.enabled() && j.changes().stream().anyMatch(row->row.delta()>0))
-            p.sendSystemMessage(Component.literal("卸货前可查看留样、加工和收购。").append(action("整理收获","trip sort"))
-                .append(FirstDesk.enabled(p)?action("分三类",ReturnDesk.LAST):Component.empty()));
-        if(closed && current && loaded.finds() && hasMaterials(j))
-            p.sendSystemMessage(Component.literal("带回的材料还可制粉。").append(action("查再加工","trip reuse")));
+            more.append(action("整理收获","trip sort"))
+                .append(FirstDesk.enabled(p)?action("分三类",ReturnDesk.LAST):Component.empty());
+        if(closed && current && loaded.finds() && hasMaterials(j))more.append(action("查再加工","trip reuse"));
+        if(!more.getSiblings().isEmpty())p.sendSystemMessage(more.append(SourceDesk.current(p)));
+        else if(closed && current)SourceDesk.outlook(p,j.extended());
         if(!closed){
             p.sendSystemMessage(Component.literal("回程后、卸货前确认。").append(action("确认收队","trip return "+j.key())));
         }
-        if(current)SourceDesk.outlook(p,j.extended());
         cargo(p,j,closed,page);
         return 1;
     }

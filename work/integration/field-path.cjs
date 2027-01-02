@@ -35,10 +35,10 @@ function expand(modules){
   if(get('field_start') && journey?.jeiInfo && get('field_notes')?.jeiInfo && get('field_goals')?.jeiInfo && get('field_logistics')){
     journey.jeiInfo['minecraft:ender_chest'][1]='途中用 /mozu trip status 查实耗和换装变化。回家先用 /mozu trip return 确认收队。';
     journey.jeiInfo['minecraft:ender_chest'][3]='在 /mozu trip log 点快补，按现有穿戴和随身材料补同程缺口。亲自开箱才取货。';
-    journey.jeiInfo['minecraft:barrel'][1]='途中余量或回程记录里点快补，在确认时限内亲自开桶。换装或收到物资后只取仍缺的部分。';
+    journey.jeiInfo['minecraft:barrel'][1]='用 /mozu trip pack 看眼下能做的一步，悬停查随身缺项。点备料明细查工具与做法，快补需亲自开桶。';
     journey.tooltips['minecraft:ender_chest'][0]='从途中余量或回程记录点快补，亲自开箱补一次。';
     if(get('base_depot') && get('station_demand') && get('task_lists')){
-      journey.jeiInfo['minecraft:barrel'][1]='回程在 /mozu trip log 点查在途，对准基地分拣或远征补给桶盘点。关箱后可跟踪分给自己的远征封包，快补会扣除待收量。';
+      journey.jeiInfo['minecraft:barrel'][1]='用 /mozu trip pack 看下一步，悬停查缺项。回程在 /mozu trip log 点查在途，盘点后只跟踪分给自己的封包。快补扣除待收量。';
       journey.jeiInfo['minecraft:ender_chest'][3]='在 /mozu trip log 点快补，亲自开箱补未发的缺口。跟踪的货请拆进「远征补给」桶，点开桶收货分批领。取消余单只停止跟踪。';
     }
   }

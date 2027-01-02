@@ -21,9 +21,11 @@ final class DepartureDesk {
         var root=literal("trip").executes(c->show(c.getSource().getPlayerOrException(),null,false));
         for(var m:Mode.values()){
             root.then(literal(m.key()).executes(c->show(c.getSource().getPlayerOrException(),m,false))
+                .then(literal("more").executes(c->show(c.getSource().getPlayerOrException(),m,false,true)))
                 .then(TripGearDesk.route(m,false)).then(PackingDesk.check(m,false)).then(PackingDesk.route(m,false)).then(TravelDesk.aim(m,false)).then(GoalDesk.route(m,false)).then(JourneyDesk.start(m,false)).then(SupplyRefill.route(m,false))
                 .then(SupplyDesk.route(m,false)).then(TripCrew.route(m,false))
                 .then(literal("long").executes(c->show(c.getSource().getPlayerOrException(),m,true))
+                    .then(literal("more").executes(c->show(c.getSource().getPlayerOrException(),m,true,true)))
                     .then(TripGearDesk.route(m,true)).then(PackingDesk.check(m,true)).then(PackingDesk.route(m,true)).then(TravelDesk.aim(m,true)).then(GoalDesk.route(m,true)).then(JourneyDesk.start(m,true)).then(SupplyRefill.route(m,true))
                     .then(SupplyDesk.route(m,true)).then(TripCrew.route(m,true))));
         }
@@ -44,12 +46,14 @@ final class DepartureDesk {
         };
     }
     private static int show(ServerPlayer p,Mode selected,boolean extended){
+        return show(p,selected,extended,false);
+    }
+    private static int show(ServerPlayer p,Mode selected,boolean extended,boolean more){
         var config=Exchange.loaded.departure();
         if(!config.enabled())return Exchange.fail(p,"出发清单未启用");
         var bag=new DepartureBag(p,selected==null || selected==Mode.DIVE);
         if(selected==null){
-            p.sendSystemMessage(Component.literal("点目的地看备料或切换长途。各行单独估算，只列随身成品的缺口。")
-                .withStyle(ChatFormatting.GOLD));
+            var routes=Component.literal("短途 · 悬停查随身缺项，点选看备料").withStyle(ChatFormatting.GOLD);
             for(var m:Mode.values()){
                 var r=FieldRation.valueOf(m.name());
                 var f=FieldFind.valueOf(m.name());
@@ -62,24 +66,26 @@ final class DepartureDesk {
                 if(!bag.lens && (Exchange.loaded.finds() || FieldWear.available()))gaps.add("望远镜");
                 if(!Exchange.loaded.finds() && FieldWear.available() && !bag.kits.contains(m))gaps.add("观测装备");
                 if(m==Mode.PATH && FieldWear.available() && !bag.compass)gaps.add("普通指南针");
-                p.sendSystemMessage(Component.empty().append(action(title(m),"trip "+m.key()))
-                    .append(gaps.isEmpty()?" 建议物资已带齐":" "+String.join(" · ",gaps)));
+                var shortName=title(m)+(gaps.isEmpty()?(bag.skipped>0?" 待核":" 齐"):" 缺"+gaps.size()+"项");
+                var tip=Component.literal(gaps.isEmpty()?(bag.skipped>0?"有未计物品":"通用成品已带齐"):String.join(" · ",gaps));
+                routes.append(action(shortName,"trip "+m.key()).withStyle(style->style.withHoverEvent(
+                    new net.minecraft.network.chat.HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT,tip))));
             }
-            p.sendSystemMessage(Component.literal("对应的行粮与饮用药水可以互替。只作提醒，随时可以出发。")
-                .withStyle(ChatFormatting.GRAY));
+            p.sendSystemMessage(routes);
         }else{
             var target=bag.goal(selected,extended);
             var key="trip "+selected.key();
-            p.sendSystemMessage(Component.literal(title(selected)+(extended?" · 长途":" · 短途")).withStyle(ChatFormatting.GOLD)
-                .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip")).append(TripGearDesk.link(selected,extended))
-                .append(BrewDesk.trips()?BrewDesk.link(selected,extended):Component.empty())
-                .append(Exchange.loaded.care().enabled()?CareDesk.link(extended):Component.empty()));
-            if(TripCrew.enabled()){
-                String path=TripCrew.key(selected,extended);
-                p.sendSystemMessage(Component.empty().append(action("通用生产",path+" line"))
+            var path=TripCrew.key(selected,extended);
+            var header=Component.literal(title(selected)+(extended?" · 长途":" · 短途")).withStyle(ChatFormatting.GOLD)
+                .append(action(extended?"短途":"长途",key+(extended?"":" long"))).append(action("换目的地","trip"));
+            if(more){
+                p.sendSystemMessage(header.append(TripGearDesk.link(selected,extended))
+                    .append(BrewDesk.trips()?BrewDesk.link(selected,extended):Component.empty())
+                    .append(Exchange.loaded.care().enabled()?CareDesk.link(extended):Component.empty()));
+                if(TripCrew.enabled())p.sendSystemMessage(Component.empty().append(action("通用生产",path+" line"))
                     .append(action("临时组队",path+" crew")).append(action("队伍分料","trip crew")).append(CrewDesk.link()));
+                TripGearDesk.summary(p,bag,selected,extended,true);
             }
-            TripGearDesk.summary(p,bag,selected,extended,true);
             var notes=new ArrayList<Note>();
             if(selected==Mode.DIVE)breathing(bag.air,notes);
             var light=lighting(p,bag,selected,target,notes);
@@ -88,11 +94,19 @@ final class DepartureDesk {
             if(Exchange.loaded.finds())powder(p,bag,selected,target,reserve,notes);
             tools(p,bag,selected,extended,notes);
             notes.sort(Comparator.comparing(Note::rank));
-            for(var n:notes)p.sendSystemMessage(n.line);
-            p.sendSystemMessage(Component.literal("按背包与副手估算。加工只查普通材料与配方，设备和热源另备。")
-                .withStyle(ChatFormatting.GRAY));
+            if(more){
+                for(var n:notes)p.sendSystemMessage(n.line);
+                p.sendSystemMessage(Component.literal("按背包与副手估算。对应的行粮与饮用药水可以互替。设备和热源另备。")
+                    .withStyle(ChatFormatting.GRAY));
+            }else{
+                var first=notes.stream().filter(n->n.rank()<2).findFirst();
+                if(bag.skipped>0)header.append(" · 随身物品待核");
+                else if(first.isPresent())header.append(" · ").append(first.get().line());
+                else header.append(" · 通用物资已齐");
+                p.sendSystemMessage(header.append(action(TripCrew.enabled()?"全清单与组队":"全清单",path+" more")));
+            }
         }
-        GoalDesk.shortcut(p,selected,extended);
+        if(selected==null || more)GoalDesk.shortcut(p,selected,extended);
         JourneyDesk.links(p,selected,extended);
         if(bag.skipped>0)p.sendSystemMessage(Component.literal("未计异常或数据过大的物品堆 ×"+bag.skipped)
             .withStyle(ChatFormatting.YELLOW));

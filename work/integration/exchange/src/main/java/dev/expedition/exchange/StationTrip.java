@@ -40,6 +40,7 @@ record StationTrip(Mode mode,boolean extended) {
         row.picked=need.missing(new Stock(lights,meals,powders));
         if(match!=null){
             var hold=ReturnOrder.postpone(need,row.picked,match.waiting());
+            row.waiting=hold;
             if(!hold.empty()){
                 row.notes.add("另有待收 "+ResupplyPlan.list(hold)+"，未计入现货，暂不重复备料。");
                 lights-=hold.lights();

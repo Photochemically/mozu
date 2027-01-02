@@ -207,7 +207,7 @@ public final class WorkFollow {
         if(w.job.research()&&(complete||!check.registered().isEmpty()
                 ||check.gained()>0&&StudyUse.FINISHED.contains(target.item())))row.append(StudyUseDesk.link());
         if(SpendFollow.active(p))row.append(SpendView.link(p));
+        if(!fixed && !complete)row.append(" · ").append(WorkDesk.brief(p,w.job,order,quote));
         p.sendSystemMessage(row);
-        if(!fixed && !complete)p.sendSystemMessage(WorkDesk.brief(p,w.job,order,quote));
     }
 }

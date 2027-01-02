@@ -2,7 +2,9 @@
 
 [0.47.0 工坊单人实测](PROGRESS.md#field-trial-0470)已验证单人四种观测、换装前后效果、六槽分料与铁砧实扣、个人提醒及重登。法石槽可能尚未解锁，测试需先正常取得法石。
 
-当前开发版为 0.95.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+当前开发版为 0.96.0 联动包与独立 Forge 组件 expedition_exchange，指南首发标记保留 0.29.0，封面随包更新。本轮未安装，隔离实例仍为 [0.84.0 单人工坊实测版](PROGRESS.md#field-trial-0840)，覆盖生活手记、两条研习、工坊木桶、高炉和工作台取件。上一版见 [0.78.0 工坊实测修正版](PROGRESS.md#field-trial-0780)。保留 [0.53.0 远征实测](PROGRESS.md#field-trial-0530)作为历史对照。
+
+[0.96.0 行装、工坊与基地提示精简](work/integration/EXCHANGE.md#focus-0960)由 NextAdvice 在本次查询内决定优先显示的操作。行装复用个人随身检查、可制量、装备暂缓和同程余单。工坊复用已选工序与材料缺口，基地复用当前散货分配与拆包预测。提示不发起取货、不预留共享库存、不新增定时扫描或持久数据。原有完整清单从明细进入。
 
 [0.95.0 返程跟单与分批收货](work/integration/EXCHANGE.md#transit-0950)把同程缺口接到基地单项任务和合单。StationSurvey 在两次试算间复用同一份行程口径，StationTrip 先分实物再暂缓重合需求。TransitDesk 将已核验的专用封包转成一次性个人建议。ReturnOrder 只保存本人确认的同程余单，按版本核对追加、分批实领和撤单。SupplyRefill 沿用原库存交接，普通快补和领到货分开授权。无后台扫描、全局预订或机器控制。
 

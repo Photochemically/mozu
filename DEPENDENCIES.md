@@ -28,6 +28,9 @@ WDA 版本资料见 `work/l13/audit/wda-release-metadata-20261104.json`，原作
 
 ## KubeJS 构建和静态检查
 
+<a id="focus-0960"></a>
+[0.96.0 行装、工坊与基地提示精简](work/integration/EXCHANGE.md#focus-0960)配套同版联动包与 `expedition-exchange-0.96.0.jar`，组件 2,858,985 字节，SHA-256 `3cc804acccb7e6746beda7b41735bea560148a99fdbe88220e4fcc3896ee8c93`。沿用现有依赖、配置、存档和个人余单格式。未安装，未启动游戏。
+
 <a id="transit-0950"></a>
 [0.95.0 返程跟单与分批收货](work/integration/EXCHANGE.md#transit-0950)配套同版联动包与 `expedition-exchange-0.95.0.jar`，组件 2,842,336 字节，SHA-256 `5b1f26e2e4ff132b116252242c85b898921242401cce1c6ab536697b1095d8da`。无新增依赖，沿用机械动力封包读取和基地任务设置。玩家可选新增独立的 `ExpeditionIncoming1`，不改变原行程和见闻格式。切回旧版前先取消余单并备份玩家数据，旧版无法销掉新余单。未安装。
 

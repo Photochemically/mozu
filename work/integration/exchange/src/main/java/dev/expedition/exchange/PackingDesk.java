@@ -6,6 +6,7 @@ import java.util.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.level.ServerPlayer;
 import static dev.expedition.exchange.Exchange.*;
 import static dev.expedition.exchange.FieldKits.Mode;
@@ -25,7 +26,7 @@ final class PackingDesk {
     static Component current(){
         return enabled()?action("核对备料","trip pack"):Component.empty();
     }
-    private enum Page { PACK, PRODUCTION, CHECK }
+    private enum Page { PACK, DETAIL, PRODUCTION, CHECK }
     static LiteralArgumentBuilder<CommandSourceStack> currentCheck(){
         return literal("check").executes(c->show(c.getSource().getPlayerOrException(),null,false,null,0,Page.CHECK));
     }
@@ -37,12 +38,14 @@ final class PackingDesk {
     }
     static LiteralArgumentBuilder<CommandSourceStack> currentCommand(){
         return literal("pack").executes(c->show(c.getSource().getPlayerOrException(),null,false,null,0))
+            .then(literal("detail").executes(c->show(c.getSource().getPlayerOrException(),null,false,null,0,Page.DETAIL)))
             .then(literal("line").executes(c->production(c.getSource().getPlayerOrException(),null,false,null)));
     }
     static LiteralArgumentBuilder<CommandSourceStack> route(Mode mode,boolean longer){
         var root=literal("pack").executes(c->show(c.getSource().getPlayerOrException(),mode,longer,Focus.ALL,0));
         for(var f:Focus.values())if(f.available(mode,true,true,true)){
             root.then(literal(f.key()).executes(c->show(c.getSource().getPlayerOrException(),mode,longer,f,0))
+                .then(literal("detail").executes(c->show(c.getSource().getPlayerOrException(),mode,longer,f,0,Page.DETAIL)))
                 .then(literal("split").executes(c->show(c.getSource().getPlayerOrException(),mode,longer,f,1))
                     .then(argument("page",IntegerArgumentType.integer(1,128)).executes(c->
                         show(c.getSource().getPlayerOrException(),mode,longer,f,IntegerArgumentType.getInteger(c,"page"))))));
@@ -63,7 +66,7 @@ final class PackingDesk {
             var root=ledger(p);
             var live=JourneyBook.get(root,p.getUUID(),false);
             JourneyBook last=null;
-            if(live==null && (mode==null || view!=Page.CHECK && HaulDesk.enabled())){
+            if(live==null && (mode==null || view!=Page.CHECK && (HaulDesk.enabled() || TripCrew.enabled()))){
                 try{last=JourneyBook.get(root,p.getUUID(),true);}
                 catch(IllegalArgumentException invalid){
                     if(mode==null)throw invalid;
@@ -94,16 +97,20 @@ final class PackingDesk {
             if(page>0 && !HaulDesk.enabled())return fail(p,"回程整理未启用。");
             if(last!=null && (last.start().skipped()+last.end().skipped()>0 || last.start().deaths()!=last.end().deaths()))
                 p.sendSystemMessage(Component.literal("上趟有死亡或漏计，净增仅供参考。").withStyle(ChatFormatting.YELLOW));
-            if(view==Page.PRODUCTION){
-                p.sendSystemMessage(Component.literal(title(plan)+" · 个人生产").withStyle(ChatFormatting.GOLD)
-                    .append(action("看备料",key(mode,longer,focus))).append(checkLink(plan)));
-                personal(p,plan,inventory,bag.made());
-                SupplyDesk.personal(p,bag.made().supply());
-                options(p,plan,bag,inventory);
+            if(page>0){
+                split(p,plan,bag,page);
                 return 1;
             }
-            if(page>0)split(p,plan,bag,page);
-            else overview(p,plan,bag,inventory,live!=null);
+            var supply=bag.made().supply();
+            var incoming=supply==null || unverified(plan,bag,inventory)?null:
+                TransitDesk.preview(p,plan,inventory,supply,live==null?last:live);
+            if(view==Page.PRODUCTION){
+                p.sendSystemMessage(Component.literal(title(plan)+" · 个人生产").withStyle(ChatFormatting.GOLD)
+                    .append(action("工具与装备",key(mode,longer,focus)+" detail")).append(checkLink(plan)));
+                if(incoming!=null)SupplyDesk.personal(p,supply);
+                options(p,plan,bag,inventory,incoming,live!=null);
+            }else if(view==Page.DETAIL || supply==null)overview(p,plan,bag,inventory,live!=null,incoming);
+            else brief(p,plan,bag,inventory,live!=null,incoming);
             return 1;
         }catch(RuntimeException | LinkageError invalid){
             com.mojang.logging.LogUtils.getLogger().debug("Cannot project expedition supplies",invalid);
@@ -134,11 +141,10 @@ final class PackingDesk {
         var f=plan.focus();
         var text=Component.literal(automatic?"提醒 · ":title(plan)+" · ").withStyle(
             result.ready()?ChatFormatting.GREEN:ChatFormatting.YELLOW);
-        if(result.ready())text.append("已带齐建议用品");
-        else{
-            text.append("待补或核对 · "+result.summary(plan.mode()));
-            if(!result.missing().empty() && TripCrew.enabled())text.append(action("生产与补货",path+" line "+f.key()));
-            else text.append(link(plan.mode(),plan.extended(),f));
+        text.append(NextAdvice.check(result));
+        if(!result.ready()){
+            text.append(hover("缺项",result.summary(plan.mode())));
+            text.append(link(plan.mode(),plan.extended(),f));
         }
         if(!automatic){
             text.append(checkLink(plan)).append(TripGearDesk.link(plan.mode(),plan.extended()));
@@ -152,7 +158,42 @@ final class PackingDesk {
     private static String line(String name,int ready,int goal,int made){
         return name+" "+ready+"/"+goal+(made>0?"，可制 "+made:"");
     }
-    private static void overview(ServerPlayer p,PackingPlan plan,HaulBag bag,DepartureBag inv,boolean live){
+    private static Component hover(String label,String hint){
+        return Component.literal(" ["+label+"]").withStyle(style->style.withColor(ChatFormatting.AQUA)
+            .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,Component.literal(hint))));
+    }
+    private static void brief(ServerPlayer p,PackingPlan plan,HaulBag bag,DepartureBag inv,boolean live,
+                              NextAdvice.Delivery incoming){
+        var f=plan.focus();
+        var path=TripCrew.key(plan.mode(),plan.extended());
+        var detail=key(plan.mode(),plan.extended(),f)+" detail";
+        var check=DepartureCheck.inspect(plan,inv);
+        var advice=NextAdvice.pack(check,unverified(plan,bag,inv),TransitDesk.pending(p),bag.made().tools(),
+            bag.made().supply().make(),incoming);
+        var row=Component.literal(title(plan)+" · "+advice.text()).withStyle(
+            advice.step()==NextAdvice.Step.READY?ChatFormatting.GREEN:ChatFormatting.GOLD);
+        switch(advice.step()){
+            case OPEN -> row.append(TransitDesk.cancelLink(p));
+            case GEAR,AIR -> row.append(TripGearDesk.link(plan.mode(),plan.extended()));
+            case MAKE -> row.append(action("看做法",path+" line "+f.key()));
+            case WAIT,REVIEW -> row.append(action("核对余单","trip log"));
+            case SUPPLY -> {
+                if(incoming.linked())row.append(action("只看差额",live?"trip status":"trip log"));
+                else row.append(action("生产与补货",path+" line "+f.key()));
+            }
+            case READY -> {
+                if(!live)row.append(action("记下行程",path+" start"+(f==Focus.ALL?"":" "+f.key())));
+                else row.append(action("途中余量","trip status"));
+            }
+            default -> { }
+        }
+        if(incoming!=null && incoming.linked())row.append(hover("补货账",incoming.summary()));
+        if(!check.ready())row.append(hover("随身缺项",check.summary(plan.mode())));
+        row.append(action(advice.step()==NextAdvice.Step.TOOL?"看用料":"备料明细",detail));
+        if(advice.step()!=NextAdvice.Step.READY)row.append(checkLink(plan));
+        p.sendSystemMessage(row);
+    }
+    private static void overview(ServerPlayer p,PackingPlan plan,HaulBag bag,DepartureBag inv,boolean live,NextAdvice.Delivery incoming){
         var m=plan.mode();
         var path=TripCrew.key(m,plan.extended());
         var refresh=key(m,plan.extended(),plan.focus());
@@ -163,7 +204,7 @@ final class PackingDesk {
             .append(action("查样品","traces")));
         personal(p,plan,inv,bag.made());
         quantities(p,plan,inv,bag.made());
-        if(bag.made().supply()!=null)options(p,plan,bag,inv);
+        if(bag.made().supply()!=null)options(p,plan,bag,inv,incoming,live);
         else{
             var made=bag.made();
             var target=plan.target(inv.target(m,plan.extended()));
@@ -185,12 +226,20 @@ final class PackingDesk {
     private static boolean unverified(PackingPlan plan,HaulBag bag,DepartureBag inv){
         return plan.uncertain() || bag.badNotes() || inv.skipped>0;
     }
-    private static void options(ServerPlayer p,PackingPlan plan,HaulBag bag,DepartureBag inv){
+    private static void options(ServerPlayer p,PackingPlan plan,HaulBag bag,DepartureBag inv,NextAdvice.Delivery incoming,boolean live){
         if(unverified(plan,bag,inv)){
             p.sendSystemMessage(Component.literal("记录或随身物资待核，暂不能按目标补货。").withStyle(ChatFormatting.YELLOW));
             return;
         }
         var s=bag.made().supply();
+        if(TransitDesk.pending(p)){
+            p.sendSystemMessage(Component.literal("已有开箱申请，按原提示开箱或先取消。").append(TransitDesk.cancelLink(p)));
+            return;
+        }
+        if(incoming.linked()){
+            p.sendSystemMessage(Component.literal(incoming.summary()).append(action("核对补货",live?"trip status":"trip log")));
+            return;
+        }
         if(s.gaps(true).empty())return;
         var request=TripCrew.key(plan.mode(),plan.extended())+" refill "+plan.focus().key();
         if(s.order().conditional.total()>0)p.sendSystemMessage(Component.literal(

@@ -13,7 +13,7 @@ import static net.minecraft.commands.Commands.literal;
 /** No scheduled work. Re-read recipes, personal progress and physical stock on request. */
 final class SourceDesk {
     private SourceDesk(){}
-    static MutableComponent link(SupplyJob job){return action("去哪找与补料",job.command());}
+    static MutableComponent link(SupplyJob job){return action("缺料与去处",job.command()+" list");}
     static LiteralArgumentBuilder<CommandSourceStack> commands(SupplyJob goal){
         var root=branch("source",goal);
         if(goal.forge() && !goal.research())root.then(branch("parts",goal.components(true)));
@@ -21,7 +21,7 @@ final class SourceDesk {
     }
     private static LiteralArgumentBuilder<CommandSourceStack> branch(String word,SupplyJob goal){
         var root=literal(word).executes(c->run(c.getSource().getPlayerOrException(),goal,"show"));
-        for(String op:List.of("check","take","pin","next"))
+        for(String op:List.of("check","take","pin","next","list"))
             root.then(literal(op).executes(c->run(c.getSource().getPlayerOrException(),goal,op)));
         return root;
     }
@@ -62,14 +62,11 @@ final class SourceDesk {
             var job=SupplyJob.read(ledger(p),p.getUUID());
             if(job==null || MasterDesk.completed(p,job))return;
             var quote=SourceProbe.read(p,job);
-            var row=Component.literal(job.title()+" · 现有背包还缺 "+quote.missing().size()+" 种");
-            if(!quote.smelt().isEmpty())row.append("（先熔炼）");
-            if(quote.manual()>0 || quote.equipment())row.append(" · 另核工位或选料");
-            SourceMap.rank(quote.missing()).stream().filter(s->s.kit()!=null).findFirst().ifPresent(s->{
-                row.append(" · "+s.place().title);
-                if(loaded.departure().enabled())row.append(action("看行装",TripCrew.key(s.kit(),longer)));
-            });
-            p.sendSystemMessage(row.append(WorkDesk.link(job)).append(action("重查材料","trip source")));
+            var row=Component.literal(job.title()+" · ");
+            if(!quote.smelt().isEmpty())row.append("可先熔炼，另备燃料");
+            else if(quote.missing().isEmpty())row.append(quote.manual()>0?"还有材料需手选":"核对工位与登记");
+            else row.append("背包还缺 "+quote.missing().size()+" 种");
+            p.sendSystemMessage(row.append(action("查工序","trip source")));
         }catch(RuntimeException|LinkageError changed){
             p.sendSystemMessage(Component.literal("个人材料目标暂时无法核验。").append(action("查看","trip source")));
         }
@@ -92,8 +89,13 @@ final class SourceDesk {
             if(ForgeGuide.available(p))links.append(action("补缺","forge fill source"))
                     .append(action("维修","forge care source"));
             if(job!=null)links.append(confirm("取消目标","trip source clear"));
+            if(job==null){
+                p.sendSystemMessage(links);
+                return 1;
+            }
+            int shown=run(p,job,"show");
             p.sendSystemMessage(links);
-            return job==null?1:run(p,job,"show");
+            return shown;
         }catch(IllegalArgumentException changed){return fail(p,"材料目标记录异常，已保留原记录。");}
     }
     private static int run(ServerPlayer p,SupplyJob job,String op){
@@ -124,16 +126,45 @@ final class SourceDesk {
             }
             if(follow || op.equals("pin"))WorkFollow.begin(p,job,order);
             else if(op.equals("next"))WorkFollow.refresh(p,job,order);
-            if(!op.equals("pin"))order.explain(p);
+            if(op.equals("list") || op.equals("next"))order.explain(p);
             if(op.equals("next"))WorkDesk.show(p,job,order,quote);
             else if(op.equals("pin"))p.sendSystemMessage(WorkDesk.brief(p,job,order,quote));
-            else display(p,job,quote,order);
+            else if(op.equals("list"))display(p,job,quote,order);
+            else{
+                focus(p,job,quote,order);
+                order.explain(p);
+            }
             return 1;
         }catch(RuntimeException|LinkageError changed){
             if(barrel)DepotTransfer.cancel(p);
             com.mojang.logging.LogUtils.getLogger().debug("Cannot verify supply target",changed);
             return fail(p,"请核对当前配方、个人记录和已启用的路线。未从桶里取料。");
         }
+    }
+    private static void focus(ServerPlayer p,SupplyJob job,SourceBill quote,WorkOrder order){
+        if(WorkDesk.finished(job,order)){
+            p.sendSystemMessage(WorkDesk.brief(p,job,order,quote));
+            return;
+        }
+        var data=ledger(p);
+        boolean barrel=DepotDesk.eligible(p) && JourneyLog.eligible(p) && !p.isUsingItem() &&
+            data!=null && !data.contains(JourneyBook.LIVE) && !data.contains(TravelRecord.ACTIVE) && !TransitDesk.pending(p);
+        var row=Component.literal(job.title()+" · ");
+        switch(NextAdvice.workshop(order.best(),quote,barrel)){
+            case LOCAL -> row.append(WorkDesk.brief(p,job,order,quote));
+            case SMELT -> row.append("先熔炼，另备燃料 ").append(bill(quote.smelt()));
+            case BARREL -> row.append("先查「工坊备料」桶，缺 "+quote.missing().size()+" 种")
+                .append(action("只盘点",job.command()+" check"));
+            case SEARCH -> {
+                var stops=SourceMap.rank(quote.missing());
+                row.append("还缺 "+quote.missing().size()+" 种");
+                if(!stops.isEmpty())row.append(" · 可查"+stops.get(0).place().title);
+            }
+            case DETAIL -> row.append(quote.manual()>0?"手选附加材料":"核对工位与登记")
+                .append(action("用料明细",job.detail()));
+        }
+        if(quote.fabricProtected())row.append(" · 手动留出基础织物");
+        p.sendSystemMessage(row.append(link(job)).append(followLink(p,job)));
     }
     private static void display(ServerPlayer p,SupplyJob job,SourceBill quote,WorkOrder order){
         if(WorkDesk.finished(job,order)){
@@ -181,7 +212,7 @@ final class SourceDesk {
         }
         if(!first)p.sendSystemMessage(Component.literal("优先看能顺路寻找的种类。悬停看线索，数量指缺料，收获以带回为准。"));
         if(live)p.sendSystemMessage(Component.literal("途中暂停工坊取料，回程收队后再查。").append(action("当前行程","trip status")));
-        else if(DepotDesk.enabled() && JourneyLog.enabled() && !quote.eligible().isEmpty()){
+        else if(!TransitDesk.pending(p) && DepotDesk.eligible(p) && JourneyLog.eligible(p) && !p.isUsingItem() && !quote.eligible().isEmpty()){
             p.sendSystemMessage(Component.literal("对准专用「工坊备料」桶，按确认的缺口开桶补一次。")
                 .append(action("只盘点",job.command()+" check"))
                 .append(confirm("按缺口取料",job.command()+" take")));
@@ -196,18 +227,24 @@ final class SourceDesk {
         var kit=stop.kit();
         var gap=bag.target(kit,true).missing(JourneyLog.stock(bag,kit));
         var text=Component.literal("长途随身补给 · "+(gap.empty()?"已备齐":"还缺 "+ResupplyPlan.list(gap)));
-        if(!gap.empty() && JourneyLog.eligible(p) && !p.getAbilities().instabuild)
+        if(!PackingDesk.enabled() && !TransitDesk.pending(p) && !gap.empty() && JourneyLog.eligible(p) && !p.getAbilities().instabuild)
             text.append(confirm("另补行装",TripCrew.key(kit,true)+" refill"));
         text.append(PackingDesk.link(kit,true,TravelRecord.Focus.ALL));
         p.sendSystemMessage(text);
     }
     static void report(ServerPlayer p,DepotTickets.Material request,MaterialRun plan,boolean executed){
-        var row=Component.literal(executed?"本次取到 ":"本次可取 ");
+        var job=request.job();
+        var row=Component.literal(executed?"本次取到 ":"仅盘点 · 可取 ");
         if(plan.moved().isEmpty())row.append("无");
         else row.append(bill(plan.moved()));
-        p.sendSystemMessage(row.append(WorkDesk.link(request.job())).append(link(request.job())));
-        if(!plan.absent().isEmpty())p.sendSystemMessage(Component.literal("桶中不足 ").append(bill(plan.absent())));
-        if(!plan.blocked().isEmpty())p.sendSystemMessage(Component.literal("背包放不下 ").append(bill(plan.blocked())));
-        if(!plan.deferred().isEmpty())p.sendSystemMessage(Component.literal("达到单次上限，下一批再查 ").append(bill(plan.deferred())));
+        if(!plan.blocked().isEmpty())row.append(" · 先腾背包");
+        else if(!executed && !plan.moved().isEmpty())row.append(" · 关箱后").append(confirm("按缺口取料",job.command()+" take"));
+        else if(executed && !plan.moved().isEmpty())row.append(" · 关箱后").append(WorkDesk.link(job));
+        StationDesk.quantities(row,"放不下",plan.blocked(),ChatFormatting.YELLOW);
+        StationDesk.quantities(row,"下批再查",plan.deferred(),ChatFormatting.AQUA);
+        StationDesk.quantities(row,"桶内不足",plan.absent(),ChatFormatting.YELLOW);
+        if(!plan.blocked().isEmpty() || !plan.deferred().isEmpty())row.append(action("重查木桶",job.command()+" check"));
+        if(!plan.absent().isEmpty() || plan.moved().isEmpty())row.append(link(job));
+        p.sendSystemMessage(row);
     }
 }
